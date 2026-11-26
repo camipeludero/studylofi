@@ -12,9 +12,9 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 | Start menu | Widgets ▸ (Pomodoro, Todo List, Music, Images, Quotes, Weather), Settings, About | done with Figma pixel icons; Images, Quotes, Weather pending (icons ready) |
 | Window manager | open/close/minimize/maximize, focus, taskbar restore | done, plus resize + persistence |
 | Themes | pink/lilac, classic grey, beige/brown, midnight (stars), moss | done: 6 themes (moss, pink, classic/Win95, beige, midnight, vaporwave), each restyled from references |
-| Scenes | anime, games, cottage-core, nature, city, minimal | 4 hardcoded videos |
-| Settings window | tool toggles, themes, scenes | done: themes, fonts (+ custom URL), video wallpaper; scenes pending (phase 3) |
-| Music player window | URL bar, video, progress + time, like, prev/play-pause/next, shuffle, fullscreen | video window, play/pause/stop, prev/next, volume, wallpaper mode (auto-minimizes player); URL bar, progress, like, shuffle pending |
+| Scenes | anime, games, cottage-core, nature, city, minimal | done (+ lofi default, favorites) |
+| Settings window | tool toggles, themes, scenes | done: themes, scenes, fonts (+ custom URL), video wallpaper |
+| Music player window | URL bar, video, progress + time, like, prev/play-pause/next, shuffle, fullscreen | done (+ stop, wallpaper mode) |
 | Pomodoro | pixel clock, play/reset, session/break steppers | done, scales into focus mode; pixel fonts via font picker |
 | Todo | checklist, add/clear, footer; ref: progress bar, multiple lists | done + empty state; progress bar pending |
 | Images widget | `image.jpg` window (affirmation poster) | none |
@@ -65,20 +65,23 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 - [x] Respect `prefers-reduced-motion`
 - [x] Saved theme applied before first paint (no flash)
 - [x] Tests: theme persistence + switching + fallback, toggles hide/show widgets
-- [ ] Scene picker in Settings (moves to phase 3 with scenes)
+- [x] Scene picker in Settings (phase 3)
 
-## Phase 3: music player window ← next
+## Phase 3: music player window ✅
 
 - [x] Video in a `lofi_hiphop_radio.mp4` window
 - [x] Fullscreen button promotes the video to wallpaper (persisted, resumes position)
-- [x] Play/pause, stop, prev/next, volume/mute; YouTube UI hidden
-- [ ] URL bar: paste any YouTube link (parse watch/embed/youtu.be/live/shorts)
-- [ ] Progress bar with elapsed time, shuffle, like (favorites list)
-- [ ] Scenes = curated track sets (anime, games, cottage-core, nature, city, minimal) chosen in Settings
-- [ ] Media Session API (OS media keys, lock-screen controls)
-- [ ] Tests: URL parser, shuffle/next logic, favorites persistence
+- [x] Play/pause, stop, prev/next, volume/mute
+- [x] YouTube UI hidden: controls off, click/hover cover, thumbnail until real playback (no spinner/start/end screens), iframe cropped to hide title bar + logo
+- [x] URL bar: paste any YouTube link (watch, youtu.be, embed, live, shorts, music, t=/start=)
+- [x] Progress bar with elapsed time + seek (LIVE for streams), now-playing title
+- [x] Shuffle (never repeats current), like/favorites (persisted) with Figma heart/shuffle/expand/globe icons
+- [x] Scenes: lofi, anime, games, cottage-core, nature, city, minimal + favorites; embeddability checked via oEmbed; picker in Settings
+- [x] Scene videos auto-advance when they end; pasted videos loop
+- [x] Media Session metadata + actions (best effort: YouTube's iframe may own the OS session)
+- [x] Tests: URL parser, shuffle/navigation, favorites, progress/seek/live, scene picker
 
-## Phase 4: new widgets
+## Phase 4: new widgets ← next
 
 - [ ] Clock widget (big pixel clock; 12/24h setting)
 - [ ] Quotes widget: curated local list, deterministic daily pick, "next" button

@@ -89,8 +89,11 @@ function coordinates(): Promise<GeolocationCoordinates> {
   });
 }
 
-/** Browser location, named via reverse geocoding ("your location" if the name lookup fails). */
+/** Name used when reverse geocoding fails; WeatherProvider retries these later. */
+export const UNNAMED_PLACE = "your location";
+
+/** Browser location, named via reverse geocoding (UNNAMED_PLACE if the name lookup fails). */
 export async function currentPosition(): Promise<Place> {
   const { latitude, longitude } = await coordinates();
-  return { name: (await placeName(latitude, longitude)) ?? "your location", latitude, longitude };
+  return { name: (await placeName(latitude, longitude)) ?? UNNAMED_PLACE, latitude, longitude };
 }

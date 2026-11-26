@@ -1,6 +1,6 @@
-import { createContext, use, type ReactNode } from "react";
+import { createContext, use, useEffect, type ReactNode } from "react";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
-import type { Place, Unit } from "./weatherApi";
+import { placeName, UNNAMED_PLACE, type Place, type Unit } from "./weatherApi";
 
 export const PLACE_KEY = "studylofi.weather.place";
 export const UNIT_KEY = "studylofi.weather.unit";
@@ -18,6 +18,18 @@ const WeatherContext = createContext<WeatherPrefs | null>(null);
 export function WeatherProvider({ children }: { children: ReactNode }) {
   const [place, setPlace] = useLocalStorage<Place | null>(PLACE_KEY, null);
   const [unit, setUnit] = useLocalStorage<Unit>(UNIT_KEY, "celsius");
+
+  // places saved before reverse geocoding existed (or whose lookup failed) get their real name
+  useEffect(() => {
+    if (place?.name !== UNNAMED_PLACE) return;
+    let cancelled = false;
+    void placeName(place.latitude, place.longitude).then((name) => {
+      if (name && !cancelled) setPlace({ ...place, name });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [place, setPlace]);
   return <WeatherContext value={{ place, setPlace, unit, setUnit }}>{children}</WeatherContext>;
 }
 

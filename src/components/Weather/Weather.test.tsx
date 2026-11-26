@@ -96,6 +96,13 @@ describe("<Weather />", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't find that city");
   });
 
+  it("names a previously saved 'your location'", async () => {
+    localStorage.setItem(PLACE_KEY, JSON.stringify({ name: "your location", latitude: 10, longitude: 20 }));
+    renderWeather();
+    expect(await screen.findByText("Paris, France")).toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem(PLACE_KEY)!).name).toBe("Paris, France");
+  });
+
   it("shows service errors", async () => {
     fetchMock.mockImplementationOnce(() => json({}, false));
     localStorage.setItem(PLACE_KEY, JSON.stringify({ name: "Here", latitude: 1, longitude: 2 }));

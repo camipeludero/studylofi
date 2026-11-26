@@ -1,7 +1,9 @@
 import mossPoster from "@/assets/scenes/moss-poster.png";
 import mossThumb from "@/assets/scenes/moss-thumb.png";
 import mossVideo from "@/assets/scenes/moss.mp4";
+import nightHarborThumb from "@/assets/scenes/night-harbor-thumb.png";
 import rainyArchesThumb from "@/assets/scenes/rainy-arches-thumb.png";
+import { nightHarbor } from "@/components/Scenes/nightHarbor";
 import { rainyWindow } from "@/components/Scenes/rainyWindow";
 import type { SceneRenderer } from "@/components/Scenes/SceneCanvas";
 import type { ThemeId } from "./themes";
@@ -29,6 +31,7 @@ export const BACKGROUNDS: Background[] = [
   { id: "pattern", label: "pattern" },
   { id: "rainy-window", label: "rainy window", video: mossVideo, src: mossPoster, thumb: mossThumb, credit: "mimi moss" },
   { id: "rainy-arches", label: "rainy arches", scene: rainyWindow, thumb: rainyArchesThumb },
+  { id: "night-harbor", label: "night harbor", scene: nightHarbor, thumb: nightHarborThumb },
 ];
 
 export type BackgroundId = string;
@@ -43,7 +46,7 @@ export const THEME_BACKGROUND: Record<ThemeId, BackgroundId> = {
   pink: "pattern",
   classic: "pattern",
   beige: "pattern",
-  midnight: "pattern",
+  midnight: "night-harbor",
   vaporwave: "pattern",
 };
 

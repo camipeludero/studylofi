@@ -1,10 +1,11 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "@/App";
 import { FAVORITES_KEY, SCENE_KEY } from "@/components/Player/MusicContext";
 import { loadCustomFont } from "@/settings/customFont";
 import { FONT_KEY } from "@/settings/fonts";
+import { PLACE_KEY } from "@/components/Weather/WeatherContext";
 import { BACKGROUND_KEY } from "@/settings/backgrounds";
 import { THEME_KEY } from "@/settings/themes";
 import { OPEN_SECTIONS_KEY } from "./Settings";
@@ -73,6 +74,56 @@ describe("<Settings />", () => {
       render(<App />);
       await openSettings();
       expect(screen.getByText("scene", { selector: "summary" })).toBeInTheDocument();
+    });
+  });
+
+  describe("weather", () => {
+    const fetchMock = vi.fn((url: string) =>
+      Promise.resolve({
+        ok: true,
+        json: () =>
+          Promise.resolve(
+            url.includes("geocoding-api")
+              ? { results: [{ name: "Lisbon", country: "Portugal", latitude: 38.7, longitude: -9.1 }] }
+              : { current: { temperature_2m: url.includes("fahrenheit") ? 68 : 20, weather_code: 0, is_day: 1 } },
+          ),
+      } as Response),
+    );
+    afterEach(() => vi.unstubAllGlobals());
+
+    const openWeather = async () => {
+      await userEvent.click(screen.getByRole("button", { name: "Start" }));
+      await userEvent.click(screen.getByRole("menuitem", { name: /Widgets/ }));
+      await userEvent.click(screen.getByRole("menuitem", { name: "Weather" }));
+    };
+
+    it("unit and location live in Settings and update the widget", async () => {
+      vi.stubGlobal("fetch", fetchMock);
+      localStorage.setItem(PLACE_KEY, JSON.stringify({ name: "Here", latitude: 1, longitude: 2 }));
+      render(<App />);
+      await openWeather();
+      expect(await screen.findByLabelText("Temperature")).toHaveTextContent("20°C");
+
+      await openSettings();
+      await userEvent.click(screen.getByText("weather", { selector: "summary" }));
+      await userEvent.click(screen.getByRole("radio", { name: "°F" }));
+      expect(await screen.findByText("68°F")).toBeInTheDocument();
+
+      await userEvent.type(screen.getByLabelText("City"), "Lisbon");
+      await userEvent.click(screen.getByRole("button", { name: "search" }));
+      expect(await screen.findByLabelText("Weather location")).toHaveTextContent("Lisbon, Portugal");
+      expect(screen.getByText("Lisbon, Portugal", { selector: "span.truncate" })).toBeInTheDocument();
+    });
+
+    it("the widget no longer has unit or city buttons", async () => {
+      vi.stubGlobal("fetch", fetchMock);
+      localStorage.setItem(PLACE_KEY, JSON.stringify({ name: "Here", latitude: 1, longitude: 2 }));
+      render(<App />);
+      await openWeather();
+      await screen.findByLabelText("Temperature");
+      expect(screen.queryByLabelText(/Show Fahrenheit|Show Celsius/)).not.toBeInTheDocument();
+      expect(screen.queryByLabelText("Change location")).not.toBeInTheDocument();
+      expect(screen.getByLabelText("Refresh weather")).toBeInTheDocument();
     });
   });
 

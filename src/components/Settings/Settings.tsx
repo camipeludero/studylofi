@@ -10,6 +10,7 @@ import FontPicker from "./FontPicker";
 import ScenePicker from "./ScenePicker";
 import Section from "./Section";
 import ThemePicker from "./ThemePicker";
+import WeatherSettings from "./WeatherSettings";
 
 export const OPEN_SECTIONS_KEY = "studylofi.settings.open";
 
@@ -29,6 +30,7 @@ const SECTIONS: { id: string; title: string; content: ReactNode; hidden?: boolea
   { id: "music", title: "music", content: <ScenePicker /> },
   { id: "fonts", title: "fonts", content: <FontPicker /> },
   { id: "clock", title: "clock", content: <ClockFormat /> },
+  { id: "weather", title: "weather", content: <WeatherSettings /> },
   { id: "video", title: "video", content: <VideoSetting /> },
 ];
 

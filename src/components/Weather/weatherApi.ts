@@ -56,13 +56,41 @@ export async function searchPlace(name: string): Promise<Place | null> {
   return hit ? { name: hit.country ? `${hit.name}, ${hit.country}` : hit.name, latitude: hit.latitude, longitude: hit.longitude } : null;
 }
 
-export function currentPosition(): Promise<Place> {
+/** "City, Country" for coordinates via OpenStreetMap Nominatim (one lookup per location request), or null. */
+export async function placeName(latitude: number, longitude: number): Promise<string | null> {
+  const params = new URLSearchParams({
+    lat: String(latitude),
+    lon: String(longitude),
+    format: "json",
+    zoom: "10",
+    "accept-language": "en",
+  });
+  try {
+    const data = await getJson<{ address?: Record<string, string | undefined> }>(
+      `https://nominatim.openstreetmap.org/reverse?${params}`,
+    );
+    const a = data.address ?? {};
+    const local = a.city ?? a.town ?? a.village ?? a.municipality ?? a.state;
+    if (!local) return null;
+    return a.country ? `${local}, ${a.country}` : local;
+  } catch {
+    return null;
+  }
+}
+
+function coordinates(): Promise<GeolocationCoordinates> {
   return new Promise((resolve, reject) => {
     if (!("geolocation" in navigator)) return reject(new Error("Location isn't available in this browser"));
     navigator.geolocation.getCurrentPosition(
-      (pos) => resolve({ name: "your location", latitude: pos.coords.latitude, longitude: pos.coords.longitude }),
+      (pos) => resolve(pos.coords),
       () => reject(new Error("Location permission was denied")),
       { maximumAge: 30 * 60_000, timeout: 10_000 },
     );
   });
+}
+
+/** Browser location, named via reverse geocoding ("your location" if the name lookup fails). */
+export async function currentPosition(): Promise<Place> {
+  const { latitude, longitude } = await coordinates();
+  return { name: (await placeName(latitude, longitude)) ?? "your location", latitude, longitude };
 }

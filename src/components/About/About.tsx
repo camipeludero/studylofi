@@ -17,7 +17,14 @@ export default function About() {
           </a>
         </p>
       </div>
-      <WindowFooter>Made with ♥ by Cami</WindowFooter>
+      <WindowFooter>
+        <span>
+          Made with ♥ by{" "}
+          <a className="underline underline-offset-2" href="https://github.com/camipeludero" target="_blank" rel="noreferrer">
+            Cami
+          </a>
+        </span>
+      </WindowFooter>
     </>
   );
 }

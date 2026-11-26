@@ -48,7 +48,7 @@ export default function Settings() {
           </Section>
         ))}
       </div>
-      <WindowFooter>Made with ♥ by Cami</WindowFooter>
+      <WindowFooter />
     </>
   );
 }

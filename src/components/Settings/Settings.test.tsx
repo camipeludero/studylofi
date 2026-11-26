@@ -223,6 +223,12 @@ describe("<Settings />", () => {
     expect(html.dataset.theme).toBe("moss");
   });
 
+  it("has no credit text in its footer", async () => {
+    render(<App />);
+    const settings = await openSettings();
+    expect(settings.querySelector(".win-footer")).toBeEmptyDOMElement();
+  });
+
   it("has no tools section (the Start menu handles widgets)", async () => {
     render(<App />);
     await openSettings();

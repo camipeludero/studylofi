@@ -64,8 +64,10 @@ export default function Todo() {
           </button>
           <button
             type="button"
-            className={`border-2 border-primary bg-[ButtonFace] ${SQUARE_BTN}`}
+            className={`border-2 border-primary bg-[ButtonFace] disabled:opacity-40 ${SQUARE_BTN}`}
             aria-label="Clear completed tasks"
+            title="Clear completed tasks"
+            disabled={todosLeft === todos.length}
             onClick={() => setTodos(clearCompleted)}
           >
             <CustomIcon name="trash" />

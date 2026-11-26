@@ -54,4 +54,12 @@ describe("<Todo />", () => {
     expect(screen.getByText("A fresh start ♥")).toBeInTheDocument();
     expect(screen.queryByText("Congrats! You nailed it today!")).not.toBeInTheDocument();
   });
+
+  it("clear button is disabled until a task is completed", async () => {
+    render(<Todo />);
+    const clear = screen.getByLabelText("Clear completed tasks");
+    expect(clear).toBeDisabled();
+    await userEvent.click(screen.getByRole("checkbox"));
+    expect(clear).toBeEnabled();
+  });
 });

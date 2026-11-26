@@ -51,7 +51,10 @@ export function useYouTubePlayer(container: RefObject<HTMLDivElement | null>, { 
           },
           events: {
             onReady: ({ target }) => {
-              if (cancelled) return target.destroy();
+              if (cancelled) {
+                target.destroy();
+                return;
+              }
               player.current = target;
               const { volume, muted, status } = latest.current;
               target.setVolume(volume);
@@ -87,9 +90,13 @@ export function useYouTubePlayer(container: RefObject<HTMLDivElement | null>, { 
   useEffect(() => {
     const p = player.current;
     if (!p) return;
-    if (status === "playing") return p.playVideo();
-    p.pauseVideo();
-    if (status === "stopped") p.seekTo(startFor(latest.current.track, null), true);
+    // YT methods return the player; never return their result from an effect
+    if (status === "playing") {
+      p.playVideo();
+    } else {
+      p.pauseVideo();
+      if (status === "stopped") p.seekTo(startFor(latest.current.track, null), true);
+    }
   }, [status]);
 
   useEffect(() => {

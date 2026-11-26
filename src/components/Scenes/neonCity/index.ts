@@ -1,0 +1,66 @@
+import { layer, px, type Ctx, type Rng } from "../pixel";
+import type { SceneRenderer } from "../SceneCanvas";
+import { createTraffic, paintForeground } from "./foreground";
+import { H, W } from "./layout";
+import { createSigns } from "./signs";
+import { createClouds, drawBeams, drawHaze, paintSky } from "./sky";
+import { cityPlan, paintRow, type Tower } from "./towers";
+
+/** A tower row on its own layer, with windows that switch on/off and blinking roof beacons. */
+function createRow(r: Rng, towers: readonly Tower[]) {
+  const { canvas, ctx } = layer(W, H);
+  const { lights, blinkers } = paintRow(ctx, r, towers);
+  return (out: Ctx, t: number, dt: number) => {
+    out.drawImage(canvas, 0, 0);
+    if (r() < dt * 3) {
+      const l = lights[Math.floor(r() * lights.length)];
+      if (l) l.on = !l.on;
+    }
+    for (const l of lights) if (l.on) px(out, l.x, l.y, l.color);
+    for (const [i, b] of blinkers.entries()) if (Math.sin(t * 2.5 + i * 1.7) > 0.4) px(out, b.x, b.y, b.color);
+  };
+}
+
+/**
+ * Original procedural neon city at night: searchlights, drifting clouds, layered towers,
+ * flickering glyph signs, a scrolling ticker and flying cars.
+ */
+export function startNeonCity(canvas: HTMLCanvasElement, { animate = true } = {}) {
+  const ctx = canvas.getContext("2d")!;
+  const sky = layer(W, H);
+  const fg = layer(W, H);
+  paintSky(sky.ctx);
+  paintForeground(fg.ctx);
+  const plan = cityPlan();
+  const [far, mid, near] = [plan.far, plan.mid, plan.near].map((row) => createRow(plan.r, row));
+  const clouds = createClouds();
+  const signs = createSigns();
+  const traffic = createTraffic();
+
+  const frame = (t: number, dt: number) => {
+    ctx.drawImage(sky.canvas, 0, 0);
+    clouds(ctx, t);
+    drawBeams(ctx, t);
+    far!(ctx, t, dt);
+    drawHaze(ctx);
+    mid!(ctx, t, dt);
+    traffic(ctx, dt);
+    near!(ctx, t, dt);
+    ctx.drawImage(fg.canvas, 0, 0);
+    signs(ctx, t, dt);
+  };
+
+  frame(2, 0);
+  if (!animate) return () => {};
+  let raf = 0;
+  let last = performance.now();
+  const loop = (now: number) => {
+    frame(now / 1000, Math.min(0.05, (now - last) / 1000));
+    last = now;
+    raf = requestAnimationFrame(loop);
+  };
+  raf = requestAnimationFrame(loop);
+  return () => cancelAnimationFrame(raf);
+}
+
+export const neonCity = { width: W, height: H, start: startNeonCity } satisfies SceneRenderer;

@@ -1,5 +1,6 @@
 import Checkbox from "../Basic/Checkbox";
 import FontPicker from "./FontPicker";
+import ScenePicker from "./ScenePicker";
 import { WindowFooter } from "../Basic/Window";
 import { useMusic } from "../Player/MusicContext";
 import { useAppearance } from "@/settings/AppearanceContext";
@@ -40,6 +41,8 @@ export default function Settings() {
             ))}
           </div>
         </fieldset>
+
+        <ScenePicker />
 
         <FontPicker />
 

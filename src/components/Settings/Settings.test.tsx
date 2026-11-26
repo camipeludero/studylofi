@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import App from "@/App";
+import { FAVORITES_KEY, SCENE_KEY } from "@/components/Player/MusicContext";
 import { loadCustomFont } from "@/settings/customFont";
 import { FONT_KEY } from "@/settings/fonts";
 import { THEME_KEY } from "@/settings/themes";
@@ -38,6 +39,34 @@ describe("<Settings />", () => {
     unmount();
     render(<App />);
     expect(html.dataset.theme).toBe("midnight");
+  });
+
+  describe("scenes", () => {
+    it("switches the music scene and remembers it", async () => {
+      const { unmount } = render(<App />);
+      await openSettings();
+      await userEvent.click(screen.getByRole("radio", { name: "games" }));
+      expect(screen.getByTestId("video-cover").style.backgroundImage).toContain("YqU0N7N9JSs");
+      expect(localStorage.getItem(SCENE_KEY)).toBe('"games"');
+
+      unmount();
+      render(<App />);
+      expect(screen.getByTestId("video-cover").style.backgroundImage).toContain("YqU0N7N9JSs");
+    });
+
+    it("favorites is disabled until something is liked", async () => {
+      render(<App />);
+      await openSettings();
+      expect(screen.getByRole("radio", { name: "favorites" })).toBeDisabled();
+    });
+
+    it("plays liked videos as the favorites scene", async () => {
+      localStorage.setItem(FAVORITES_KEY, JSON.stringify([{ videoId: "TURbeWK2wwg", title: "4 A.M" }]));
+      render(<App />);
+      await openSettings();
+      await userEvent.click(screen.getByRole("radio", { name: "favorites" }));
+      expect(screen.getByTestId("video-cover").style.backgroundImage).toContain("TURbeWK2wwg");
+    });
   });
 
   it("offers the vaporwave theme", async () => {

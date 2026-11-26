@@ -1,4 +1,5 @@
 import { createContext, use, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useWindowManager } from "@/desktop/WindowManager";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { nextIndex, prevIndex, TRACKS, type Track } from "./tracks";
 import type { PlaybackPosition, PlaybackStatus } from "./useYouTubePlayer";
@@ -32,6 +33,7 @@ export function MusicProvider({ children }: { children: ReactNode }) {
   const [volume, setVolumeState] = useState(DEFAULT_VOLUME);
   const [wallpaper, setWallpaper] = useLocalStorage(WALLPAPER_KEY, false);
   const resume = useRef<PlaybackPosition | null>(null);
+  const { dispatch } = useWindowManager();
 
   const music: Music = {
     track: TRACKS[index] ?? TRACKS[0]!,
@@ -60,7 +62,11 @@ export function MusicProvider({ children }: { children: ReactNode }) {
       if (muted && volume === 0) setVolumeState(DEFAULT_VOLUME);
       setMuted((m) => !m);
     },
-    toggleWallpaper: () => setWallpaper((w) => !w),
+    // wallpaper on: the window is just a remote, so tuck it away; off: bring the video back into view
+    toggleWallpaper: () => {
+      setWallpaper(!wallpaper);
+      dispatch({ type: wallpaper ? "focus" : "minimize", id: "music" });
+    },
   };
 
   return <MusicContext value={music}>{children}</MusicContext>;

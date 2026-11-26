@@ -88,12 +88,15 @@ describe("<Desktop />", () => {
   describe("video wallpaper", () => {
     const surface = () => document.querySelector("[data-video-surface]")?.getAttribute("data-video-surface");
 
-    it("moves the video between the window and the wallpaper", async () => {
+    const musicWindow = () => document.querySelector('section[aria-label="lofi_hiphop_radio.mp4"]');
+
+    it("moves the video to the wallpaper and minimizes the music window; restoring brings it back", async () => {
       render(<App />);
       expect(surface()).toBe("window");
 
       const toggle = screen.getByRole("button", { name: "Video as wallpaper" });
       await userEvent.click(toggle);
+      expect(musicWindow()).not.toBeVisible();
       expect(surface()).toBe("wallpaper");
       // regression: an extra `relative` class collapsed the wallpaper layer to 0px tall
       const layer = document.querySelector("[data-video-surface]")!;
@@ -102,8 +105,11 @@ describe("<Desktop />", () => {
       expect(toggle).toHaveAttribute("aria-pressed", "true");
       expect(screen.getByText("video is on the wallpaper")).toBeInTheDocument();
 
+      // restore the remote from the taskbar, then switch back
+      await userEvent.click(taskbar().getByRole("button", { name: "lofi_hiphop_radio.mp4" }));
       await userEvent.click(toggle);
       expect(surface()).toBe("window");
+      expect(musicWindow()).toBeVisible();
     });
 
     it("keeps video is on the wallpaper when the music window is closed", async () => {

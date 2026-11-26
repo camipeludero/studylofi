@@ -1,6 +1,7 @@
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { WindowManagerProvider } from "@/desktop/WindowManager";
 import { MusicProvider } from "./MusicContext";
 import VideoPlayer from "./VideoPlayer";
 import type { YTPlayer } from "./youtube";
@@ -31,9 +32,11 @@ vi.mock("./youtube", () => ({
 
 const renderReady = async () => {
   render(
-    <MusicProvider>
-      <VideoPlayer />
-    </MusicProvider>,
+    <WindowManagerProvider>
+      <MusicProvider>
+        <VideoPlayer />
+      </MusicProvider>
+    </WindowManagerProvider>,
   );
   await act(async () => {}); // let the API promise + onReady run
 };

@@ -57,7 +57,13 @@ describe("<Settings />", () => {
   it("video wallpaper checkbox mirrors the player toggle", async () => {
     render(<App />);
     await openSettings();
-    await userEvent.click(screen.getByRole("checkbox", { name: "play video as wallpaper" }));
-    expect(screen.getByRole("button", { name: "Video as wallpaper" })).toHaveAttribute("aria-pressed", "true");
+    const checkbox = screen.getByRole("checkbox", { name: "play video as wallpaper" });
+    await userEvent.click(checkbox);
+    expect(document.querySelector("[data-video-surface]")).toHaveAttribute("data-video-surface", "wallpaper");
+
+    // turning it off reopens the music window even if it was closed
+    await userEvent.click(screen.getByLabelText("Close lofi_hiphop_radio.mp4"));
+    await userEvent.click(checkbox);
+    expect(screen.getByRole("region", { name: "lofi_hiphop_radio.mp4" })).toBeVisible();
   });
 });

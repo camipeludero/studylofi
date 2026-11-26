@@ -1,6 +1,9 @@
 import mossPoster from "@/assets/scenes/moss-poster.png";
 import mossThumb from "@/assets/scenes/moss-thumb.png";
 import mossVideo from "@/assets/scenes/moss.mp4";
+import rainyArchesThumb from "@/assets/scenes/rainy-arches-thumb.png";
+import { rainyWindow } from "@/components/Scenes/rainyWindow";
+import type { SceneRenderer } from "@/components/Scenes/SceneCanvas";
 import type { ThemeId } from "./themes";
 
 /**
@@ -14,6 +17,8 @@ export type Background = {
   src?: string;
   /** looping, muted video */
   video?: string;
+  /** procedural canvas scene (renders a still frame under reduced motion) */
+  scene?: SceneRenderer;
   /** small preview for Settings */
   thumb?: string;
   /** artist credit shown in Settings */
@@ -23,6 +28,7 @@ export type Background = {
 export const BACKGROUNDS: Background[] = [
   { id: "pattern", label: "pattern" },
   { id: "rainy-window", label: "rainy window", video: mossVideo, src: mossPoster, thumb: mossThumb, credit: "mimi moss" },
+  { id: "rainy-arches", label: "rainy arches", scene: rainyWindow, thumb: rainyArchesThumb },
 ];
 
 export type BackgroundId = string;

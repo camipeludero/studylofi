@@ -2,6 +2,8 @@ import CustomIcon from "../Basic/CustomIcon";
 import { formatCountdown } from "@/lib/time";
 import type { Phase } from "./pomodoroReducer";
 
+const ROUND_BTN = "flex items-center justify-center rounded-full border-2 border-primary bg-[ButtonFace] text-primary";
+
 type TimeLeftProps = {
   timeLeft: number;
   phase: Phase;
@@ -12,16 +14,16 @@ type TimeLeftProps = {
 
 export default function TimeLeft({ timeLeft, phase, isRunning, onToggle, onReset }: TimeLeftProps) {
   return (
-    <div className="timer">
-      <h3 className="clock" role="timer">
+    <div className="flex flex-col items-center justify-center">
+      <h3 className="text-[2.5em] font-bold" role="timer">
         {formatCountdown(timeLeft)}
       </h3>
       <p>{phase}</p>
-      <div className="timer-btns">
-        <button type="button" className="pomodoro-btn play" aria-label={isRunning ? "Pause" : "Start"} onClick={onToggle}>
+      <div className="my-2 ml-[calc(50%-4rem)] flex items-center justify-between gap-4">
+        <button type="button" className={`size-12 ${ROUND_BTN}`} aria-label={isRunning ? "Pause" : "Start"} onClick={onToggle}>
           <CustomIcon name={isRunning ? "stop" : "play"} />
         </button>
-        <button type="button" className="pomodoro-btn reset" aria-label="Reset" onClick={onReset}>
+        <button type="button" className={`size-8 ${ROUND_BTN}`} aria-label="Reset" onClick={onReset}>
           <CustomIcon name="undo" />
         </button>
       </div>

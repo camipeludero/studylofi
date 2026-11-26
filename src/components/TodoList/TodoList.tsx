@@ -9,7 +9,7 @@ type TodoListProps = {
 
 export function TodoList({ todos, onToggle, onRemove }: TodoListProps) {
   return (
-    <div className="todo-list">
+    <div className="max-h-[50vh] overflow-y-auto p-4">
       <ul>
         {todos.map((todo) => (
           <TodoItem key={todo.id} todo={todo} onToggle={onToggle} onRemove={onRemove} />

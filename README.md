@@ -44,7 +44,7 @@ bun run lint
 bun run build
 ```
 
-Stack: React 19, Vite 8, TypeScript, Vitest + Testing Library, ESLint.
+Stack: React 19, Vite 8, TypeScript, Tailwind CSS v4, Vitest + Testing Library, ESLint.
 
 ## This will continue...
 

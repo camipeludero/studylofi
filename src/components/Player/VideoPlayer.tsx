@@ -27,7 +27,7 @@ export default function VideoPlayer() {
 
   return (
     <>
-      <div className="video-container" ref={container} />
+      <div className="video-container -z-[99] h-screen w-screen" ref={container} />
       <PlayerControl
         volume={muted ? 0 : volume}
         muted={muted}

@@ -1,5 +1,4 @@
 import { useState, type KeyboardEvent } from "react";
-import "../css/Todo.css";
 import CustomIcon from "../Basic/CustomIcon";
 import Window from "../Basic/Window";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
@@ -8,6 +7,7 @@ import { addTodo, clearCompleted, removeTodo, toggleTodo, type TodoType } from "
 
 // keep the original key so existing users keep their todos
 const LS_KEY = "todoTodo.todos";
+const SQUARE_BTN = "mr-0.5 flex size-8 items-center justify-center rounded-[2px]";
 const DEMO_TASKS: TodoType[] = [{ id: "demo", task: "I'm a task!", completed: false }];
 
 export default function Todo() {
@@ -30,10 +30,10 @@ export default function Todo() {
 
   return (
     <Window
-      className="todo"
+      className="fixed top-16 left-10 z-[100]"
       title="things to do"
       footer={
-        <div id="todosLeft">
+        <div>
           {todosLeft === 0 ? "Congrats! You nailed it today!" : `You can do it! Only ${todosLeft} more ♥`}
         </div>
       }
@@ -43,8 +43,9 @@ export default function Todo() {
         onToggle={(id) => setTodos((prev) => toggleTodo(prev, id))}
         onRemove={(id) => setTodos((prev) => removeTodo(prev, id))}
       />
-      <div className="todo-new">
+      <div className="flex justify-between p-2">
         <textarea
+          className="mr-1 w-[90%] resize-y border-2 border-primary px-4 py-2 text-primary focus:outline-2 focus:outline-border"
           aria-label="New task"
           placeholder="New task..."
           rows={2}
@@ -52,13 +53,13 @@ export default function Todo() {
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={handleKeyDown}
         />
-        <div className="todo-btns">
-          <button type="button" className="new-todo" aria-label="Add task" onClick={handleAdd}>
+        <div>
+          <button type="button" className={`mb-1 bg-primary ${SQUARE_BTN}`} aria-label="Add task" onClick={handleAdd}>
             <CustomIcon name="plus" color="#fff" />
           </button>
           <button
             type="button"
-            className="delete-todo"
+            className={`border-2 border-primary bg-[ButtonFace] ${SQUARE_BTN}`}
             aria-label="Clear completed tasks"
             onClick={() => setTodos(clearCompleted)}
           >

@@ -11,12 +11,10 @@ describe("<Window />", () => {
         body
       </Window>,
     );
-    const win = screen.getByRole("region", { name: "demo" });
-
     await userEvent.click(screen.getByLabelText("Minimize demo"));
-    expect(win).toHaveClass("minimized");
+    expect(screen.getByText("body")).not.toBeVisible();
     await userEvent.click(screen.getByLabelText("Restore demo"));
-    expect(win).not.toHaveClass("minimized");
+    expect(screen.getByText("body")).toBeVisible();
 
     await userEvent.click(screen.getByLabelText("Close demo"));
     expect(onClose).toHaveBeenCalledOnce();

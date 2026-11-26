@@ -41,6 +41,11 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 - [x] Phase 3 music player: URL bar, progress/seek, shuffle, favorites, scenes, YouTube UI fully hidden
 - [x] Windows always fit their content; a resized height is a cap (max-height)
 - [x] Thin theme-coloured scrollbars
+- [x] Phase 4 widgets: clock, quotes, images, weather
+- [x] Settings as collapsible sections (themes, scene, music, fonts, clock, weather, video)
+- [x] Weather: browser location by default, real place names (OSM reverse geocoding), unit + location in Settings
+- [x] Background scenes: default scene per theme, overridable; moss = "rainy window" video (art: mimi moss)
+- [x] About credit links to GitHub
 
 ## Phase 1: desktop foundation ✅
 
@@ -88,11 +93,21 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 ## Phase 4: new widgets ✅
 
 - [x] Clock widget (big clock scales with window; 12/24h setting shared with taskbar clock)
-- [x] Quotes widget: original gentle lines, same quote all day (local midnight), "next" button
+- [x] Quotes widget: original gentle lines, same quote all day (local midnight), refresh button
 - [x] Images widget: Figma "it is all a part of the process" poster + your own images (IndexedDB, 10 MB limit), browse/remove
-- [x] Weather widget: Open-Meteo (no key), city search or opt-in location, °C/°F, refresh every 15 min, pixelarticons weather icons (+ derived cloud-rain)
+- [x] Weather widget: Open-Meteo (no key), browser location by default (city search fallback), place names via OSM Nominatim, °C/°F + location in Settings, refresh every 15 min, pixelarticons icons (+ derived cloud-rain)
 - [x] All four in Start > Widgets with Figma/pixelarticons icons
 - [x] Tests: daily quote picker, weather code → icon mapping, image store, widget flows with stubbed network/geolocation
+
+## Scenes (background art)
+
+- [x] Infrastructure: registry, theme defaults ("auto"), image + looping video layer, reduced-motion still, picker with credits
+- [x] moss: rainy window video (mimi moss) — confirm permission with the artist before public use
+- [ ] midnight: CC0 candidates — ansimuz Industrial Parallax, or animated lofi rainy window (jaymeehuynh)
+- [ ] vaporwave: CC0 candidate — ansimuz Warped Miami Synth
+- [ ] beige: CC0 candidates — quantiset Mars / emcee-flesher rocky desert composite
+- [ ] pink: no CC0 sakura pixel art found; keep pattern, use own art, or buy a pack
+- [ ] classic: keep 1-bit dither pattern (or CC0 Rooftops 1-bit)
 
 ## Phase 5: upgrades to existing tools ← next
 
@@ -121,3 +136,6 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 - Font is independent of theme; Space Mono default, pixel fonts + custom URL optional
 - Windows fit content; dragging height only caps it (can't stretch past content)
 - Scene videos auto-advance; pasted videos loop
+- "Scenes" = desktop background art (CC0 or owner-provided, credited); YouTube video sets are labelled "music"
+- Each theme has a default scene; Settings can override
+- Weather location: browser location by default; place names from OpenStreetMap

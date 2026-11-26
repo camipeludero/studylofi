@@ -2,58 +2,69 @@
 
 Source: Figma moodboard `studylofi` (moodboard, icons, themes, widgets, scenes, settings, wireframe pages).
 
-Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable `.exe` windows, a taskbar with Start menu, open-window tabs and a clock. The lofi video lives in a player window instead of only being the background.
+Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable `.exe` windows, a taskbar with Start menu, open-window tabs and a clock. The lofi video lives in a player window, optionally as the wallpaper.
 
 ## Feature inventory (from Figma)
 
-| Area | In Figma | Status today |
+| Area | In Figma | Status |
 | --- | --- | --- |
-| Desktop shell | Taskbar: Start, window tabs (`pomodoro.exe`, `todo_list.exe`, `lofi_hiphop_radio.mp4`, `image.jpg`), clock | none |
-| Start menu | Widgets ▸ (Pomodoro, Todo List, Music, Images, Quotes, Weather), Settings, About, Login | none |
-| Window manager | open/close/minimize/maximize, focus, taskbar restore | per-window state only, closed = gone |
-| Themes | pink/lilac, classic grey, beige/brown, midnight (stars), moss; 4-5 color palettes + grid wallpaper | pink only |
+| Desktop shell | Taskbar: Start, window tabs, clock | done |
+| Start menu | Widgets ▸ (Pomodoro, Todo List, Music, Images, Quotes, Weather), Settings, About | done for existing widgets + About; Settings, Images, Quotes, Weather pending |
+| Window manager | open/close/minimize/maximize, focus, taskbar restore | done, plus resize + persistence |
+| Themes | pink/lilac, classic grey, beige/brown, midnight (stars), moss | pink only |
 | Scenes | anime, games, cottage-core, nature, city, minimal | 4 hardcoded videos |
-| Settings window | tool toggles (pomodoro, to-do, music, quotes, weather, clock), themes, scenes | none |
-| Music player window | YouTube URL bar, video preview, progress + time, like, prev/play-pause/next, shuffle, fullscreen | background video, volume, prev/next |
-| Pomodoro | `24:59` pixel clock, play/reset, session/break steppers | done (restyle only) |
-| Todo | checklist, add/clear, encouragement footer; ref: progress bar, multiple lists | done (progress bar missing) |
+| Settings window | tool toggles, themes, scenes | none |
+| Music player window | URL bar, video, progress + time, like, prev/play-pause/next, shuffle, fullscreen | video window, play/pause/stop, prev/next, volume, wallpaper mode; URL bar, progress, like, shuffle pending |
+| Pomodoro | pixel clock, play/reset, session/break steppers | done, scales into focus mode; pixel font pending |
+| Todo | checklist, add/clear, footer; ref: progress bar, multiple lists | done + empty state; progress bar pending |
 | Images widget | `image.jpg` window (affirmation poster) | none |
-| Quotes widget | ref: "Daily Fortune" quote card | none |
-| Weather widget | in Start menu + settings | none |
-| Clock | taskbar clock + tool toggle | none |
-| Soundboard (ref) | ambient mixer: rain, fireplace, ocean, cafe, per-sound volume | none |
+| Quotes widget | "Daily Fortune" quote card | none |
+| Weather widget | Start menu + settings | none |
+| Clock | taskbar clock + tool toggle | taskbar clock done; widget pending |
+| Soundboard (ref) | ambient mixer with per-sound volume | none |
 | Spotify playlist (ref) | paste playlist URL, track list | none |
-| Games | minesweeper-style reference, "games" scene | none |
-| Login | Start menu entry | none |
-| Pixel icons + mascots | pixel icon set, frog mascots in corner | partial icon set |
+| Games | minesweeper-style reference | none |
+| Pixel icons + mascots | pixel icon set, frog mascots | partial icon set |
 
-## Phase 1: desktop foundation
+## Done so far
+
+- [x] Migration: bun, React 19, Vite 8, TypeScript 6, Tailwind v4, ESLint, Vitest; all original bugs fixed
+- [x] Phase 1 desktop foundation (below)
+- [x] Video wallpaper mode, play/pause/stop, YouTube UI hidden behind a cover
+- [x] Resizable windows, double-click title to maximize, focus mode (widgets scale with window size)
+- [x] Todo empty state, clear-completed button explained + disabled when nothing to clear
+
+## Phase 1: desktop foundation ✅
 
 - [x] Window manager: `windowsReducer` (open, close, minimize, restore, focus/z-order, move) + context; persist open/minimized/positions to localStorage
-- [x] Widget registry: `{ id, title ("pomodoro.exe"), icon, component, defaultPosition, defaultSize }`
+- [x] Widget registry: `{ id, title ("pomodoro.exe"), component, defaultPosition, width, minSize }`
 - [x] `Window` reads state from manager (z-index on focus, taskbar-driven minimize, maximize)
 - [x] Taskbar: Start button, one tab per open window (click = focus/minimize toggle), live clock
-- [x] Start menu: Widgets submenu opens/focuses windows; About entry (Settings lands in phase 2); close on outside click / Esc
+- [x] Start menu: Widgets submenu opens/focuses windows; About entry; close on outside click / Esc
 - [x] Grid wallpaper background
 - [x] Mobile: windows become full-width stacked sheets, taskbar stays
-- [x] Tests: reducer (focus order, reopen after close, persistence round-trip), taskbar + start menu interactions
+- [x] Resize from right/bottom/corner with min sizes; sizes persist
+- [x] Maximize = focus mode: content scales with window width (container queries)
+- [x] Tests: reducer, resize math, taskbar + start menu, persistence
 
-## Phase 2: themes, settings, about
+## Phase 2: themes, settings, about ← next
 
 - [ ] Theme tokens as CSS variables switched by `data-theme` on `<html>`; Tailwind `@theme` reads the vars
-- [ ] Themes: pink, classic, beige, midnight (star wallpaper), moss (palettes from Figma)
+- [ ] Themes: moss (default), pink, classic, beige, midnight (star wallpaper); palettes from Figma
 - [ ] Pixel display font for titles/clock (match Figma typography)
-- [ ] Settings window: tool toggles (show/hide widgets), theme swatches, scene picker
-- [x] About window ("Made with ❤ by Cami", links) (done in phase 1)
-- [ ] Respect `prefers-reduced-motion` and `prefers-color-scheme` for the default theme
-- [ ] Tests: theme persistence, toggles hide/show widgets
+- [ ] Settings window: tool toggles (show/hide widgets), theme swatches, video-as-wallpaper toggle, scene picker (scenes wired in phase 3)
+- [ ] Start menu: Settings entry
+- [x] About window ("Made with ♥ by Cami", links)
+- [ ] Respect `prefers-reduced-motion`
+- [ ] Tests: theme persistence + switching, toggles hide/show widgets
 
 ## Phase 3: music player window
 
-- [x] Move the video into a `lofi_hiphop_radio.mp4` window (done in phase 1)
-- [ ] Fullscreen button promotes the video to wallpaper
+- [x] Video in a `lofi_hiphop_radio.mp4` window
+- [x] Fullscreen button promotes the video to wallpaper (persisted, resumes position)
+- [x] Play/pause, stop, prev/next, volume/mute; YouTube UI hidden
 - [ ] URL bar: paste any YouTube link (parse watch/embed/youtu.be/live/shorts)
-- [ ] Controls: play/pause, prev/next, shuffle, progress bar with elapsed time, volume, like (favorites list)
+- [ ] Progress bar with elapsed time, shuffle, like (favorites list)
 - [ ] Scenes = curated track sets (anime, games, cottage-core, nature, city, minimal) chosen in Settings
 - [ ] Media Session API (OS media keys, lock-screen controls)
 - [ ] Tests: URL parser, shuffle/next logic, favorites persistence
@@ -70,22 +81,22 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 
 - [ ] Pomodoro: notifications on phase end, remaining time in tab title, Space to start/stop, persist lengths
 - [ ] Todo: progress bar (n / total), hide progress, delete all; multiple lists (optional)
-- [ ] Soundboard window: ambient mixer (rain, fireplace, ocean, cafe) with per-sound volume, looped audio
+- [ ] Soundboard window: ambient mixer (rain, fireplace, ocean, cafe) with per-sound volume, free/CC0 loops
 - [ ] PWA: vite-plugin-pwa, icons, offline shell
 - [ ] Tests for each
 
-## Phase 6: optional / bigger bets
+## Phase 6: bigger bets
 
 - [ ] Games window: original minesweeper-style puzzle in the app's pixel style
 - [ ] Spotify playlist embed in music window
-- [ ] Login + sync (todos, settings, favorites) across devices
 - [ ] Pixel mascots (frogs) as decorative desktop pets
 
 ## Decisions (2026-11-26)
 
-- Video is windowed (`lofi_hiphop_radio.mp4`), wallpaper is the themed grid
+- Video is windowed (`lofi_hiphop_radio.mp4`) by default, optional wallpaper mode
 - Moss is the default theme
-- No login for now (Phase 6 login dropped)
+- No login (dropped)
 - Use free lofi music + ambient sounds (CC0 / free license)
 - Scenes curated to match the app vibe
 - Games are in (Phase 6)
+- Maximize = focus mode (content scales), windows resizable

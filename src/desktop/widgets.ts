@@ -1,0 +1,60 @@
+import type { ComponentType } from "react";
+import About from "@/components/About/About";
+import VideoPlayer from "@/components/Player/VideoPlayer";
+import Pomodoro from "@/components/Pomodoro/Pomodoro";
+import Todo from "@/components/TodoList/Todo";
+import type { Point, WidgetId } from "./windowsReducer";
+
+type Area = { width: number; height: number };
+
+export type Widget = {
+  id: WidgetId;
+  /** Window + taskbar title */
+  title: string;
+  /** Start menu label */
+  label: string;
+  /** Listed under Start > Widgets (otherwise a top-level Start entry) */
+  isTool: boolean;
+  width: number;
+  defaultPosition: (area: Area) => Point;
+  Component: ComponentType;
+};
+
+export const WIDGETS: Widget[] = [
+  {
+    id: "music",
+    title: "lofi_hiphop_radio.mp4",
+    label: "Music",
+    isTool: true,
+    width: 380,
+    defaultPosition: () => ({ x: 48, y: 48 }),
+    Component: VideoPlayer,
+  },
+  {
+    id: "todo",
+    title: "todo_list.exe",
+    label: "Todo List",
+    isTool: true,
+    width: 300,
+    defaultPosition: (a) => ({ x: a.width * 0.5, y: a.height * 0.35 }),
+    Component: Todo,
+  },
+  {
+    id: "pomodoro",
+    title: "pomodoro.exe",
+    label: "Pomodoro",
+    isTool: true,
+    width: 240,
+    defaultPosition: (a) => ({ x: a.width - 288, y: 48 }),
+    Component: Pomodoro,
+  },
+  {
+    id: "about",
+    title: "about.txt",
+    label: "About",
+    isTool: false,
+    width: 300,
+    defaultPosition: (a) => ({ x: a.width / 2 - 150, y: 96 }),
+    Component: About,
+  },
+];

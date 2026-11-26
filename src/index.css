@@ -11,6 +11,12 @@
   --color-range-border: #f27b7f;
 }
 
+:root {
+  --wallpaper-from: #c4b0f4;
+  --wallpaper-to: #f7a8dc;
+  --wallpaper-grid: rgb(255 255 255 / 0.35);
+}
+
 @layer base {
   html,
   body {
@@ -23,27 +29,23 @@
   }
 }
 
-/* Full-screen 16:9 background video (the iframe is injected by the YouTube API) */
-.video-container iframe {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 100vw;
-  height: 100vh;
-  transform: translate(-50%, -50%);
+/* The YouTube API injects an iframe into .video-frame */
+.video-frame iframe {
+  width: 100%;
+  height: 100%;
 }
 
-@media (min-aspect-ratio: 16/9) {
-  .video-container iframe {
-    height: 56.25vw;
-  }
-}
-
-@media (max-aspect-ratio: 16/9) {
-  .video-container iframe {
-    width: 177.78vh !important;
-    height: 120% !important;
-  }
+/* Desktop wallpaper: grid over a gradient; colors become theme tokens in phase 2 */
+.wallpaper {
+  background-color: var(--wallpaper-from);
+  background-image:
+    linear-gradient(var(--wallpaper-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--wallpaper-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--wallpaper-from), var(--wallpaper-to));
+  background-size:
+    32px 32px,
+    32px 32px,
+    100% 100%;
 }
 
 /* Volume slider: pseudo-elements can't be styled with utilities */

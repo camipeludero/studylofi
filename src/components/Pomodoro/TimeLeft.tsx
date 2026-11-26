@@ -20,7 +20,7 @@ export default function TimeLeft({ timeLeft, phase, isRunning, onToggle, onReset
       </h3>
       <p>{phase}</p>
       <div className="my-2 ml-[calc(50%-4rem)] flex items-center justify-between gap-4">
-        <button type="button" className={`size-12 ${ROUND_BTN}`} aria-label={isRunning ? "Pause" : "Start"} onClick={onToggle}>
+        <button type="button" className={`size-12 ${ROUND_BTN}`} aria-label={isRunning ? "Pause timer" : "Start timer"} onClick={onToggle}>
           <CustomIcon name={isRunning ? "stop" : "play"} />
         </button>
         <button type="button" className={`size-8 ${ROUND_BTN}`} aria-label="Reset" onClick={onReset}>

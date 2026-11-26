@@ -1,6 +1,6 @@
 import { useState, type KeyboardEvent } from "react";
 import CustomIcon from "../Basic/CustomIcon";
-import Window from "../Basic/Window";
+import { WindowFooter } from "../Basic/Window";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { TodoList } from "./TodoList";
 import { addTodo, clearCompleted, removeTodo, toggleTodo, type TodoType } from "./todos";
@@ -29,15 +29,7 @@ export default function Todo() {
   const todosLeft = todos.filter((t) => !t.completed).length;
 
   return (
-    <Window
-      className="fixed top-16 left-10 z-[100]"
-      title="things to do"
-      footer={
-        <div>
-          {todosLeft === 0 ? "Congrats! You nailed it today!" : `You can do it! Only ${todosLeft} more ♥`}
-        </div>
-      }
-    >
+    <>
       <TodoList
         todos={todos}
         onToggle={(id) => setTodos((prev) => toggleTodo(prev, id))}
@@ -67,6 +59,9 @@ export default function Todo() {
           </button>
         </div>
       </div>
-    </Window>
+      <WindowFooter>
+        {todosLeft === 0 ? "Congrats! You nailed it today!" : `You can do it! Only ${todosLeft} more ♥`}
+      </WindowFooter>
+    </>
   );
 }

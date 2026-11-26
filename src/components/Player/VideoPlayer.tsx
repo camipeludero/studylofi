@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { WindowFooter } from "../Basic/Window";
 import PlayerControl from "./PlayerControl";
 import { nextIndex, prevIndex, TRACKS } from "./tracks";
 import { useYouTubePlayer } from "./useYouTubePlayer";
@@ -27,7 +28,7 @@ export default function VideoPlayer() {
 
   return (
     <>
-      <div className="video-container -z-[99] h-screen w-screen" ref={container} />
+      <div className="video-frame mx-3 mt-3 aspect-video shrink-0 overflow-hidden border-2 border-primary bg-black" ref={container} />
       <PlayerControl
         volume={muted ? 0 : volume}
         muted={muted}
@@ -36,6 +37,7 @@ export default function VideoPlayer() {
         onNext={() => setIndex((i) => nextIndex(i, TRACKS.length))}
         onPrev={() => setIndex((i) => prevIndex(i, TRACKS.length))}
       />
+      <WindowFooter />
     </>
   );
 }

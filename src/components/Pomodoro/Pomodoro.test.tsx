@@ -20,7 +20,7 @@ describe("<Pomodoro />", () => {
 
   it("toggles start/pause label", async () => {
     render(<Pomodoro />);
-    await userEvent.click(screen.getByLabelText("Start"));
-    expect(screen.getByLabelText("Pause")).toBeInTheDocument();
+    await userEvent.click(screen.getByLabelText("Start timer"));
+    expect(screen.getByLabelText("Pause timer")).toBeInTheDocument();
   });
 });

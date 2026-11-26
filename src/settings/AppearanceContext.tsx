@@ -1,5 +1,6 @@
 import { createContext, use, useEffect, type ReactNode } from "react";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { BACKGROUND_KEY, resolveBackground, type Background, type BackgroundChoice } from "./backgrounds";
 import { CUSTOM_FONT_KEY, loadCustomFont, parseFontUrl, type CustomFont } from "./customFont";
 import { DEFAULT_FONT, FONT_KEY, isFontId, type FontId } from "./fonts";
 import { DEFAULT_THEME, isThemeId, THEME_KEY, type ThemeId } from "./themes";
@@ -15,6 +16,11 @@ type Appearance = {
   /** 12h (AM/PM) vs 24h clocks */
   hour12: boolean;
   setHour12: (hour12: boolean) => void;
+  /** "auto" = the theme's scene */
+  backgroundChoice: BackgroundChoice;
+  setBackgroundChoice: (choice: BackgroundChoice) => void;
+  /** the background actually shown */
+  background: Background;
 };
 
 export const HOUR12_KEY = "studylofi.hour12";
@@ -27,6 +33,7 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
   const [storedFont, setFont] = useLocalStorage<FontId>(FONT_KEY, DEFAULT_FONT);
   const [customFont, setCustomFont] = useLocalStorage<CustomFont | null>(CUSTOM_FONT_KEY, null);
   const [hour12, setHour12] = useLocalStorage(HOUR12_KEY, true);
+  const [backgroundChoice, setBackgroundChoice] = useLocalStorage<BackgroundChoice>(BACKGROUND_KEY, "auto");
   const theme = isThemeId(storedTheme) ? storedTheme : DEFAULT_THEME;
   const font = isFontId(storedFont) && (storedFont !== "custom" || customFont) ? storedFont : DEFAULT_FONT;
 
@@ -64,7 +71,21 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AppearanceContext value={{ theme, setTheme, font, setFont, customFont, addCustomFont, hour12, setHour12 }}>
+    <AppearanceContext
+      value={{
+        theme,
+        setTheme,
+        font,
+        setFont,
+        customFont,
+        addCustomFont,
+        hour12,
+        setHour12,
+        backgroundChoice,
+        setBackgroundChoice,
+        background: resolveBackground(backgroundChoice, theme),
+      }}
+    >
       {children}
     </AppearanceContext>
   );

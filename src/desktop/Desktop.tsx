@@ -1,6 +1,7 @@
 import { useMusic } from "@/components/Player/MusicContext";
 import VideoSurface from "@/components/Player/VideoSurface";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { useAppearance } from "@/settings/AppearanceContext";
 import DesktopWindow from "./DesktopWindow";
 import Taskbar from "./Taskbar";
 import { useWindowManager } from "./WindowManager";
@@ -9,11 +10,20 @@ import { WIDGETS } from "./widgets";
 export default function Desktop() {
   const { state } = useWindowManager();
   const { wallpaper } = useMusic();
+  const { background } = useAppearance();
   const floating = !useMediaQuery("(max-width: 639px)");
 
   return (
     <div className="flex h-dvh flex-col">
       <div className="wallpaper relative min-h-0 flex-1">
+        {!wallpaper && background.src && (
+          <div
+            data-scene={background.id}
+            aria-hidden="true"
+            className="scene-image pointer-events-none absolute inset-0 bg-cover bg-center"
+            style={{ backgroundImage: `url(${background.src})` }}
+          />
+        )}
         {wallpaper && (
           <VideoSurface mode="wallpaper" className="video-wallpaper pointer-events-none absolute inset-0 overflow-hidden" />
         )}

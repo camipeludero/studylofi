@@ -607,6 +607,11 @@
   transform: translate(-50%, -50%);
 }
 
+/* Scene backgrounds are pixel art: keep pixels crisp when scaled up */
+.scene-image {
+  image-rendering: pixelated;
+}
+
 /* Desktop wallpaper: theme pattern (grid or stars) over a gradient */
 .wallpaper {
   background-color: var(--wallpaper-from);

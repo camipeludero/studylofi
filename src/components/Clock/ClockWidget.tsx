@@ -20,7 +20,7 @@ export default function ClockWidget() {
         </time>
         <p className="text-[clamp(0.875rem,4cqi,2.5rem)] text-ink">{formatDate(now)}</p>
       </div>
-      <WindowFooter>{formatClock(now, { hour12, seconds: true })}</WindowFooter>
+      <WindowFooter />
     </>
   );
 }

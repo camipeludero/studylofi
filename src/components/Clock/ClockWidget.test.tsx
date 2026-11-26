@@ -21,6 +21,8 @@ describe("clock", () => {
     await openFromStart("Clock");
     expect(screen.getByRole("region", { name: "clock.exe" })).toBeInTheDocument();
     expect(screen.getByLabelText("Current time").textContent).toMatch(/\d{1,2}:\d{2}/);
+    // no duplicate time in the footer
+    expect(screen.getByRole("region", { name: "clock.exe" }).querySelector(".win-footer")).toBeEmptyDOMElement();
   });
 
   it("12h/24h setting applies to the clock widget and taskbar", async () => {

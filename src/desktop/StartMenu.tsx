@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from "react";
+import chevronIcon from "@/assets/icons/chevron.svg";
+import widgetsIcon from "@/assets/icons/widgets.svg";
 import CustomIcon from "@/components/Basic/CustomIcon";
+import MaskIcon from "@/components/Basic/MaskIcon";
 import { useWindowManager } from "./WindowManager";
 import { WIDGETS } from "./widgets";
 import type { WidgetId } from "./windowsReducer";
 
-const PANEL = "absolute flex min-w-40 flex-col border-3 border-border bg-surface py-1 text-sm text-ink";
-const ITEM = "flex w-full items-center justify-between gap-4 px-4 py-2 text-left hover:bg-highlight focus-visible:bg-highlight focus-visible:outline-none";
+const PANEL = "start-panel absolute flex min-w-40 flex-col border-3 border-border bg-surface py-1 text-sm text-ink";
+const ITEM = "menu-item flex w-full items-center gap-2.5 px-3 py-2 text-left whitespace-nowrap hover:bg-highlight focus-visible:bg-highlight focus-visible:outline-none";
 
 export default function StartMenu() {
   const { dispatch } = useWindowManager();
@@ -67,12 +70,15 @@ export default function StartMenu() {
               className={ITEM}
               onClick={() => setToolsOpen(true)}
             >
-              Widgets <span aria-hidden="true">▸</span>
+              <MaskIcon src={widgetsIcon} />
+              <span className="flex-1">Widgets</span>
+              <MaskIcon src={chevronIcon} className="size-4" />
             </button>
             {toolsOpen && (
               <div role="menu" aria-label="Widgets" className={`bottom-0 left-full ${PANEL}`}>
                 {WIDGETS.filter((w) => w.isTool).map((w) => (
                   <button key={w.id} type="button" role="menuitem" className={ITEM} onClick={() => launch(w.id)}>
+                    <MaskIcon src={w.icon} />
                     {w.label}
                   </button>
                 ))}
@@ -81,6 +87,7 @@ export default function StartMenu() {
           </div>
           {WIDGETS.filter((w) => !w.isTool).map((w) => (
             <button key={w.id} type="button" role="menuitem" className={ITEM} onClick={() => launch(w.id)}>
+              <MaskIcon src={w.icon} />
               {w.label}
             </button>
           ))}

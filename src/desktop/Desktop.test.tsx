@@ -67,6 +67,16 @@ describe("<Desktop />", () => {
     expect(screen.getByRole("region", { name: "about.txt" })).toBeInTheDocument();
   });
 
+  it("Start menu entries show their icons", async () => {
+    render(<App />);
+    await userEvent.click(screen.getByRole("button", { name: "Start" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: /Widgets/ }));
+    for (const name of ["Widgets", "Settings", "About", "Music", "Todo List", "Pomodoro"]) {
+      const icon = screen.getByRole("menuitem", { name: new RegExp(name) }).querySelector("span[aria-hidden]");
+      expect(icon?.getAttribute("style")).toContain("mask");
+    }
+  });
+
   it("Escape closes the Start menu", async () => {
     render(<App />);
     await userEvent.click(screen.getByRole("button", { name: "Start" }));

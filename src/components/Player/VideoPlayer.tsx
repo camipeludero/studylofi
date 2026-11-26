@@ -16,7 +16,7 @@ export default function VideoPlayer() {
       ) : (
         <VideoSurface
           mode="window"
-          className="video-frame mx-3 mt-3 aspect-video shrink-0 overflow-hidden border-2 border-primary bg-black"
+          className="video-frame relative mx-3 mt-3 aspect-video shrink-0 overflow-hidden border-2 border-primary bg-black"
         />
       )}
       <PlayerControl

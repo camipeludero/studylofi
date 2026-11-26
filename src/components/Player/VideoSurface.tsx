@@ -12,7 +12,8 @@ export default function VideoSurface({ mode, className }: { mode: "window" | "wa
   const covered = status !== "playing";
 
   return (
-    <div data-video-surface={mode} aria-hidden="true" className={`relative ${className}`}>
+    // className must set positioning (relative/absolute): the iframe and cover are absolutely placed inside
+    <div data-video-surface={mode} aria-hidden="true" className={className}>
       <div ref={container} className="absolute inset-0" />
       {/* blocks clicks/hover on the iframe; shows the thumbnail instead of YouTube's paused screen */}
       <div

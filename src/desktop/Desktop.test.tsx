@@ -95,6 +95,10 @@ describe("<Desktop />", () => {
       const toggle = screen.getByRole("button", { name: "Video as wallpaper" });
       await userEvent.click(toggle);
       expect(surface()).toBe("wallpaper");
+      // regression: an extra `relative` class collapsed the wallpaper layer to 0px tall
+      const layer = document.querySelector("[data-video-surface]")!;
+      expect(layer).toHaveClass("absolute", "inset-0");
+      expect(layer).not.toHaveClass("relative");
       expect(toggle).toHaveAttribute("aria-pressed", "true");
       expect(screen.getByText("video is on the wallpaper")).toBeInTheDocument();
 

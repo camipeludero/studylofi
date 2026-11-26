@@ -1,60 +1,40 @@
-import React, { useRef, useState } from "react";
-import ReactPlayer from "react-player/youtube";
+import { useRef, useState } from "react";
 import PlayerControl from "./PlayerControl";
+import { nextIndex, prevIndex, TRACKS } from "./tracks";
+import { useYouTubePlayer } from "./useYouTubePlayer";
+
+const DEFAULT_VOLUME = 50;
 
 export default function VideoPlayer() {
-  const urls = [
-    "https://www.youtube.com/watch?v=5wRWniH7rt8",
-    "https://www.youtube.com/embed/gnZImHvA0ME",
-    "https://www.youtube.com/embed/_tV5LEBDs7w",
-    "https://www.youtube.com/watch?v=BTYAsjAVa3I",
-    "https://www.youtube.com/watch?v=iEamJeEwJUA",
-  ];
-  const [url, setUrl] = useState<number>(0)
-  const video = useRef<any>();
-  const [muted, setMuted] = useState<boolean>(true);
-  const [volume, setVolume] = useState<number>(0);
-  const [volumeBar, setVolumeBar] = useState<number>(0);
-  const config = {
-    playerVars: {
-      start: 92,
-      rel: 0,
-    },
+  const container = useRef<HTMLDivElement>(null);
+  const [index, setIndex] = useState(0);
+  const [muted, setMuted] = useState(true);
+  const [volume, setVolume] = useState(DEFAULT_VOLUME);
+  const track = TRACKS[index] ?? TRACKS[0]!;
+
+  useYouTubePlayer(container, { track, volume, muted });
+
+  const handleVolumeChange = (value: number) => {
+    setVolume(value);
+    setMuted(value === 0);
   };
 
-  const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newValue = parseInt(e.target.value)
-    setMuted(false);
-    setVolume( newValue / 100);
-    setVolumeBar(newValue);
+  const handleToggleMute = () => {
+    // unmuting at 0 would stay silent
+    if (muted && volume === 0) setVolume(DEFAULT_VOLUME);
+    setMuted((m) => !m);
   };
 
-  const handleMuted = () => {
-    setMuted((prev) => !prev);
-  };
-
-  console.log(url, urls.length)
   return (
     <>
-      <div className="video-container">
-        <ReactPlayer
-          url={urls[url]}
-          config={config}
-          controls={false}
-          muted={muted}
-          volume={volume}
-          loop={true}
-          playing={true}
-          ref={video}
-        />
-      </div>
+      <div className="video-container" ref={container} />
       <PlayerControl
-        volume={volumeBar}
+        volume={muted ? 0 : volume}
         muted={muted}
-        handleVolumeChange={handleVolumeChange}
-        handleMuted={handleMuted}
-        onNext={() => setUrl(prev => prev < urls.length - 1 ? prev + 1 : 0)}
-        onPrev={() => setUrl(prev => prev === 0 ? urls.length - 1 : prev - 1)}
+        onVolumeChange={handleVolumeChange}
+        onToggleMute={handleToggleMute}
+        onNext={() => setIndex((i) => nextIndex(i, TRACKS.length))}
+        onPrev={() => setIndex((i) => prevIndex(i, TRACKS.length))}
       />
     </>
   );

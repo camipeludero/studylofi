@@ -6,6 +6,7 @@ import { FAVORITES_KEY, SCENE_KEY } from "@/components/Player/MusicContext";
 import { loadCustomFont } from "@/settings/customFont";
 import { FONT_KEY } from "@/settings/fonts";
 import { THEME_KEY } from "@/settings/themes";
+import { OPEN_SECTIONS_KEY } from "./Settings";
 
 vi.mock("@/components/Player/youtube", () => ({ loadYouTubeApi: () => new Promise(() => {}) }));
 // network font loading is out of scope here; parseFontUrl stays real
@@ -39,6 +40,39 @@ describe("<Settings />", () => {
     unmount();
     render(<App />);
     expect(html.dataset.theme).toBe("midnight");
+  });
+
+  describe("collapsible sections", () => {
+    const details = (title: string) => screen.getByText(title, { selector: "summary" }).closest("details")!;
+
+    it("starts with only themes open", async () => {
+      render(<App />);
+      await openSettings();
+      expect(details("themes")).toHaveAttribute("open");
+      for (const t of ["music", "fonts", "clock", "video"]) expect(details(t)).not.toHaveAttribute("open");
+    });
+
+    it("opens and closes sections and remembers them", async () => {
+      const { unmount } = render(<App />);
+      await openSettings();
+      await userEvent.click(screen.getByText("fonts", { selector: "summary" }));
+      expect(details("fonts")).toHaveAttribute("open");
+      await userEvent.click(screen.getByText("themes", { selector: "summary" }));
+      expect(details("themes")).not.toHaveAttribute("open");
+      expect(JSON.parse(localStorage.getItem(OPEN_SECTIONS_KEY)!)).toEqual(["fonts"]);
+
+      unmount();
+      render(<App />);
+      await openSettings();
+      expect(details("fonts")).toHaveAttribute("open");
+      expect(details("themes")).not.toHaveAttribute("open");
+    });
+
+    it("hides the scene section until there are scene images", async () => {
+      render(<App />);
+      await openSettings();
+      expect(screen.queryByText("scene", { selector: "summary" })).not.toBeInTheDocument();
+    });
   });
 
   describe("scenes", () => {

@@ -1,12 +1,9 @@
 import { useAppearance } from "@/settings/AppearanceContext";
 
-const LEGEND = "mb-2 text-xs tracking-wider text-primary uppercase";
-
 export default function ClockFormat() {
   const { hour12, setHour12 } = useAppearance();
   return (
-    <fieldset>
-      <legend className={LEGEND}>clock</legend>
+    <>
       <div className="flex gap-4">
         {[
           { value: true, label: "12hr" },
@@ -24,6 +21,6 @@ export default function ClockFormat() {
           </label>
         ))}
       </div>
-    </fieldset>
+    </>
   );
 }

@@ -3,11 +3,10 @@ import MaskIcon from "../Basic/MaskIcon";
 import { useMusic } from "../Player/MusicContext";
 import { SCENES, thumbnail, type SceneId } from "../Player/scenes";
 
-const LEGEND = "mb-2 text-xs tracking-wider text-primary uppercase";
 const TILE =
   "grid size-12 place-items-center overflow-hidden border-2 border-border bg-cover bg-center outline-offset-2 group-hover:outline-2 group-hover:outline-highlight peer-checked:outline-3 peer-checked:outline-primary peer-focus-visible:outline-3 peer-focus-visible:outline-border peer-disabled:opacity-40";
 
-/** Scenes = curated video sets; thumbnails come from each scene's first video. */
+/** Music = curated video sets (internally "scenes"); thumbnails come from each set's first video. */
 export default function ScenePicker() {
   const { sceneId, setScene, favorites } = useMusic();
   const options: { id: SceneId; label: string; image?: string }[] = [
@@ -16,8 +15,7 @@ export default function ScenePicker() {
   ];
 
   return (
-    <fieldset>
-      <legend className={LEGEND}>scenes</legend>
+    <>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-3">
         {options.map((o) => {
           const disabled = o.id === "favorites" && favorites.length === 0;
@@ -44,6 +42,6 @@ export default function ScenePicker() {
           );
         })}
       </div>
-    </fieldset>
+    </>
   );
 }

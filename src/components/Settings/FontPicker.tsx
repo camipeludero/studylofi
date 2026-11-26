@@ -3,7 +3,6 @@ import { useAppearance } from "@/settings/AppearanceContext";
 import { FONTS, type FontId } from "@/settings/fonts";
 import FontSelect, { type FontOption } from "./FontSelect";
 
-const LEGEND = "mb-2 text-xs tracking-wider text-primary uppercase";
 const FIELD = "field border-2 border-primary bg-surface px-2 py-1 text-ink";
 const BUTTON = "bevel-btn shrink-0 border-2 border-primary bg-surface px-2 py-1 text-xs text-ink disabled:opacity-40";
 
@@ -37,8 +36,7 @@ export default function FontPicker() {
   };
 
   return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className={LEGEND}>fonts</legend>
+    <div className="flex flex-col gap-2">
       <FontSelect
         options={options}
         value={font}
@@ -74,6 +72,6 @@ export default function FontPicker() {
           )}
         </form>
       )}
-    </fieldset>
+    </div>
   );
 }

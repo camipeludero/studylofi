@@ -25,11 +25,26 @@ I included here some lofi playlists for background music 🎶
 
 ## 🖐Draggable
 
-I included Draggable React Librabry in order to make everything draggable and improve UX
+I included the react-draggable library in order to make everything draggable and improve UX
 
 ## 📱Mobile friendly
 
-Altought this app was created thinking about desktop first, it also works on mobile devices! Now we can enjoy studylofi everywhere 🥳
+Although this app was created thinking about desktop first, it also works on mobile devices! Now we can enjoy studylofi everywhere 🥳
+
+## Development
+
+Requires [Bun](https://bun.sh) and Node 22.12+.
+
+```bash
+bun install
+bun run dev        # http://localhost:3000
+bun run test       # vitest
+bun run typecheck
+bun run lint
+bun run build
+```
+
+Stack: React 19, Vite 8, TypeScript, Vitest + Testing Library, ESLint.
 
 ## This will continue...
 

@@ -46,19 +46,11 @@ describe("<Settings />", () => {
     expect(html.dataset.theme).toBe("moss");
   });
 
-  it("tool checkboxes show and hide widgets, keeping settings in front", async () => {
+  it("has no tools section (the Start menu handles widgets)", async () => {
     render(<App />);
     await openSettings();
-    const pomodoro = screen.getByRole("checkbox", { name: "pomodoro" });
-    expect(pomodoro).toBeChecked();
-
-    await userEvent.click(pomodoro);
-    expect(screen.queryByRole("region", { name: "pomodoro.exe" })).not.toBeInTheDocument();
-
-    await userEvent.click(pomodoro);
-    expect(screen.getByRole("region", { name: "pomodoro.exe" })).toBeInTheDocument();
-    const z = (name: string) => Number(screen.getByRole("region", { name }).style.zIndex);
-    expect(z("settings.exe")).toBeGreaterThan(z("pomodoro.exe"));
+    expect(screen.queryByText("tools")).not.toBeInTheDocument();
+    expect(screen.queryByRole("checkbox", { name: "pomodoro" })).not.toBeInTheDocument();
   });
 
   it("video wallpaper checkbox mirrors the player toggle", async () => {
@@ -75,18 +67,38 @@ describe("<Settings />", () => {
   });
 
   describe("fonts", () => {
+    const pick = async (name: RegExp) => {
+      await userEvent.click(screen.getByRole("button", { name: "Font" }));
+      await userEvent.click(screen.getByRole("option", { name }));
+    };
+    const addCustom = async (url: string) => {
+      await pick(/Custom font…/);
+      await userEvent.type(screen.getByLabelText("Custom font URL"), url);
+      await userEvent.click(screen.getByRole("button", { name: "add" }));
+    };
+
     it("defaults to Space Mono", () => {
       render(<App />);
       expect(html.dataset.font).toBe("space-mono");
     });
 
-    it("switches and remembers the font from the dropdown", async () => {
+    it("previews every option in its own font", async () => {
+      render(<App />);
+      await openSettings();
+      await userEvent.click(screen.getByRole("button", { name: "Font" }));
+      const vt = screen.getByRole("option", { name: /VT323/ });
+      expect(vt.querySelector("span")!.style.fontFamily).toContain("VT323");
+      expect(screen.getByRole("option", { name: /Space Mono/ })).toHaveAttribute("aria-selected", "true");
+    });
+
+    it("switches and remembers the font", async () => {
       const { unmount } = render(<App />);
       await openSettings();
-      await userEvent.selectOptions(screen.getByRole("combobox", { name: "Font" }), "vt323");
+      await pick(/VT323/);
+      expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Font" })).toHaveTextContent("VT323");
       expect(html.dataset.font).toBe("vt323");
       expect(localStorage.getItem(FONT_KEY)).toBe('"vt323"');
-      expect(screen.getByLabelText("Font preview").style.fontFamily).toContain("VT323");
 
       unmount();
       render(<App />);
@@ -99,18 +111,24 @@ describe("<Settings />", () => {
       expect(html.dataset.font).toBe("space-mono");
     });
 
+    it("the URL input only appears after choosing Custom font…", async () => {
+      render(<App />);
+      await openSettings();
+      expect(screen.queryByLabelText("Custom font URL")).not.toBeInTheDocument();
+      await pick(/Custom font…/);
+      expect(screen.getByLabelText("Custom font URL")).toHaveFocus();
+      await userEvent.click(screen.getByRole("button", { name: "cancel" }));
+      expect(screen.queryByLabelText("Custom font URL")).not.toBeInTheDocument();
+    });
+
     it("adds a custom Google Fonts link and selects it", async () => {
       render(<App />);
       await openSettings();
-      await userEvent.type(
-        screen.getByLabelText("Custom font URL"),
-        "https://fonts.googleapis.com/css2?family=Inter:wght@400",
-      );
-      await userEvent.click(screen.getByRole("button", { name: "add" }));
+      await addCustom("https://fonts.googleapis.com/css2?family=Inter:wght@400");
 
       expect(loadCustomFont).toHaveBeenCalledWith(expect.objectContaining({ family: "Inter", kind: "stylesheet" }));
-      expect(screen.getByRole("combobox", { name: "Font" })).toHaveValue("custom");
-      expect(screen.getByRole("option", { name: "Custom: Inter" })).toBeInTheDocument();
+      expect(screen.queryByLabelText("Custom font URL")).not.toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Font" })).toHaveTextContent("Custom: Inter");
       expect(html.dataset.font).toBe("custom");
       expect(html.style.getPropertyValue("--font-sans")).toContain("Inter");
     });
@@ -118,8 +136,7 @@ describe("<Settings />", () => {
     it("explains invalid links without changing the font", async () => {
       render(<App />);
       await openSettings();
-      await userEvent.type(screen.getByLabelText("Custom font URL"), "https://evil.example/x.css");
-      await userEvent.click(screen.getByRole("button", { name: "add" }));
+      await addCustom("https://evil.example/x.css");
       expect(screen.getByRole("alert")).toHaveTextContent(/Google Fonts link or a .woff2/);
       expect(html.dataset.font).toBe("space-mono");
     });
@@ -128,20 +145,19 @@ describe("<Settings />", () => {
       vi.mocked(loadCustomFont).mockRejectedValueOnce(new Error("Couldn't load that font file"));
       render(<App />);
       await openSettings();
-      await userEvent.type(screen.getByLabelText("Custom font URL"), "https://cdn.test/broken.woff2");
-      await userEvent.click(screen.getByRole("button", { name: "add" }));
+      await addCustom("https://cdn.test/broken.woff2");
       expect(screen.getByRole("alert")).toHaveTextContent("Couldn't load that font file");
       expect(html.dataset.font).toBe("space-mono");
     });
 
-    it("switching back to a built-in font drops the custom family", async () => {
+    it("switching back to a built-in font keeps the custom option available", async () => {
       render(<App />);
       await openSettings();
-      await userEvent.type(screen.getByLabelText("Custom font URL"), "https://cdn.test/My.woff2");
-      await userEvent.click(screen.getByRole("button", { name: "add" }));
-      await userEvent.selectOptions(screen.getByRole("combobox", { name: "Font" }), "tiny5");
+      await addCustom("https://cdn.test/My.woff2");
+      await pick(/Tiny5/);
       expect(html.style.getPropertyValue("--font-sans")).toBe("");
-      expect(screen.getByRole("option", { name: "Custom: My" })).toBeInTheDocument();
+      await userEvent.click(screen.getByRole("button", { name: "Font" }));
+      expect(screen.getByRole("option", { name: /Custom: My/ })).toBeInTheDocument();
     });
   });
 });

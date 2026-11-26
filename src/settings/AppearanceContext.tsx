@@ -32,15 +32,17 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const html = document.documentElement;
     html.dataset.font = font;
-    if (font === "custom" && customFont) {
-      html.style.setProperty("--font-sans", `"${customFont.family}", monospace`);
-      loadCustomFont(customFont).catch(() => {
-        // stays on the fallback font; Settings shows errors when adding
-      });
-    } else {
-      html.style.removeProperty("--font-sans");
-    }
+    if (font === "custom" && customFont) html.style.setProperty("--font-sans", `"${customFont.family}", monospace`);
+    else html.style.removeProperty("--font-sans");
   }, [font, customFont]);
+
+  // also loaded when not selected, so the dropdown can preview it
+  useEffect(() => {
+    if (!customFont) return;
+    loadCustomFont(customFont).catch(() => {
+      // falls back to the default font; Settings shows errors when adding
+    });
+  }, [customFont]);
 
   const addCustomFont = async (url: string) => {
     const parsed = parseFontUrl(url);

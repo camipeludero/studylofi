@@ -253,6 +253,7 @@
 
 [data-theme="classic"] .menu-item:hover,
 [data-theme="classic"] .menu-item:focus-visible,
+[data-theme="classic"] .menu-item[data-active="true"],
 [data-theme="classic"] .menu-item[aria-expanded="true"] {
   background: #000080;
   color: #ffffff;

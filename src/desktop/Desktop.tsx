@@ -3,6 +3,7 @@ import VideoSurface from "@/components/Player/VideoSurface";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useAppearance } from "@/settings/AppearanceContext";
 import DesktopWindow from "./DesktopWindow";
+import SceneLayer from "./SceneLayer";
 import Taskbar from "./Taskbar";
 import { useWindowManager } from "./WindowManager";
 import { WIDGETS } from "./widgets";
@@ -13,36 +14,12 @@ export default function Desktop() {
   const hiddenPlayer = !useMusic().wallpaper && !state.windows.video.open && state.windows.music.open;
   const { wallpaper } = useMusic();
   const { background } = useAppearance();
-  const reduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const floating = !useMediaQuery("(max-width: 639px)");
 
   return (
     <div className="flex h-dvh flex-col">
       <div className="wallpaper relative min-h-0 flex-1">
-        {!wallpaper && background.video && !reduceMotion ? (
-          <video
-            key={background.id}
-            data-scene={background.id}
-            aria-hidden="true"
-            className="scene-image pointer-events-none absolute inset-0 size-full object-cover"
-            src={background.video}
-            poster={background.src}
-            autoPlay
-            muted
-            loop
-            playsInline
-          />
-        ) : (
-          !wallpaper &&
-          background.src && (
-            <div
-              data-scene={background.id}
-              aria-hidden="true"
-              className="scene-image pointer-events-none absolute inset-0 bg-cover bg-center"
-              style={{ backgroundImage: `url(${background.src})` }}
-            />
-          )
-        )}
+        {!wallpaper && <SceneLayer background={background} />}
         {wallpaper && (
           <VideoSurface mode="wallpaper" className="video-wallpaper pointer-events-none absolute inset-0 overflow-hidden" />
         )}

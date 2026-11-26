@@ -4,8 +4,8 @@ import { useWindowManager } from "./WindowManager";
 import { WIDGETS } from "./widgets";
 import type { WidgetId } from "./windowsReducer";
 
-const PANEL = "absolute flex min-w-40 flex-col border-3 border-border bg-white py-1 text-sm text-primary";
-const ITEM = "flex w-full items-center justify-between gap-4 px-4 py-2 text-left hover:bg-pink-soft focus-visible:bg-pink-soft focus-visible:outline-none";
+const PANEL = "absolute flex min-w-40 flex-col border-3 border-border bg-surface py-1 text-sm text-ink";
+const ITEM = "flex w-full items-center justify-between gap-4 px-4 py-2 text-left hover:bg-highlight focus-visible:bg-highlight focus-visible:outline-none";
 
 export default function StartMenu() {
   const { dispatch } = useWindowManager();
@@ -50,7 +50,7 @@ export default function StartMenu() {
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => (open ? close() : setOpen(true))}
-        className={`flex items-center gap-2 border-2 border-border px-3 py-1 text-sm font-bold text-primary ${open ? "bg-pink-soft" : "bg-white"}`}
+        className={`flex items-center gap-2 border-2 border-border px-3 py-1 text-sm text-ink ${open ? "bg-highlight" : "bg-surface"}`}
       >
         <CustomIcon name="grid" />
         Start

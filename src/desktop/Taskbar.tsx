@@ -9,7 +9,7 @@ export default function Taskbar() {
   const activeId = getActiveId(state);
 
   return (
-    <footer className="relative z-[1000] flex h-11 shrink-0 items-center gap-2 border-t-3 border-border bg-lilac px-2">
+    <footer className="relative z-[1000] flex h-11 shrink-0 items-center gap-2 border-t-3 border-border bg-taskbar px-2">
       <StartMenu />
       <nav aria-label="Open windows" className="flex min-w-0 flex-1 gap-2 overflow-x-auto">
         {WIDGETS.filter((w) => state.windows[w.id].open).map((w) => {
@@ -20,7 +20,7 @@ export default function Taskbar() {
               type="button"
               aria-pressed={active}
               onClick={() => dispatch({ type: "taskbar", id: w.id })}
-              className={`shrink-0 border-2 border-border px-3 py-1 text-xs whitespace-nowrap text-primary ${active ? "bg-pink-soft" : "bg-white"}`}
+              className={`shrink-0 border-2 border-border px-3 py-1 text-xs whitespace-nowrap text-ink ${active ? "bg-highlight" : "bg-surface"}`}
             >
               {w.title}
             </button>

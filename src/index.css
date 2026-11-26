@@ -1,20 +1,105 @@
 @import "tailwindcss";
 
+/*
+ * Theme tokens. Defaults = moss (Figma wireframe). Other themes override the same
+ * variables via [data-theme] on <html>; Tailwind utilities read them (bg-bar, text-ink, ...).
+ * Palettes come from the Figma "Theme - *" frames.
+ */
 @theme {
-  --font-sans: "Space Mono", monospace;
-  --color-primary: #fc6095;
-  --color-border: #e075b9;
-  --color-lilac: #cdc5ff;
-  --color-pink-soft: #f6c6d6;
-  --color-muted: #7a7a7a;
-  --color-range: #ff96ab;
-  --color-range-border: #f27b7f;
+  --font-sans: "Pixelify Sans", "Space Mono", monospace;
+  --color-bar: #98a484; /* window header/footer */
+  --color-on-bar: #f4f7eb; /* text on bars */
+  --color-border: #464d3b; /* window + control borders */
+  --color-primary: #98a484; /* accent: icons, big numbers, filled buttons */
+  --color-ink: #464d3b; /* body text */
+  --color-surface: #f4f7eb; /* window body, button faces */
+  --color-highlight: #d0debd; /* hover / active */
+  --color-taskbar: #d0debd;
+  --color-muted: #98a484; /* completed tasks */
+  --color-range: #98a484;
+  --color-range-border: #464d3b;
 }
 
 :root {
+  --wallpaper-from: #c2cb9c;
+  --wallpaper-to: #c2cb9c;
+  --wallpaper-grid: rgb(244 247 235 / 0.55);
+  --wallpaper-cell: 64px;
+  --wallpaper-pattern:
+    linear-gradient(var(--wallpaper-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--wallpaper-grid) 1px, transparent 1px);
+  --wallpaper-pattern-size: var(--wallpaper-cell) var(--wallpaper-cell), var(--wallpaper-cell) var(--wallpaper-cell);
+}
+
+[data-theme="pink"] {
+  --color-bar: #cdc5ff;
+  --color-on-bar: #ffffff;
+  --color-border: #e075b9;
+  --color-primary: #fc6095;
+  --color-ink: #fc6095;
+  --color-surface: #ffffff;
+  --color-highlight: #f6c6d6;
+  --color-taskbar: #cdc5ff;
+  --color-muted: #7a7a7a;
+  --color-range: #ff96ab;
+  --color-range-border: #f27b7f;
   --wallpaper-from: #c4b0f4;
   --wallpaper-to: #f7a8dc;
   --wallpaper-grid: rgb(255 255 255 / 0.35);
+  --wallpaper-cell: 32px;
+}
+
+[data-theme="classic"] {
+  --color-bar: #a5a5a5;
+  --color-on-bar: #ffffff;
+  --color-border: #212121;
+  --color-primary: #212121;
+  --color-ink: #212121;
+  --color-surface: #f4f4f4;
+  --color-highlight: #dcdcdc;
+  --color-taskbar: #d4d4d4;
+  --color-muted: #8a8a8a;
+  --color-range: #a5a5a5;
+  --color-range-border: #212121;
+  --wallpaper-from: #c9c9c9;
+  --wallpaper-to: #c9c9c9;
+  --wallpaper-grid: rgb(255 255 255 / 0.5);
+}
+
+[data-theme="beige"] {
+  --color-bar: #d0ab99;
+  --color-on-bar: #ffffff;
+  --color-border: #9b6d5e;
+  --color-primary: #c68354;
+  --color-ink: #9b6d5e;
+  --color-surface: #fdf8f3;
+  --color-highlight: #e9dbce;
+  --color-taskbar: #e9dbce;
+  --color-muted: #d0ab99;
+  --color-range: #c68354;
+  --color-range-border: #9b6d5e;
+  --wallpaper-from: #e9dbce;
+  --wallpaper-to: #e9dbce;
+  --wallpaper-grid: rgb(255 255 255 / 0.6);
+}
+
+[data-theme="midnight"] {
+  --color-bar: #6982aa;
+  --color-on-bar: #f4f6fb;
+  --color-border: #6982aa;
+  --color-primary: #b4cce8;
+  --color-ink: #d8dbea;
+  --color-surface: #2d3b50;
+  --color-highlight: #3c4f6b;
+  --color-taskbar: #2d3b50;
+  --color-muted: #6982aa;
+  --color-range: #b4cce8;
+  --color-range-border: #6982aa;
+  --wallpaper-from: #222e3e;
+  --wallpaper-to: #222e3e;
+  /* scattered "+" stars instead of a grid */
+  --wallpaper-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='360'%3E%3Cg stroke='%23b4cce8' stroke-opacity='.7' stroke-width='1.5'%3E%3Cpath d='M40 30v14M33 37h14M210 150v14M203 157h14M380 70v14M373 77h14M120 260v14M113 267h14M300 300v14M293 307h14M440 210v10M435 215h10M260 40v10M255 45h10'/%3E%3C/g%3E%3C/svg%3E");
+  --wallpaper-pattern-size: 480px 360px;
 }
 
 @layer base {
@@ -26,6 +111,21 @@
 
   button {
     cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: default;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
@@ -49,16 +149,14 @@
   transform: translate(-50%, -50%);
 }
 
-/* Desktop wallpaper: grid over a gradient; colors become theme tokens in phase 2 */
+/* Desktop wallpaper: theme pattern (grid or stars) over a gradient */
 .wallpaper {
   background-color: var(--wallpaper-from);
   background-image:
-    linear-gradient(var(--wallpaper-grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--wallpaper-grid) 1px, transparent 1px),
+    var(--wallpaper-pattern),
     linear-gradient(to bottom, var(--wallpaper-from), var(--wallpaper-to));
   background-size:
-    32px 32px,
-    32px 32px,
+    var(--wallpaper-pattern-size),
     100% 100%;
 }
 

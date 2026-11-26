@@ -51,7 +51,7 @@ export default function Todo() {
         )}
         <div className="flex justify-between p-2">
           <textarea
-            className="mr-1 w-[90%] resize-y border-2 border-primary px-4 py-2 text-primary focus:outline-2 focus:outline-border"
+            className="mr-1 w-[90%] resize-y border-2 border-primary bg-surface px-4 py-2 text-ink placeholder:text-primary focus:outline-2 focus:outline-border"
             aria-label="New task"
             placeholder="New task..."
             rows={2}
@@ -61,11 +61,11 @@ export default function Todo() {
           />
           <div>
             <button type="button" className={`mb-1 bg-primary ${SQUARE_BTN}`} aria-label="Add task" onClick={handleAdd}>
-              <CustomIcon name="plus" color="#fff" />
+              <CustomIcon name="plus" color="var(--color-surface)" />
             </button>
             <button
               type="button"
-              className={`border-2 border-primary bg-[ButtonFace] disabled:opacity-40 ${SQUARE_BTN}`}
+              className={`border-2 border-primary bg-surface disabled:opacity-40 ${SQUARE_BTN}`}
               aria-label="Clear completed tasks"
               title="Clear completed tasks"
               disabled={todosLeft === todos.length}

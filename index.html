@@ -3,17 +3,24 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#cdc5ff" />
+    <meta name="theme-color" content="#98a484" />
     <meta name="description" content="Pomodoro timer, to-do list and lofi ambience in one study/coding buddy." />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,700;1,400;1,700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap"
       rel="stylesheet"
     />
     <link rel="manifest" href="/manifest.json" />
     <title>studylofi</title>
+    <script>
+      // apply the saved theme before first paint (see ThemeProvider)
+      try {
+        var theme = JSON.parse(localStorage.getItem("studylofi.theme"));
+        if (typeof theme === "string") document.documentElement.dataset.theme = theme;
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>

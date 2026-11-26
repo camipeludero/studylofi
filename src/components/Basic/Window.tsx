@@ -4,9 +4,10 @@ import CustomIcon from "./CustomIcon";
 import { useResize } from "./useResize";
 import type { Point, ResizeEdge, Size } from "@/desktop/windowsReducer";
 
-export const BAR = "flex h-8 shrink-0 items-center justify-between bg-lilac px-[1.125rem] text-[.8rem] text-white";
+export const BAR = "flex h-8 shrink-0 items-center justify-between bg-bar px-[0.8125rem] text-sm text-on-bar";
 const HEADER_BTN =
-  "ml-[3px] inline-flex size-6 items-center justify-center rounded-[2px] border-2 border-border bg-[ButtonFace] p-0.5";
+  "ml-[2px] inline-flex size-[22px] items-center justify-center rounded-[3px] border-2 border-border bg-surface p-0.5";
+const HEADER_ICON = "var(--color-border)";
 const HANDLES: Record<ResizeEdge, string> = {
   e: "top-0 right-0 h-full w-2 cursor-ew-resize",
   s: "bottom-0 left-0 h-2 w-full cursor-ns-resize",
@@ -70,17 +71,17 @@ export default function Window({
         hidden={minimized}
         onPointerDown={onFocus}
         style={{ zIndex, ...(free && size) }}
-        className={`flex flex-col overflow-hidden rounded-[10px] border-3 border-border bg-white text-primary ${layout}`}
+        className={`flex flex-col overflow-hidden rounded-[10px] border-3 border-border bg-surface text-primary ${layout}`}
         aria-label={title}
       >
         <div
-          className={`window-header uppercase ${free ? "cursor-grab" : ""} ${BAR}`}
+          className={`window-header ${free ? "cursor-grab" : ""} ${BAR}`}
           onDoubleClick={floating ? onToggleMaximize : undefined}
         >
           <p className="truncate">{title}</p>
           <div className="flex shrink-0">
             <button type="button" className={HEADER_BTN} aria-label={`Minimize ${title}`} onClick={onMinimize}>
-              <CustomIcon name="min" />
+              <CustomIcon name="min" color={HEADER_ICON} />
             </button>
             {floating && (
               <button
@@ -89,11 +90,11 @@ export default function Window({
                 aria-label={`${maximized ? "Restore" : "Maximize"} ${title}`}
                 onClick={onToggleMaximize}
               >
-                <CustomIcon name="max" />
+                <CustomIcon name="max" color={HEADER_ICON} />
               </button>
             )}
             <button type="button" className={HEADER_BTN} aria-label={`Close ${title}`} onClick={onClose}>
-              <CustomIcon name="close" />
+              <CustomIcon name="close" color={HEADER_ICON} />
             </button>
           </div>
         </div>

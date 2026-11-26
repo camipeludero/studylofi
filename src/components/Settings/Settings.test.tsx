@@ -5,6 +5,7 @@ import App from "@/App";
 import { FAVORITES_KEY, SCENE_KEY } from "@/components/Player/MusicContext";
 import { loadCustomFont } from "@/settings/customFont";
 import { FONT_KEY } from "@/settings/fonts";
+import { BACKGROUND_KEY } from "@/settings/backgrounds";
 import { THEME_KEY } from "@/settings/themes";
 import { OPEN_SECTIONS_KEY } from "./Settings";
 
@@ -68,10 +69,65 @@ describe("<Settings />", () => {
       expect(details("themes")).not.toHaveAttribute("open");
     });
 
-    it("hides the scene section until there are scene images", async () => {
+    it("shows the scene section now that there are scenes", async () => {
       render(<App />);
       await openSettings();
-      expect(screen.queryByText("scene", { selector: "summary" })).not.toBeInTheDocument();
+      expect(screen.getByText("scene", { selector: "summary" })).toBeInTheDocument();
+    });
+  });
+
+  describe("background scenes", () => {
+    const scene = () => document.querySelector("[data-scene]");
+
+    it("moss plays the rainy window video by default", () => {
+      render(<App />);
+      expect(scene()?.tagName).toBe("VIDEO");
+      expect(scene()).toHaveAttribute("data-scene", "rainy-window");
+      expect(scene()).toHaveAttribute("loop");
+    });
+
+    it("shows the still frame when reduced motion is on", () => {
+      const spy = vi.spyOn(window, "matchMedia").mockImplementation(
+        (query: string) =>
+          ({
+            matches: query.includes("prefers-reduced-motion"),
+            media: query,
+            addEventListener: () => {},
+            removeEventListener: () => {},
+          }) as unknown as MediaQueryList,
+      );
+      try {
+        render(<App />);
+        expect(scene()?.tagName).toBe("DIV");
+        expect((scene() as HTMLElement).style.backgroundImage).toContain("moss-poster");
+      } finally {
+        spy.mockRestore();
+      }
+    });
+
+    it("themes without a scene image use their pattern; an explicit scene overrides", async () => {
+      render(<App />);
+      await openSettings();
+      await userEvent.click(screen.getByRole("radio", { name: "pink" }));
+      expect(scene()).toBeNull();
+
+      await userEvent.click(screen.getByRole("radio", { name: "rainy window" }));
+      expect(scene()).toHaveAttribute("data-scene", "rainy-window");
+      expect(screen.getByText("art: mimi moss")).toBeInTheDocument();
+      expect(localStorage.getItem(BACKGROUND_KEY)).toBe('"rainy-window"');
+    });
+
+    it("choosing pattern removes the scene", async () => {
+      render(<App />);
+      await openSettings();
+      await userEvent.click(screen.getByRole("radio", { name: "pattern" }));
+      expect(scene()).toBeNull();
+    });
+
+    it("the video wallpaper takes priority over the scene", async () => {
+      localStorage.setItem("studylofi.videoWallpaper", "true");
+      render(<App />);
+      expect(scene()).toBeNull();
     });
   });
 

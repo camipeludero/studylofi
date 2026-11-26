@@ -11,18 +11,35 @@ export default function Desktop() {
   const { state } = useWindowManager();
   const { wallpaper } = useMusic();
   const { background } = useAppearance();
+  const reduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const floating = !useMediaQuery("(max-width: 639px)");
 
   return (
     <div className="flex h-dvh flex-col">
       <div className="wallpaper relative min-h-0 flex-1">
-        {!wallpaper && background.src && (
-          <div
+        {!wallpaper && background.video && !reduceMotion ? (
+          <video
+            key={background.id}
             data-scene={background.id}
             aria-hidden="true"
-            className="scene-image pointer-events-none absolute inset-0 bg-cover bg-center"
-            style={{ backgroundImage: `url(${background.src})` }}
+            className="scene-image pointer-events-none absolute inset-0 size-full object-cover"
+            src={background.video}
+            poster={background.src}
+            autoPlay
+            muted
+            loop
+            playsInline
           />
+        ) : (
+          !wallpaper &&
+          background.src && (
+            <div
+              data-scene={background.id}
+              aria-hidden="true"
+              className="scene-image pointer-events-none absolute inset-0 bg-cover bg-center"
+              style={{ backgroundImage: `url(${background.src})` }}
+            />
+          )
         )}
         {wallpaper && (
           <VideoSurface mode="wallpaper" className="video-wallpaper pointer-events-none absolute inset-0 overflow-hidden" />

@@ -6,7 +6,7 @@ const TILE =
 
 /** Desktop background: follow the theme's scene, or pick one. */
 export default function BackgroundPicker() {
-  const { theme, backgroundChoice, setBackgroundChoice } = useAppearance();
+  const { theme, backgroundChoice, setBackgroundChoice, background } = useAppearance();
   const themeScene = findBackground(THEME_BACKGROUND[theme]);
   const options: { id: BackgroundChoice; label: string; image?: string }[] = [
     { id: "auto", label: `${theme} (default)`, image: themeScene?.thumb ?? themeScene?.src },
@@ -31,6 +31,7 @@ export default function BackgroundPicker() {
           </label>
         ))}
       </div>
+      {background.credit && <p className="mt-2 text-xs opacity-80">art: {background.credit}</p>}
     </>
   );
 }

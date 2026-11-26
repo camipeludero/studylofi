@@ -2,6 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "@/App";
+import { WALLPAPER_KEY } from "@/components/Player/MusicContext";
 import { WINDOWS_KEY } from "./WindowManager";
 
 // the music widget would inject the YouTube script; not needed here
@@ -82,5 +83,40 @@ describe("<Desktop />", () => {
 
     render(<App />);
     expect(screen.queryByRole("region", { name: "todo_list.exe" })).not.toBeInTheDocument();
+  });
+
+  describe("video wallpaper", () => {
+    const surface = () => document.querySelector("[data-video-surface]")?.getAttribute("data-video-surface");
+
+    it("moves the video between the window and the wallpaper", async () => {
+      render(<App />);
+      expect(surface()).toBe("window");
+
+      const toggle = screen.getByRole("button", { name: "Video as wallpaper" });
+      await userEvent.click(toggle);
+      expect(surface()).toBe("wallpaper");
+      expect(toggle).toHaveAttribute("aria-pressed", "true");
+      expect(screen.getByText("playing on the wallpaper")).toBeInTheDocument();
+
+      await userEvent.click(toggle);
+      expect(surface()).toBe("window");
+    });
+
+    it("keeps playing on the wallpaper when the music window is closed", async () => {
+      render(<App />);
+      await userEvent.click(screen.getByRole("button", { name: "Video as wallpaper" }));
+      await userEvent.click(screen.getByLabelText("Close lofi_hiphop_radio.mp4"));
+      expect(surface()).toBe("wallpaper");
+    });
+
+    it("remembers the setting", async () => {
+      const { unmount } = render(<App />);
+      await userEvent.click(screen.getByRole("button", { name: "Video as wallpaper" }));
+      unmount();
+      expect(localStorage.getItem(WALLPAPER_KEY)).toBe("true");
+
+      render(<App />);
+      expect(surface()).toBe("wallpaper");
+    });
   });
 });

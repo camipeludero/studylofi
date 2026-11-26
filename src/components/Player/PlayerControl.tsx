@@ -3,15 +3,26 @@ import CustomIcon from "../Basic/CustomIcon";
 type PlayerControlProps = {
   volume: number;
   muted: boolean;
+  wallpaper: boolean;
   onVolumeChange: (value: number) => void;
   onToggleMute: () => void;
+  onToggleWallpaper: () => void;
   onNext: () => void;
   onPrev: () => void;
 };
 
 const ICON_BTN = "flex size-8 items-center justify-center border-none bg-transparent";
 
-export default function PlayerControl({ volume, muted, onVolumeChange, onToggleMute, onNext, onPrev }: PlayerControlProps) {
+export default function PlayerControl({
+  volume,
+  muted,
+  wallpaper,
+  onVolumeChange,
+  onToggleMute,
+  onToggleWallpaper,
+  onNext,
+  onPrev,
+}: PlayerControlProps) {
   return (
     <div className="flex items-center gap-2 px-4 py-3">
       <button type="button" className={ICON_BTN} aria-label="Previous track" onClick={onPrev}>
@@ -31,6 +42,16 @@ export default function PlayerControl({ volume, muted, onVolumeChange, onToggleM
       />
       <button type="button" className={ICON_BTN} aria-label={muted ? "Unmute" : "Mute"} onClick={onToggleMute}>
         <CustomIcon name={muted ? "muted" : "volume"} />
+      </button>
+      <button
+        type="button"
+        className={ICON_BTN}
+        aria-pressed={wallpaper}
+        aria-label="Video as wallpaper"
+        title={wallpaper ? "Back to window" : "Video as wallpaper"}
+        onClick={onToggleWallpaper}
+      >
+        <CustomIcon name="expand" />
       </button>
     </div>
   );

@@ -35,6 +35,20 @@
   height: 100%;
 }
 
+/* Video wallpaper: cover the desktop at 16:9 regardless of its aspect ratio */
+.video-wallpaper {
+  container-type: size;
+}
+
+.video-wallpaper iframe {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100cqw, 177.78cqh);
+  height: max(100cqh, 56.25cqw);
+  transform: translate(-50%, -50%);
+}
+
 /* Desktop wallpaper: grid over a gradient; colors become theme tokens in phase 2 */
 .wallpaper {
   background-color: var(--wallpaper-from);

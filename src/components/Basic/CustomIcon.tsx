@@ -15,6 +15,11 @@ const ICONS = {
       />
     ),
   },
+  expand: {
+    width: 24,
+    height: 24,
+    body: path("M3 3H10V5H5V10H3V3ZM14 3H21V10H19V5H14V3ZM3 14H5V19H10V21H3V14ZM19 14H21V21H14V19H19V14Z"),
+  },
   grid: { width: 14, height: 14, body: path("M0 0H6V6H0V0ZM8 0H14V6H8V0ZM0 8H6V14H0V8ZM8 8H14V14H8V8Z") },
   max: { width: 16, height: 14, body: path("M0 0H15.5556V14H0V0ZM14 12.4444V3.11111H1.55556V12.4444H14Z") },
   min: { width: 12, height: 2, body: <line y1="1" x2="12" y2="1" stroke="currentColor" strokeWidth="2" /> },

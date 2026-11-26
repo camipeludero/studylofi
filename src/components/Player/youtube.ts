@@ -3,6 +3,7 @@ export type YTPlayer = {
   loadVideoById(opts: { videoId: string; startSeconds?: number }): void;
   seekTo(seconds: number, allowSeekAhead: boolean): void;
   playVideo(): void;
+  getCurrentTime(): number;
   setVolume(volume: number): void;
   mute(): void;
   unMute(): void;

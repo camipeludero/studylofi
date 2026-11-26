@@ -2,38 +2,18 @@ import Checkbox from "../Basic/Checkbox";
 import FontPicker from "./FontPicker";
 import { WindowFooter } from "../Basic/Window";
 import { useMusic } from "../Player/MusicContext";
-import { useWindowManager } from "@/desktop/WindowManager";
-import { WIDGETS } from "@/desktop/widgets";
 import { useAppearance } from "@/settings/AppearanceContext";
 import { THEMES } from "@/settings/themes";
 
 const LEGEND = "mb-2 text-xs tracking-wider text-primary uppercase";
 
 export default function Settings() {
-  const { state, dispatch } = useWindowManager();
   const { theme, setTheme } = useAppearance();
   const { wallpaper, toggleWallpaper } = useMusic();
-
-  const setToolOpen = (id: (typeof WIDGETS)[number]["id"], open: boolean) => {
-    dispatch({ type: open ? "open" : "close", id });
-    // keep settings in front while toggling tools
-    dispatch({ type: "focus", id: "settings" });
-  };
 
   return (
     <>
       <div className="flex min-h-0 flex-auto flex-col gap-5 overflow-y-auto p-4 text-sm text-ink">
-        <fieldset>
-          <legend className={LEGEND}>tools</legend>
-          <div className="grid grid-cols-2 gap-2">
-            {WIDGETS.filter((w) => w.isTool).map((w) => (
-              <Checkbox key={w.id} checked={state.windows[w.id].open} onChange={(open) => setToolOpen(w.id, open)}>
-                {w.label.toLowerCase()}
-              </Checkbox>
-            ))}
-          </div>
-        </fieldset>
-
         <fieldset>
           <legend className={LEGEND}>themes</legend>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-3">

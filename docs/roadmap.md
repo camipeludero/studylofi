@@ -38,6 +38,9 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 - [x] Font dropdown with live previews + custom font URL; Space Mono default
 - [x] Start menu pixel icons from Figma
 - [x] Fixes: video wallpaper invisible, crash toggling wallpaper after play/pause, stray window scrollbar
+- [x] Phase 3 music player: URL bar, progress/seek, shuffle, favorites, scenes, YouTube UI fully hidden
+- [x] Windows always fit their content; a resized height is a cap (max-height)
+- [x] Thin theme-coloured scrollbars
 
 ## Phase 1: desktop foundation ✅
 
@@ -80,6 +83,7 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 - [x] Scene videos auto-advance when they end; pasted videos loop
 - [x] Media Session metadata + actions (best effort: YouTube's iframe may own the OS session)
 - [x] Tests: URL parser, shuffle/navigation, favorites, progress/seek/live, scene picker
+- [x] Fixes: crash on scene change (video data undefined while loading), player content cut off (video shrinks instead of scrolling; music min size raised)
 
 ## Phase 4: new widgets ← next
 
@@ -114,3 +118,5 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 - Maximize = focus mode (content scales), windows resizable
 - Each theme can restyle structure (bevels, glow, shadows), not just colors
 - Font is independent of theme; Space Mono default, pixel fonts + custom URL optional
+- Windows fit content; dragging height only caps it (can't stretch past content)
+- Scene videos auto-advance; pasted videos loop

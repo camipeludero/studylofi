@@ -21,7 +21,7 @@ describe("<Desktop />", () => {
   it("opens video, music, todo and pomodoro by default with taskbar tabs", () => {
     render(<App />);
     expect(screen.getByRole("region", { name: "video_player.exe" })).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "music.exe" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "now playing" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "todo_list.exe" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "pomodoro.exe" })).toBeInTheDocument();
     expect(taskbar().getAllByRole("button")).toHaveLength(4);
@@ -95,9 +95,9 @@ describe("<Desktop />", () => {
       }),
     );
     render(<App />);
-    const music = screen.getByRole("region", { name: "music.exe" });
-    expect(music.style.width).toBe("300px");
-    expect(music.style.maxHeight).toBe("min(200px, 100%)");
+    const music = screen.getByRole("region", { name: "now playing" });
+    expect(music.style.width).toBe("260px");
+    expect(music.style.maxHeight).toBe("min(180px, 100%)");
     // a cap, not a fixed height: shorter content shrinks the window
     expect(music.style.height).toBe("");
   });
@@ -151,13 +151,13 @@ describe("<Desktop />", () => {
       render(<App />);
       await userEvent.click(screen.getByLabelText("Close video_player.exe"));
       expect(surface()).toBe("hidden");
-      expect(screen.getByLabelText("Pause video")).toBeInTheDocument();
+      expect(screen.getByLabelText("Pause")).toBeInTheDocument();
     });
 
     it("closing both music and video stops the player", async () => {
       render(<App />);
       await userEvent.click(screen.getByLabelText("Close video_player.exe"));
-      await userEvent.click(screen.getByLabelText("Close music.exe"));
+      await userEvent.click(screen.getByLabelText("Close now playing"));
       expect(surface()).toBeUndefined();
     });
 

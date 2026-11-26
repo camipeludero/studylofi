@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { WindowManagerProvider } from "@/desktop/WindowManager";
 import { FAVORITES_KEY, MusicProvider } from "./MusicContext";
 import MusicPlayer from "./MusicPlayer";
+import MusicSettings from "../Settings/MusicSettings";
 import VideoWindow from "./VideoWindow";
 import { YT_STATE, type YTPlayer } from "./youtube";
 
@@ -49,6 +50,7 @@ const renderReady = async () => {
       <MusicProvider>
         <VideoWindow />
         <MusicPlayer />
+        <MusicSettings />
       </MusicProvider>
     </WindowManagerProvider>,
   );
@@ -85,8 +87,8 @@ describe("useYouTubePlayer with a ready player", () => {
   it("shows elapsed time and duration, and seeks", async () => {
     await renderReady();
     await playing();
-    expect(screen.getByText("2:00")).toBeInTheDocument();
-    expect(screen.getByText("10:00")).toBeInTheDocument();
+    expect(screen.getByLabelText("Elapsed")).toHaveTextContent("2:00");
+    expect(screen.getByLabelText("Seek")).toHaveAttribute("max", "600");
     fireEvent.change(screen.getByLabelText("Seek"), { target: { value: "300" } });
     expect(calls).toContain("seekTo(300)");
   });
@@ -102,9 +104,10 @@ describe("useYouTubePlayer with a ready player", () => {
   it("favorites the current video with its title", async () => {
     await renderReady();
     await playing();
-    const heart = screen.getByLabelText("Favorite");
+    const heart = screen.getByRole("button", { name: "add current track to favorites" });
     await userEvent.click(heart);
     expect(heart).toHaveAttribute("aria-pressed", "true");
+    expect(heart).toHaveTextContent("remove from favorites");
     expect(JSON.parse(localStorage.getItem(FAVORITES_KEY)!)).toEqual([{ videoId: "jfKfPfyJRdk", title: "Test Song" }]);
     await userEvent.click(heart);
     expect(JSON.parse(localStorage.getItem(FAVORITES_KEY)!)).toEqual([]);

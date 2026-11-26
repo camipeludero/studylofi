@@ -5,7 +5,7 @@ import { useMusic } from "./MusicContext";
 import { watchUrl } from "./youtubeUrl";
 
 /** Shows the current video's link; paste any YouTube link and press Enter to play it. */
-export default function UrlBar() {
+export default function UrlBar({ className = "" }: { className?: string }) {
   const { track, playUrl } = useMusic();
   const [draft, setDraft] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -19,7 +19,7 @@ export default function UrlBar() {
   };
 
   return (
-    <form onSubmit={submit} className="mx-3 mt-3">
+    <form onSubmit={submit} className={className}>
       <label className="field flex items-center gap-2 border-2 border-primary bg-surface px-2 py-1 text-xs text-primary">
         <MaskIcon src={globeIcon} className="size-4" />
         <input

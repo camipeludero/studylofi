@@ -43,12 +43,12 @@ export type Widget = {
 export const WIDGETS: Widget[] = [
   {
     id: "music",
-    title: "music.exe",
+    title: "now playing",
     label: "Music",
     icon: musicIcon,
     isTool: true,
     width: 340,
-    minSize: { width: 300, height: 200 },
+    minSize: { width: 260, height: 180 },
     defaultPosition: (a) => ({ x: 48, y: Math.min(330, a.height - 260) }),
     Component: MusicPlayer,
   },

@@ -7,7 +7,7 @@ import { useMusic } from "../Player/MusicContext";
 import BackgroundPicker from "./BackgroundPicker";
 import ClockFormat from "./ClockFormat";
 import FontPicker from "./FontPicker";
-import ScenePicker from "./ScenePicker";
+import MusicSettings from "./MusicSettings";
 import Section from "./Section";
 import ThemePicker from "./ThemePicker";
 import WeatherSettings from "./WeatherSettings";
@@ -27,7 +27,7 @@ const SECTIONS: { id: string; title: string; content: ReactNode; hidden?: boolea
   { id: "themes", title: "themes", content: <ThemePicker /> },
   // only worth showing once there are scene images besides the theme pattern
   { id: "scene", title: "scene", content: <BackgroundPicker />, hidden: BACKGROUNDS.length < 2 },
-  { id: "music", title: "music", content: <ScenePicker /> },
+  { id: "music", title: "music", content: <MusicSettings /> },
   { id: "fonts", title: "fonts", content: <FontPicker /> },
   { id: "clock", title: "clock", content: <ClockFormat /> },
   { id: "weather", title: "weather", content: <WeatherSettings /> },

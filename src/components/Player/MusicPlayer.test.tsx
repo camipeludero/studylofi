@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { WindowManagerProvider } from "@/desktop/WindowManager";
 import { MusicProvider, SHUFFLE_KEY } from "./MusicContext";
 import MusicPlayer from "./MusicPlayer";
+import MusicSettings from "../Settings/MusicSettings";
 import VideoWindow from "./VideoWindow";
 
 // player never becomes ready here: covers UI state; see useYouTubePlayer.ready.test for a live player
@@ -18,6 +19,7 @@ const renderPlayer = () =>
       <MusicProvider>
         <VideoWindow />
         <MusicPlayer />
+        <MusicSettings />
       </MusicProvider>
     </WindowManagerProvider>,
   );
@@ -25,6 +27,30 @@ const cover = () => screen.getByTestId("video-cover");
 const coverImage = () => cover().style.backgroundImage;
 
 describe("<MusicPlayer /> + <VideoWindow />", () => {
+  it("music window has only prev / play / next, title and progress", () => {
+    renderPlayer();
+    const music = screen.getByLabelText("Now playing").parentElement!;
+    expect(music.querySelectorAll("button")).toHaveLength(3);
+    expect(screen.getByLabelText("Previous track")).toBeInTheDocument();
+    expect(screen.getByLabelText("Play", { exact: false })).toBeInTheDocument();
+    expect(screen.getByLabelText("Next track")).toBeInTheDocument();
+  });
+
+  it("video window controls: play/pause, stop, volume, wallpaper; no favorite/prev/next", () => {
+    renderPlayer();
+    const video = document.querySelector("[data-video-surface]")!.parentElement!;
+    const labels = [...video.querySelectorAll("button")].map((b) => b.getAttribute("aria-label"));
+    expect(labels).toEqual(["Pause video", "Stop video", "Unmute", "Video as wallpaper"]);
+  });
+
+  it("both play buttons control the same playback", async () => {
+    renderPlayer();
+    await userEvent.click(screen.getByLabelText("Pause video"));
+    expect(screen.getByLabelText("Play")).toBeInTheDocument();
+    await userEvent.click(screen.getByLabelText("Play"));
+    expect(screen.getByLabelText("Pause video")).toBeInTheDocument();
+  });
+
   it("covers the video with its thumbnail until YouTube reports playback", () => {
     renderPlayer();
     expect(screen.getByLabelText("Pause video")).toBeInTheDocument();
@@ -88,15 +114,15 @@ describe("<MusicPlayer /> + <VideoWindow />", () => {
 
   it("shuffle toggles and is remembered", async () => {
     renderPlayer();
-    const shuffle = screen.getByLabelText("Shuffle");
+    const shuffle = screen.getByRole("checkbox", { name: "shuffle" });
     await userEvent.click(shuffle);
-    expect(shuffle).toHaveAttribute("aria-pressed", "true");
+    expect(shuffle).toBeChecked();
     expect(localStorage.getItem(SHUFFLE_KEY)).toBe("true");
   });
 
   it("shuffle never replays the same track on next", async () => {
     renderPlayer();
-    await userEvent.click(screen.getByLabelText("Shuffle"));
+    await userEvent.click(screen.getByRole("checkbox", { name: "shuffle" }));
     for (let i = 0; i < 5; i++) {
       const before = coverImage();
       await userEvent.click(screen.getByLabelText("Next track"));

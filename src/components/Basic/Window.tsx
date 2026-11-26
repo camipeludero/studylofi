@@ -1,64 +1,48 @@
 import Draggable from "react-draggable";
+import { useRef, useState, type ReactNode } from "react";
 import CustomIcon from "./CustomIcon";
-import { useRef, useState } from "react";
 
-type WindowComponentProps = {
+type WindowProps = {
   title: string;
   className: string;
-  rest?: React.ComponentPropsWithoutRef<any>;
-  children: React.ReactNode;
-  footer?: React.ReactNode;
+  children: ReactNode;
+  footer?: ReactNode;
+  onClose?: () => void;
 };
 
-export default function Window({
-  title,
-  className,
-  children,
-  footer,
-  ...rest
-}: WindowComponentProps) {
-  const window = useRef(null);
-  const [isOpen, setIsOpen] = useState<boolean>(true);
-  const [isMinimized, setIsMinimized] = useState<boolean>(false);
-  const onMinimize = () => {
-    setIsMinimized(true);
-  };
-  const onMaximize = () => {
-    setIsMinimized(false);
-  };
-  const onClose = () => {
+export default function Window({ title, className, children, footer, onClose }: WindowProps) {
+  // nodeRef avoids react-draggable's findDOMNode fallback, removed in React 19
+  const nodeRef = useRef<HTMLDivElement>(null);
+  const [isOpen, setIsOpen] = useState(true);
+  const [isMinimized, setIsMinimized] = useState(false);
+
+  if (!isOpen) return null;
+
+  const close = () => {
+    onClose?.();
     setIsOpen(false);
   };
+
   return (
-    <>
-      {isOpen && (
-        <Draggable handle=".window-header">
-          <div
-            ref={window}
-            className={`window ${isMinimized ? "minimized" : ""} ${className}`}
-            {...rest}
-          >
-            <div className="window-header">
-              <p>{title}</p>
-              <div className="window-btns">
-                <button id="min" onClick={onMinimize}>
-                  <CustomIcon name="min" color="#FC6095" />
-                </button>
-                <button id="max" onClick={onMaximize}>
-                  <CustomIcon name="max" color="#FC6095" />
-                </button>
-                <button id="close" onClick={onClose}>
-                  <CustomIcon name="close" color="#FC6095" />
-                </button>
-              </div>
-            </div>
-
-            <div className={`window-body`}>{children}</div>
-
-            <div className="window-footer">{footer || <></>}</div>
+    <Draggable handle=".window-header" cancel="button" nodeRef={nodeRef}>
+      <section ref={nodeRef} className={`window ${isMinimized ? "minimized" : ""} ${className}`} aria-label={title}>
+        <div className="window-header">
+          <p>{title}</p>
+          <div className="window-btns">
+            <button type="button" aria-label={`Minimize ${title}`} onClick={() => setIsMinimized(true)}>
+              <CustomIcon name="min" />
+            </button>
+            <button type="button" aria-label={`Restore ${title}`} onClick={() => setIsMinimized(false)}>
+              <CustomIcon name="max" />
+            </button>
+            <button type="button" aria-label={`Close ${title}`} onClick={close}>
+              <CustomIcon name="close" />
+            </button>
           </div>
-        </Draggable>
-      )}
-    </>
+        </div>
+        <div className="window-body">{children}</div>
+        <div className="window-footer">{footer}</div>
+      </section>
+    </Draggable>
   );
 }

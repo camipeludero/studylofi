@@ -1,29 +1,39 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { WindowManagerProvider } from "@/desktop/WindowManager";
-import { MusicProvider } from "./MusicContext";
+import { FAVORITES_KEY, MusicProvider } from "./MusicContext";
 import VideoPlayer from "./VideoPlayer";
-import type { YTPlayer } from "./youtube";
+import { YT_STATE, type YTPlayer } from "./youtube";
 
-// Fake a *ready* player. Like the real IFrame API, methods return the player (chainable),
+// A *ready* fake player. Like the real IFrame API, methods return the player (chainable),
 // which is what broke effects that returned the call result.
 const calls: string[] = [];
+const video = { title: "Test Song", isLive: false };
 const fakePlayer = {} as YTPlayer;
 for (const m of ["playVideo", "pauseVideo", "seekTo", "setVolume", "mute", "unMute", "loadVideoById", "destroy"] as const) {
   (fakePlayer as Record<string, unknown>)[m] = (...args: unknown[]) => {
-    calls.push(`${m}${args.length ? `(${String(args[0])})` : ""}`);
+    const arg = args[0] as { videoId?: string } | number | undefined;
+    calls.push(`${m}${arg === undefined ? "" : `(${typeof arg === "object" ? arg.videoId : arg})`}`);
     return fakePlayer;
   };
 }
 fakePlayer.getCurrentTime = () => 120;
+fakePlayer.getDuration = () => (video.isLive ? 0 : 600);
+fakePlayer.getVideoData = () => video;
 
-vi.mock("./youtube", () => ({
+let fireState: (state: number) => void = () => {};
+
+vi.mock("./youtube", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./youtube")>()),
   loadYouTubeApi: () =>
     Promise.resolve({
-      PlayerState: { ENDED: 0 },
       Player: class {
-        constructor(_el: HTMLElement, opts: { events?: { onReady?: (e: { target: YTPlayer }) => void } }) {
+        constructor(
+          _el: HTMLElement,
+          opts: { events?: { onReady?: (e: { target: YTPlayer }) => void; onStateChange?: (e: { data: number; target: YTPlayer }) => void } },
+        ) {
+          fireState = (data) => opts.events?.onStateChange?.({ data, target: fakePlayer });
           queueMicrotask(() => opts.events?.onReady?.({ target: fakePlayer }));
         }
       },
@@ -40,17 +50,66 @@ const renderReady = async () => {
   );
   await act(async () => {}); // let the API promise + onReady run
 };
+const playing = () => act(() => fireState(YT_STATE.PLAYING));
 
 describe("useYouTubePlayer with a ready player", () => {
+  beforeEach(() => {
+    calls.length = 0;
+    video.isLive = false;
+  });
+
   it("pause, play and stop call the player without crashing", async () => {
     await renderReady();
     calls.length = 0;
-
     await userEvent.click(screen.getByLabelText("Pause video"));
     await userEvent.click(screen.getByLabelText("Play video"));
     await userEvent.click(screen.getByLabelText("Stop video"));
+    expect(calls).toEqual(["pauseVideo", "playVideo", "pauseVideo", "seekTo(0)"]);
+  });
 
-    expect(calls).toEqual(["pauseVideo", "playVideo", "pauseVideo", "seekTo(92)"]);
+  it("uncovers the video and shows the title once YouTube is playing", async () => {
+    await renderReady();
+    expect(screen.getByTestId("video-cover")).toHaveAttribute("data-covered", "true");
+    await playing();
+    expect(screen.getByTestId("video-cover")).toHaveAttribute("data-covered", "false");
+    expect(screen.getByLabelText("Now playing")).toHaveTextContent("Test Song");
+    act(() => fireState(YT_STATE.BUFFERING));
+    expect(screen.getByTestId("video-cover")).toHaveAttribute("data-covered", "true");
+  });
+
+  it("shows elapsed time and duration, and seeks", async () => {
+    await renderReady();
+    await playing();
+    expect(screen.getByText("2:00")).toBeInTheDocument();
+    expect(screen.getByText("10:00")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Seek"), { target: { value: "300" } });
+    expect(calls).toContain("seekTo(300)");
+  });
+
+  it("live streams show LIVE and can't seek", async () => {
+    video.isLive = true;
+    await renderReady();
+    await playing();
+    expect(screen.getByText("LIVE")).toBeInTheDocument();
+    expect(screen.getByLabelText("Seek")).toBeDisabled();
+  });
+
+  it("favorites the current video with its title", async () => {
+    await renderReady();
+    await playing();
+    const heart = screen.getByLabelText("Favorite");
+    await userEvent.click(heart);
+    expect(heart).toHaveAttribute("aria-pressed", "true");
+    expect(JSON.parse(localStorage.getItem(FAVORITES_KEY)!)).toEqual([{ videoId: "jfKfPfyJRdk", title: "Test Song" }]);
+    await userEvent.click(heart);
+    expect(JSON.parse(localStorage.getItem(FAVORITES_KEY)!)).toEqual([]);
+  });
+
+  it("advances to the next scene video when one ends", async () => {
+    await renderReady();
+    calls.length = 0;
+    act(() => fireState(YT_STATE.ENDED));
+    expect(calls).toContain("loadVideoById(5wRWniH7rt8)");
   });
 
   it("switching to wallpaper and back does not crash", async () => {

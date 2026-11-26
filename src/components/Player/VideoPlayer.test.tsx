@@ -2,10 +2,14 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { WindowManagerProvider } from "@/desktop/WindowManager";
-import { MusicProvider } from "./MusicContext";
+import { MusicProvider, SHUFFLE_KEY } from "./MusicContext";
 import VideoPlayer from "./VideoPlayer";
 
-vi.mock("./youtube", () => ({ loadYouTubeApi: () => new Promise(() => {}) }));
+// player never becomes ready here: covers UI state; see useYouTubePlayer.ready.test for a live player
+vi.mock("./youtube", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./youtube")>()),
+  loadYouTubeApi: () => new Promise(() => {}),
+}));
 
 const renderPlayer = () =>
   render(
@@ -16,41 +20,85 @@ const renderPlayer = () =>
     </WindowManagerProvider>,
   );
 const cover = () => screen.getByTestId("video-cover");
+const coverImage = () => cover().style.backgroundImage;
 
-describe("<VideoPlayer /> playback", () => {
-  it("starts playing with the cover transparent (YouTube UI still blocked)", () => {
+describe("<VideoPlayer />", () => {
+  it("covers the video with its thumbnail until YouTube reports playback", () => {
     renderPlayer();
     expect(screen.getByLabelText("Pause video")).toBeInTheDocument();
-    expect(cover()).toHaveAttribute("data-covered", "false");
-  });
-
-  it("pause shows the thumbnail cover, play hides it", async () => {
-    renderPlayer();
-    await userEvent.click(screen.getByLabelText("Pause video"));
-    expect(screen.getByLabelText("Play video")).toBeInTheDocument();
     expect(cover()).toHaveAttribute("data-covered", "true");
-    expect(cover().style.backgroundImage).toContain("i.ytimg.com/vi/5wRWniH7rt8");
-
-    await userEvent.click(screen.getByLabelText("Play video"));
-    expect(cover()).toHaveAttribute("data-covered", "false");
+    expect(coverImage()).toContain("i.ytimg.com/vi/jfKfPfyJRdk");
+    expect(screen.getByLabelText("Now playing")).toHaveTextContent("loading…");
   });
 
-  it("stop covers the video and disables itself until playing again", async () => {
+  it("stop disables itself until playing again", async () => {
     renderPlayer();
     const stop = screen.getByLabelText("Stop video");
     await userEvent.click(stop);
     expect(stop).toBeDisabled();
-    expect(screen.getByLabelText("Play video")).toBeInTheDocument();
-
     await userEvent.click(screen.getByLabelText("Play video"));
     expect(stop).toBeEnabled();
   });
 
-  it("changing track resumes playback", async () => {
+  it("next/prev move through the scene and resume playback", async () => {
     renderPlayer();
     await userEvent.click(screen.getByLabelText("Stop video"));
     await userEvent.click(screen.getByLabelText("Next track"));
     expect(screen.getByLabelText("Pause video")).toBeInTheDocument();
-    expect(cover()).toHaveAttribute("data-covered", "false");
+    expect(coverImage()).toContain("5wRWniH7rt8");
+    await userEvent.click(screen.getByLabelText("Previous track"));
+    expect(coverImage()).toContain("jfKfPfyJRdk");
+  });
+
+  describe("URL bar", () => {
+    it("shows the current video's link", () => {
+      renderPlayer();
+      expect(screen.getByLabelText("YouTube link")).toHaveValue("https://www.youtube.com/watch?v=jfKfPfyJRdk");
+    });
+
+    it("plays a pasted YouTube link", async () => {
+      renderPlayer();
+      const input = screen.getByLabelText("YouTube link");
+      await userEvent.clear(input);
+      await userEvent.type(input, "https://youtu.be/4xDzrJKXOOY{Enter}");
+      expect(coverImage()).toContain("4xDzrJKXOOY");
+      expect(input).toHaveValue("https://www.youtube.com/watch?v=4xDzrJKXOOY");
+    });
+
+    it("explains links it can't play", async () => {
+      renderPlayer();
+      const input = screen.getByLabelText("YouTube link");
+      await userEvent.clear(input);
+      await userEvent.type(input, "https://vimeo.com/1{Enter}");
+      expect(screen.getByRole("alert")).toHaveTextContent("Paste a YouTube link");
+      expect(coverImage()).toContain("jfKfPfyJRdk");
+    });
+
+    it("next after a pasted link returns to the scene", async () => {
+      renderPlayer();
+      const input = screen.getByLabelText("YouTube link");
+      await userEvent.clear(input);
+      await userEvent.type(input, "4xDzrJKXOOY{Enter}");
+      await userEvent.click(screen.getByLabelText("Next track"));
+      expect(coverImage()).toContain("5wRWniH7rt8");
+    });
+  });
+
+  it("shuffle toggles and is remembered", async () => {
+    renderPlayer();
+    const shuffle = screen.getByLabelText("Shuffle");
+    await userEvent.click(shuffle);
+    expect(shuffle).toHaveAttribute("aria-pressed", "true");
+    expect(localStorage.getItem(SHUFFLE_KEY)).toBe("true");
+  });
+
+  it("shuffle never replays the same track on next", async () => {
+    renderPlayer();
+    await userEvent.click(screen.getByLabelText("Shuffle"));
+    for (let i = 0; i < 5; i++) {
+      const before = coverImage();
+      await userEvent.click(screen.getByLabelText("Next track"));
+      expect(coverImage()).not.toBe(before);
+    }
   });
 });

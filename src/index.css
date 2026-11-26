@@ -564,10 +564,16 @@
   color: #ffffff;
 }
 
-/* The YouTube API injects an iframe into .video-frame */
+/*
+ * The YouTube API injects an iframe into .yt-crop. The iframe is 120px taller than its box
+ * so YouTube's title bar (top) and logo (bottom) fall outside; the video stays centred.
+ */
 .video-frame iframe {
+  position: absolute;
+  top: -60px;
+  left: 0;
   width: 100%;
-  height: 100%;
+  height: calc(100% + 120px);
 }
 
 /* Video wallpaper: cover the desktop at 16:9 regardless of its aspect ratio */
@@ -580,7 +586,7 @@
   top: 50%;
   left: 50%;
   width: max(100cqw, 177.78cqh);
-  height: max(100cqh, 56.25cqw);
+  height: calc(max(100cqh, 56.25cqw) + 120px);
   transform: translate(-50%, -50%);
 }
 

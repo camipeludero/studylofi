@@ -5,11 +5,17 @@ export type YTPlayer = {
   playVideo(): void;
   pauseVideo(): void;
   getCurrentTime(): number;
+  getDuration(): number;
+  /** Undocumented but stable: title and live flag of the loaded video. */
+  getVideoData(): { title?: string; isLive?: boolean };
   setVolume(volume: number): void;
   mute(): void;
   unMute(): void;
   destroy(): void;
 };
+
+/** YT.PlayerState values */
+export const YT_STATE = { UNSTARTED: -1, ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3, CUED: 5 } as const;
 
 type YTPlayerOptions = {
   videoId: string;
@@ -22,7 +28,6 @@ type YTPlayerOptions = {
 
 type YTNamespace = {
   Player: new (el: HTMLElement, opts: YTPlayerOptions) => YTPlayer;
-  PlayerState: { ENDED: number };
 };
 
 declare global {

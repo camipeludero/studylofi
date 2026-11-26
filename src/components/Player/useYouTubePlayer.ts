@@ -1,6 +1,6 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { loadYouTubeApi, type YTPlayer } from "./youtube";
-import type { Track } from "./tracks";
+import type { Track } from "./scenes";
 
 export type PlaybackPosition = { videoId: string; time: number };
 export type PlaybackStatus = "playing" | "paused" | "stopped";
@@ -12,18 +12,22 @@ type Options = {
   status: PlaybackStatus;
   /** Shared across mounts so playback continues where it left off when the player moves. */
   resume: RefObject<PlaybackPosition | null>;
+  onReady?: (player: YTPlayer) => void;
+  onDestroy?: () => void;
+  onStateChange?: (state: number, player: YTPlayer) => void;
 };
 
 export const startFor = (track: Track, resume: PlaybackPosition | null) =>
   Math.floor(resume?.videoId === track.videoId ? resume.time : (track.start ?? 0));
 
-/** Mounts a chrome-less, autoplaying, looping YouTube player into `container`. */
-export function useYouTubePlayer(container: RefObject<HTMLDivElement | null>, { track, volume, muted, status, resume }: Options) {
+/** Mounts a chrome-less YouTube player into `container` and keeps it in sync with the given state. */
+export function useYouTubePlayer(container: RefObject<HTMLDivElement | null>, options: Options) {
+  const { track, volume, muted, status, resume } = options;
   const player = useRef<YTPlayer | null>(null);
-  const latest = useRef({ track, volume, muted, status });
+  const latest = useRef(options);
 
   useEffect(() => {
-    latest.current = { track, volume, muted, status };
+    latest.current = options;
   });
 
   useEffect(() => {
@@ -45,6 +49,7 @@ export function useYouTubePlayer(container: RefObject<HTMLDivElement | null>, { 
             rel: 0,
             fs: 0,
             iv_load_policy: 3,
+            cc_load_policy: 0,
             playsinline: 1,
             disablekb: 1,
             start: startFor(initial.track, resume.current),
@@ -56,17 +61,14 @@ export function useYouTubePlayer(container: RefObject<HTMLDivElement | null>, { 
                 return;
               }
               player.current = target;
-              const { volume, muted, status } = latest.current;
+              const { volume, muted, status, onReady } = latest.current;
               target.setVolume(volume);
               if (muted) target.mute();
               else target.unMute();
               if (status === "playing") target.playVideo();
+              onReady?.(target);
             },
-            onStateChange: ({ data, target }) => {
-              if (data !== YT.PlayerState.ENDED || latest.current.status !== "playing") return;
-              target.seekTo(latest.current.track.start ?? 0, true);
-              target.playVideo();
-            },
+            onStateChange: ({ data, target }) => latest.current.onStateChange?.(data, target),
           },
         });
       })
@@ -76,6 +78,7 @@ export function useYouTubePlayer(container: RefObject<HTMLDivElement | null>, { 
       cancelled = true;
       if (player.current) {
         resume.current = { videoId: latest.current.track.videoId, time: player.current.getCurrentTime() };
+        latest.current.onDestroy?.();
       }
       player.current?.destroy();
       player.current = null;
@@ -83,9 +86,11 @@ export function useYouTubePlayer(container: RefObject<HTMLDivElement | null>, { 
     };
   }, [container, resume]);
 
+  // keyed on id/start (not object identity) so re-created track objects don't reload the video
   useEffect(() => {
+    const { track } = latest.current;
     player.current?.loadVideoById({ videoId: track.videoId, startSeconds: track.start ?? 0 });
-  }, [track]);
+  }, [track.videoId, track.start]);
 
   useEffect(() => {
     const p = player.current;

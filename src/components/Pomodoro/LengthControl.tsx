@@ -1,4 +1,5 @@
-const BTN = "size-6 rounded-full border-2 border-primary bg-[ButtonFace] text-primary";
+const BTN =
+  "flex size-[clamp(1.5rem,5cqi,3.5rem)] items-center justify-center rounded-full border-2 border-primary bg-[ButtonFace] text-[clamp(0.875rem,3cqi,2rem)] text-primary";
 
 type LengthControlProps = {
   label: string;
@@ -8,13 +9,15 @@ type LengthControlProps = {
 
 export default function LengthControl({ label, minutes, onChange }: LengthControlProps) {
   return (
-    <div className="text-center">
-      <p>{label}</p>
+    <div className="flex flex-col items-center">
+      <p className="text-[clamp(0.875rem,3cqi,1.75rem)]">{label}</p>
       <div className="flex items-center">
         <button type="button" className={BTN} aria-label={`Decrease ${label}`} onClick={() => onChange(-1)}>
           -
         </button>
-        <p className="mx-1 text-2xl" aria-label={`${label} minutes`}>{minutes}</p>
+        <p className="mx-1 min-w-[2ch] text-center text-[clamp(1.5rem,6cqi,4rem)] tabular-nums" aria-label={`${label} minutes`}>
+          {minutes}
+        </p>
         <button type="button" className={BTN} aria-label={`Increase ${label}`} onClick={() => onChange(1)}>
           +
         </button>

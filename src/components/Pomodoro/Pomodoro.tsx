@@ -8,10 +8,12 @@ export default function Pomodoro() {
 
   return (
     <>
-      <TimeLeft timeLeft={timeLeft} phase={phase} isRunning={isRunning} onToggle={toggle} onReset={reset} />
-      <div className="flex justify-between px-6 py-2">
-        <LengthControl label="Session" minutes={lengths.session} onChange={(d) => adjust("session", d)} />
-        <LengthControl label="Break" minutes={lengths.break} onChange={(d) => adjust("break", d)} />
+      <div className="flex flex-auto flex-col items-center justify-center gap-[clamp(0.75rem,4cqi,4rem)] px-4 py-3">
+        <TimeLeft timeLeft={timeLeft} phase={phase} isRunning={isRunning} onToggle={toggle} onReset={reset} />
+        <div className="flex justify-center gap-[clamp(1.5rem,12cqi,10rem)]">
+          <LengthControl label="Session" minutes={lengths.session} onChange={(d) => adjust("session", d)} />
+          <LengthControl label="Break" minutes={lengths.break} onChange={(d) => adjust("break", d)} />
+        </div>
       </div>
       <WindowFooter />
     </>

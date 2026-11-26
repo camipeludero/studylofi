@@ -1,37 +1,30 @@
-import React from "react";
 import CustomIcon from "../Basic/CustomIcon";
-import { formatNumberToCountdownTime } from "@/helpers";
+import { formatCountdown } from "@/lib/time";
+import type { Phase } from "./pomodoroReducer";
 
-type TimerComponentProps = {
-  startStopButtonLabel: React.ReactNode;
+type TimeLeftProps = {
   timeLeft: number;
-  handleStartStopClick: () => void;
-  handleResetButtonClick: () => void;
-  timerLabel: string;
+  phase: Phase;
+  isRunning: boolean;
+  onToggle: () => void;
+  onReset: () => void;
 };
 
-const TimeLeft = ({
-  startStopButtonLabel,
-  timeLeft,
-  handleStartStopClick,
-  handleResetButtonClick,
-  timerLabel,
-}: TimerComponentProps) => {
-  const formattedTimeLeft = formatNumberToCountdownTime(timeLeft)
+export default function TimeLeft({ timeLeft, phase, isRunning, onToggle, onReset }: TimeLeftProps) {
   return (
     <div className="timer">
-      <h3 className="clock">{formattedTimeLeft}</h3>
-      <p>{timerLabel}</p>
+      <h3 className="clock" role="timer">
+        {formatCountdown(timeLeft)}
+      </h3>
+      <p>{phase}</p>
       <div className="timer-btns">
-        <button className="pomodoro-btn play" onClick={handleStartStopClick}>
-          {startStopButtonLabel}
+        <button type="button" className="pomodoro-btn play" aria-label={isRunning ? "Pause" : "Start"} onClick={onToggle}>
+          <CustomIcon name={isRunning ? "stop" : "play"} />
         </button>
-        <button className="pomodoro-btn reset" onClick={handleResetButtonClick}>
-          <CustomIcon name="undo" color="#FC6095" />
+        <button type="button" className="pomodoro-btn reset" aria-label="Reset" onClick={onReset}>
+          <CustomIcon name="undo" />
         </button>
       </div>
     </div>
   );
-};
-
-export default TimeLeft;
+}

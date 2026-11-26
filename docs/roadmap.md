@@ -118,6 +118,7 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 
 - [x] Infrastructure: registry, theme defaults ("auto"), image + looping video layer, reduced-motion still, picker with credits
 - [x] moss: rainy window video (mimi moss) — confirm permission with the artist before public use
+- [x] rainy arches: original procedural canvas scene (rain, glass drops, lantern, fireflies); permission-free alternative to moss
 - [ ] midnight: CC0 candidates — ansimuz Industrial Parallax, or animated lofi rainy window (jaymeehuynh)
 - [ ] vaporwave: CC0 candidate — ansimuz Warped Miami Synth
 - [ ] beige: CC0 candidates — quantiset Mars / emcee-flesher rocky desert composite

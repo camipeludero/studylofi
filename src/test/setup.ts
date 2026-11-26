@@ -7,4 +7,5 @@ afterEach(() => {
   localStorage.clear();
   delete document.documentElement.dataset.theme;
   delete document.documentElement.dataset.font;
+  document.documentElement.removeAttribute("style");
 });

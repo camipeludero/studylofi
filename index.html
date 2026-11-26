@@ -16,12 +16,23 @@
     <title>studylofi</title>
     <script>
       // apply saved theme + font before first paint (see AppearanceProvider)
-      ["theme", "font"].forEach(function (key) {
-        try {
-          var value = JSON.parse(localStorage.getItem("studylofi." + key));
-          if (typeof value === "string") document.documentElement.dataset[key] = value;
-        } catch (e) {}
-      });
+      (function (html) {
+        function read(key) {
+          try {
+            return JSON.parse(localStorage.getItem("studylofi." + key));
+          } catch (e) {
+            return null;
+          }
+        }
+        var theme = read("theme");
+        var font = read("font");
+        var custom = read("customFont");
+        if (typeof theme === "string") html.dataset.theme = theme;
+        if (typeof font === "string") html.dataset.font = font;
+        if (font === "custom" && custom && typeof custom.family === "string") {
+          html.style.setProperty("--font-sans", JSON.stringify(custom.family) + ", monospace");
+        }
+      })(document.documentElement);
     </script>
   </head>
   <body>

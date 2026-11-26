@@ -9,7 +9,7 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 | Area | In Figma | Status |
 | --- | --- | --- |
 | Desktop shell | Taskbar: Start, window tabs, clock | done |
-| Start menu | Widgets ▸ (Pomodoro, Todo List, Music, Images, Quotes, Weather), Settings, About | done with Figma pixel icons; Images, Quotes, Weather pending (icons ready) |
+| Start menu | Widgets ▸ (Pomodoro, Todo List, Music, Images, Quotes, Weather), Settings, About | done (+ Clock) |
 | Window manager | open/close/minimize/maximize, focus, taskbar restore | done, plus resize + persistence |
 | Themes | pink/lilac, classic grey, beige/brown, midnight (stars), moss | done: 6 themes (moss, pink, classic/early Mac, beige, midnight, vaporwave), each restyled from references |
 | Scenes | anime, games, cottage-core, nature, city, minimal | done (+ lofi default, favorites) |
@@ -17,10 +17,10 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 | Music player window | URL bar, video, progress + time, like, prev/play-pause/next, shuffle, fullscreen | done (+ stop, wallpaper mode) |
 | Pomodoro | pixel clock, play/reset, session/break steppers | done, scales into focus mode; pixel fonts via font picker |
 | Todo | checklist, add/clear, footer; ref: progress bar, multiple lists | done + empty state; progress bar pending |
-| Images widget | `image.jpg` window (affirmation poster) | none |
-| Quotes widget | "Daily Fortune" quote card | none |
-| Weather widget | Start menu + settings | none |
-| Clock | taskbar clock + tool toggle | taskbar clock done; widget pending |
+| Images widget | `image.jpg` window (affirmation poster) | done |
+| Quotes widget | "Daily Fortune" quote card | done |
+| Weather widget | Start menu + settings | done |
+| Clock | taskbar clock + tool toggle | done (widget + 12/24h) |
 | Soundboard (ref) | ambient mixer with per-sound volume | none |
 | Spotify playlist (ref) | paste playlist URL, track list | none |
 | Games | minesweeper-style reference | none |
@@ -85,15 +85,16 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 - [x] Tests: URL parser, shuffle/navigation, favorites, progress/seek/live, scene picker
 - [x] Fixes: crash on scene change (video data undefined while loading), player content cut off (video shrinks instead of scrolling; music min size raised)
 
-## Phase 4: new widgets ← next
+## Phase 4: new widgets ✅
 
-- [ ] Clock widget (big pixel clock; 12/24h setting)
-- [ ] Quotes widget: curated local list, deterministic daily pick, "next" button
-- [ ] Images widget: default affirmation poster, upload your own (IndexedDB), cycle images
-- [ ] Weather widget: Open-Meteo (no API key) + geolocation with city fallback, °C/°F, pixel weather icons
-- [ ] Tests: daily quote picker, weather code → icon mapping, image store
+- [x] Clock widget (big clock scales with window; 12/24h setting shared with taskbar clock)
+- [x] Quotes widget: original gentle lines, same quote all day (local midnight), "next" button
+- [x] Images widget: Figma "it is all a part of the process" poster + your own images (IndexedDB, 10 MB limit), browse/remove
+- [x] Weather widget: Open-Meteo (no key), city search or opt-in location, °C/°F, refresh every 15 min, pixelarticons weather icons (+ derived cloud-rain)
+- [x] All four in Start > Widgets with Figma/pixelarticons icons
+- [x] Tests: daily quote picker, weather code → icon mapping, image store, widget flows with stubbed network/geolocation
 
-## Phase 5: upgrades to existing tools
+## Phase 5: upgrades to existing tools ← next
 
 - [ ] Pomodoro: notifications on phase end, remaining time in tab title, Space to start/stop, persist lengths
 - [ ] Todo: progress bar (n / total), hide progress, delete all; multiple lists (optional)

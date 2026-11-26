@@ -1,9 +1,17 @@
 import type { ComponentType } from "react";
 import aboutIcon from "@/assets/icons/about.svg";
+import clockIcon from "@/assets/icons/clock.svg";
+import imagesIcon from "@/assets/icons/images.svg";
 import musicIcon from "@/assets/icons/music.svg";
 import pomodoroIcon from "@/assets/icons/pomodoro.svg";
+import quotesIcon from "@/assets/icons/quotes.svg";
 import settingsIcon from "@/assets/icons/settings.png";
 import todoIcon from "@/assets/icons/todo.svg";
+import weatherIcon from "@/assets/icons/weather.svg";
+import ClockWidget from "@/components/Clock/ClockWidget";
+import Images from "@/components/Images/Images";
+import Quotes from "@/components/Quotes/Quotes";
+import Weather from "@/components/Weather/Weather";
 import About from "@/components/About/About";
 import VideoPlayer from "@/components/Player/VideoPlayer";
 import Pomodoro from "@/components/Pomodoro/Pomodoro";
@@ -63,6 +71,50 @@ export const WIDGETS: Widget[] = [
     minSize: { width: 220, height: 220 },
     defaultPosition: (a) => ({ x: a.width - 288, y: 48 }),
     Component: Pomodoro,
+  },
+  {
+    id: "clock",
+    title: "clock.exe",
+    label: "Clock",
+    icon: clockIcon,
+    isTool: true,
+    width: 260,
+    minSize: { width: 200, height: 160 },
+    defaultPosition: (a) => ({ x: a.width - 300, y: a.height - 260 }),
+    Component: ClockWidget,
+  },
+  {
+    id: "quotes",
+    title: "quotes.txt",
+    label: "Quotes",
+    icon: quotesIcon,
+    isTool: true,
+    width: 320,
+    minSize: { width: 240, height: 160 },
+    defaultPosition: (a) => ({ x: 48, y: a.height - 260 }),
+    Component: Quotes,
+  },
+  {
+    id: "images",
+    title: "image.jpg",
+    label: "Images",
+    icon: imagesIcon,
+    isTool: true,
+    width: 240,
+    minSize: { width: 200, height: 220 },
+    defaultPosition: (a) => ({ x: a.width * 0.35, y: a.height * 0.5 }),
+    Component: Images,
+  },
+  {
+    id: "weather",
+    title: "weather.exe",
+    label: "Weather",
+    icon: weatherIcon,
+    isTool: true,
+    width: 300,
+    minSize: { width: 240, height: 180 },
+    defaultPosition: (a) => ({ x: a.width - 340, y: a.height * 0.45 }),
+    Component: Weather,
   },
   {
     id: "settings",

@@ -165,7 +165,7 @@ export function MusicProvider({ children }: { children: ReactNode }) {
     },
     onPlayerState: (state, p) => {
       setYtPlaying(state === YT_STATE.PLAYING);
-      if (state === YT_STATE.PLAYING) setTitle(p.getVideoData().title || null);
+      if (state === YT_STATE.PLAYING) setTitle(p.getVideoData()?.title || null);
       if (state !== YT_STATE.ENDED || status !== "playing") return;
       // a pasted video loops; scene videos advance
       if (custom) {
@@ -182,7 +182,9 @@ export function MusicProvider({ children }: { children: ReactNode }) {
       const p = player.current;
       if (!p) return;
       const duration = p.getDuration() || 0;
-      setProgress({ time: p.getCurrentTime() || 0, duration, live: Boolean(p.getVideoData().isLive) || duration === 0 });
+      const data = p.getVideoData(); // undefined while a new video loads
+      setProgress({ time: p.getCurrentTime() || 0, duration, live: Boolean(data?.isLive) || duration === 0 });
+      if (data?.title) setTitle((t) => t ?? data.title ?? null);
     };
     read();
     const id = setInterval(read, PROGRESS_MS);

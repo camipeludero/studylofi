@@ -10,6 +10,8 @@ import { YT_STATE, type YTPlayer } from "./youtube";
 // which is what broke effects that returned the call result.
 const calls: string[] = [];
 const video = { title: "Test Song", isLive: false };
+// the real API returns undefined from getVideoData while a new video is loading
+let videoLoading = false;
 const fakePlayer = {} as YTPlayer;
 for (const m of ["playVideo", "pauseVideo", "seekTo", "setVolume", "mute", "unMute", "loadVideoById", "destroy"] as const) {
   (fakePlayer as Record<string, unknown>)[m] = (...args: unknown[]) => {
@@ -20,7 +22,7 @@ for (const m of ["playVideo", "pauseVideo", "seekTo", "setVolume", "mute", "unMu
 }
 fakePlayer.getCurrentTime = () => 120;
 fakePlayer.getDuration = () => (video.isLive ? 0 : 600);
-fakePlayer.getVideoData = () => video;
+fakePlayer.getVideoData = () => (videoLoading ? (undefined as unknown as typeof video) : video);
 
 let fireState: (state: number) => void = () => {};
 
@@ -56,6 +58,7 @@ describe("useYouTubePlayer with a ready player", () => {
   beforeEach(() => {
     calls.length = 0;
     video.isLive = false;
+    videoLoading = false;
   });
 
   it("pause, play and stop call the player without crashing", async () => {
@@ -119,5 +122,24 @@ describe("useYouTubePlayer with a ready player", () => {
     await userEvent.click(toggle);
     await act(async () => {});
     expect(screen.getByLabelText("Pause video")).toBeInTheDocument();
+  });
+
+  it("doesn't crash while YouTube has no video data yet (e.g. right after a scene change)", async () => {
+    await renderReady();
+    videoLoading = true;
+    await userEvent.click(screen.getByLabelText("Next track"));
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 600)); // let progress polling run
+    });
+    await playing();
+    expect(screen.getByLabelText("Now playing")).toHaveTextContent("loading…");
+    expect(screen.getByLabelText("Pause video")).toBeInTheDocument();
+
+    // title is picked up once YouTube has it
+    videoLoading = false;
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 600));
+    });
+    expect(screen.getByLabelText("Now playing")).toHaveTextContent("Test Song");
   });
 });

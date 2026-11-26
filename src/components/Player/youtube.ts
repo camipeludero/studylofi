@@ -6,8 +6,8 @@ export type YTPlayer = {
   pauseVideo(): void;
   getCurrentTime(): number;
   getDuration(): number;
-  /** Undocumented but stable: title and live flag of the loaded video. */
-  getVideoData(): { title?: string; isLive?: boolean };
+  /** Undocumented: title and live flag of the loaded video. Undefined while a video is loading. */
+  getVideoData(): { title?: string; isLive?: boolean } | undefined;
   setVolume(volume: number): void;
   mute(): void;
   unMute(): void;

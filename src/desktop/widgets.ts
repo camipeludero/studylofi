@@ -38,7 +38,7 @@ export const WIDGETS: Widget[] = [
     icon: musicIcon,
     isTool: true,
     width: 380,
-    minSize: { width: 300, height: 260 },
+    minSize: { width: 320, height: 400 },
     defaultPosition: () => ({ x: 48, y: 48 }),
     Component: VideoPlayer,
   },

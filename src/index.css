@@ -165,6 +165,12 @@
   button:disabled {
     cursor: default;
   }
+
+  /* thin, theme-coloured scrollbars (todo list, settings, ...) */
+  * {
+    scrollbar-color: var(--color-border) transparent;
+    scrollbar-width: thin;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

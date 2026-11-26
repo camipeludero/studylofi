@@ -85,6 +85,20 @@ describe("<Desktop />", () => {
     expect(screen.queryByRole("menu", { name: "Start" })).not.toBeInTheDocument();
   });
 
+  it("enlarges windows saved smaller than the widget's current minimum", () => {
+    localStorage.setItem(
+      WINDOWS_KEY,
+      JSON.stringify({
+        windows: { music: { open: true, minimized: false, maximized: false, position: null, size: { width: 200, height: 150 } } },
+        order: ["music"],
+      }),
+    );
+    render(<App />);
+    const music = screen.getByRole("region", { name: "lofi_hiphop_radio.mp4" });
+    expect(music.style.width).toBe("320px");
+    expect(music.style.height).toBe("400px");
+  });
+
   it("persists the layout across reloads", async () => {
     const { unmount } = render(<App />);
     await userEvent.click(screen.getByLabelText("Close todo_list.exe"));

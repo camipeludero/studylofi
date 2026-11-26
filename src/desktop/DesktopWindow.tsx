@@ -1,9 +1,15 @@
 import Window from "@/components/Basic/Window";
 import { useWindowManager } from "./WindowManager";
-import { clampPosition } from "./windowsReducer";
+import { clampPosition, type Size } from "./windowsReducer";
 import type { Widget } from "./widgets";
 
 const TASKBAR_HEIGHT = 44;
+
+/** Sizes saved before a widget grew (or by an older layout) are enlarged to its current minimum. */
+const fitMin = (size: Size, min: { width: number; height: number }): Size => ({
+  width: Math.max(size.width, min.width),
+  ...(size.height !== undefined && { height: Math.max(size.height, min.height) }),
+});
 
 export default function DesktopWindow({ widget, floating }: { widget: Widget; floating: boolean }) {
   const { state, dispatch } = useWindowManager();
@@ -14,7 +20,7 @@ export default function DesktopWindow({ widget, floating }: { widget: Widget; fl
   return (
     <Window
       title={title}
-      size={win.size ?? { width }}
+      size={fitMin(win.size ?? { width }, minSize)}
       minSize={minSize}
       position={clampPosition(win.position ?? defaultPosition(area), area)}
       zIndex={10 + state.order.indexOf(id)}

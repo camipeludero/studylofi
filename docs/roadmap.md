@@ -11,9 +11,9 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 | Desktop shell | Taskbar: Start, window tabs, clock | done |
 | Start menu | Widgets ▸ (Pomodoro, Todo List, Music, Images, Quotes, Weather), Settings, About | done for existing widgets + About; Settings, Images, Quotes, Weather pending |
 | Window manager | open/close/minimize/maximize, focus, taskbar restore | done, plus resize + persistence |
-| Themes | pink/lilac, classic grey, beige/brown, midnight (stars), moss | pink only |
+| Themes | pink/lilac, classic grey, beige/brown, midnight (stars), moss | done (5 themes, moss default) |
 | Scenes | anime, games, cottage-core, nature, city, minimal | 4 hardcoded videos |
-| Settings window | tool toggles, themes, scenes | none |
+| Settings window | tool toggles, themes, scenes | done; scenes pending (phase 3) |
 | Music player window | URL bar, video, progress + time, like, prev/play-pause/next, shuffle, fullscreen | video window, play/pause/stop, prev/next, volume, wallpaper mode; URL bar, progress, like, shuffle pending |
 | Pomodoro | pixel clock, play/reset, session/break steppers | done, scales into focus mode; pixel font pending |
 | Todo | checklist, add/clear, footer; ref: progress bar, multiple lists | done + empty state; progress bar pending |
@@ -33,6 +33,7 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 - [x] Video wallpaper mode, play/pause/stop, YouTube UI hidden behind a cover
 - [x] Resizable windows, double-click title to maximize, focus mode (widgets scale with window size)
 - [x] Todo empty state, clear-completed button explained + disabled when nothing to clear
+- [x] Phase 2 themes + Settings
 
 ## Phase 1: desktop foundation ✅
 
@@ -47,18 +48,20 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 - [x] Maximize = focus mode: content scales with window width (container queries)
 - [x] Tests: reducer, resize math, taskbar + start menu, persistence
 
-## Phase 2: themes, settings, about ← next
+## Phase 2: themes, settings, about ✅
 
-- [ ] Theme tokens as CSS variables switched by `data-theme` on `<html>`; Tailwind `@theme` reads the vars
-- [ ] Themes: moss (default), pink, classic, beige, midnight (star wallpaper); palettes from Figma
-- [ ] Pixel display font for titles/clock (match Figma typography)
-- [ ] Settings window: tool toggles (show/hide widgets), theme swatches, video-as-wallpaper toggle, scene picker (scenes wired in phase 3)
-- [ ] Start menu: Settings entry
+- [x] Theme tokens as CSS variables (`--color-bar`, `--color-ink`, ...) switched by `data-theme` on `<html>`; Tailwind utilities read them
+- [x] Themes: moss (default), pink, classic, beige, midnight (star wallpaper); palettes from Figma
+- [x] Pixel font: Pixelify Sans (free stand-in for Figma's Sysfont)
+- [x] Settings window: tool toggles (show/hide widgets), theme swatches, video-as-wallpaper toggle
+- [x] Start menu: Settings entry
 - [x] About window ("Made with ♥ by Cami", links)
-- [ ] Respect `prefers-reduced-motion`
-- [ ] Tests: theme persistence + switching, toggles hide/show widgets
+- [x] Respect `prefers-reduced-motion`
+- [x] Saved theme applied before first paint (no flash)
+- [x] Tests: theme persistence + switching + fallback, toggles hide/show widgets
+- [ ] Scene picker in Settings (moves to phase 3 with scenes)
 
-## Phase 3: music player window
+## Phase 3: music player window ← next
 
 - [x] Video in a `lofi_hiphop_radio.mp4` window
 - [x] Fullscreen button promotes the video to wallpaper (persisted, resumes position)

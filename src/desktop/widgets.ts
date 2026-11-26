@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 import About from "@/components/About/About";
 import VideoPlayer from "@/components/Player/VideoPlayer";
 import Pomodoro from "@/components/Pomodoro/Pomodoro";
+import Settings from "@/components/Settings/Settings";
 import Todo from "@/components/TodoList/Todo";
 import type { Point, WidgetId } from "./windowsReducer";
 
@@ -52,6 +53,16 @@ export const WIDGETS: Widget[] = [
     minSize: { width: 220, height: 220 },
     defaultPosition: (a) => ({ x: a.width - 288, y: 48 }),
     Component: Pomodoro,
+  },
+  {
+    id: "settings",
+    title: "settings.exe",
+    label: "Settings",
+    isTool: false,
+    width: 320,
+    minSize: { width: 260, height: 240 },
+    defaultPosition: (a) => ({ x: a.width / 2 - 160, y: 64 }),
+    Component: Settings,
   },
   {
     id: "about",

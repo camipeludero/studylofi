@@ -21,7 +21,7 @@ export default function Settings() {
 
   return (
     <>
-      <div className="flex flex-col gap-5 p-4 text-sm text-ink">
+      <div className="flex min-h-0 flex-auto flex-col gap-5 overflow-y-auto p-4 text-sm text-ink">
         <fieldset>
           <legend className={LEGEND}>tools</legend>
           <div className="grid grid-cols-2 gap-2">

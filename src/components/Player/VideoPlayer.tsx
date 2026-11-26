@@ -8,7 +8,7 @@ export default function VideoPlayer() {
     useMusic();
 
   return (
-    <>
+    <div className="flex min-h-0 flex-auto flex-col overflow-y-auto">
       {wallpaper ? (
         <p className="mx-3 mt-3 border-2 border-dashed border-primary px-3 py-6 text-center text-xs">
           video is on the wallpaper
@@ -33,6 +33,6 @@ export default function VideoPlayer() {
         onPrev={prev}
       />
       <WindowFooter />
-    </>
+    </div>
   );
 }

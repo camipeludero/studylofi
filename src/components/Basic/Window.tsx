@@ -98,8 +98,9 @@ export default function Window({
             </button>
           </div>
         </div>
-        {/* @container: widget layouts scale with the window width (cqi units) */}
-        <div className="@container flex min-h-0 flex-1 flex-col overflow-auto">{children}</div>
+        {/* @container: widget layouts scale with the window width (cqi units).
+            overflow-hidden: widgets scroll their own content (a scrolling body + cqi sizing can loop into a stray scrollbar) */}
+        <div className="@container flex min-h-0 flex-1 flex-col overflow-hidden">{children}</div>
         {free &&
           (Object.keys(HANDLES) as ResizeEdge[]).map((edge) => (
             <div

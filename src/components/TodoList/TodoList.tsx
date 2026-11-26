@@ -1,19 +1,18 @@
-import React from "react";
 import { TodoItem } from "./TodoItem";
-import { TodoType } from "./Todo";
+import type { TodoType } from "./todos";
 
-export function TodoList({
-  todos,
-  toggleTodo,
-}: {
+type TodoListProps = {
   todos: TodoType[];
-  toggleTodo: (id: string) => void;
-}) {
+  onToggle: (id: string) => void;
+  onRemove: (id: string) => void;
+};
+
+export function TodoList({ todos, onToggle, onRemove }: TodoListProps) {
   return (
     <div className="todo-list">
       <ul>
         {todos.map((todo) => (
-          <TodoItem key={todo.id} todo={todo} toggleTodo={toggleTodo} />
+          <TodoItem key={todo.id} todo={todo} onToggle={onToggle} onRemove={onRemove} />
         ))}
       </ul>
     </div>

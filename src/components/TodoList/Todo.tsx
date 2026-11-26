@@ -1,96 +1,71 @@
-import React, { useState, useRef, useEffect } from "react";
-import { v4 as uuidv4 } from "uuid";
-import { TodoList } from "./TodoList";
+import { useState, type KeyboardEvent } from "react";
 import "../css/Todo.css";
 import CustomIcon from "../Basic/CustomIcon";
 import Window from "../Basic/Window";
+import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { TodoList } from "./TodoList";
+import { addTodo, clearCompleted, removeTodo, toggleTodo, type TodoType } from "./todos";
 
+// keep the original key so existing users keep their todos
 const LS_KEY = "todoTodo.todos";
-
-export type TodoType = {
-  id: string;
-  task: string;
-  completed: boolean;
-};
-
-const DEMO_TASK = { id: "1", task: "I'm a task!", completed: false };
+const DEMO_TASKS: TodoType[] = [{ id: "demo", task: "I'm a task!", completed: false }];
 
 export default function Todo() {
-  const [todos, setTodos] = useState<TodoType[]>([DEMO_TASK]);
+  const [todos, setTodos] = useLocalStorage<TodoType[]>(LS_KEY, DEMO_TASKS);
+  const [draft, setDraft] = useState("");
 
-  const todoTaskRef = useRef<HTMLTextAreaElement>(null);
-  const window = useRef(null);
-
-  useEffect(() => {
-    const lsTodos = localStorage.getItem(LS_KEY);
-    const storedTodos = lsTodos ? JSON.parse(lsTodos) : [];
-    setTodos(storedTodos);
-  }, []);
-
-  useEffect(() => {
-    localStorage.setItem(LS_KEY, JSON.stringify(todos));
-  }, [todos]);
-
-  const toggleTodo = (id: string) => {
-    const newTodos = [...todos];
-    const todo = newTodos.find((todo: TodoType) => todo.id === id);
-    if (todo) todo.completed = !todo.completed;
-    setTodos(newTodos);
+  const handleAdd = () => {
+    setTodos((prev) => addTodo(prev, draft));
+    setDraft("");
   };
 
-  const handleTodoAdd = () => {
-    const task = todoTaskRef.current?.value as string;
-
-    if (task === "") return;
-
-    setTodos((prevTodos: TodoType[]) => {
-      return [...prevTodos, { id: uuidv4(), task, completed: false }];
-    });
-
-    if (todoTaskRef.current) todoTaskRef.current.value = "";
+  const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      handleAdd();
+    }
   };
 
-  const handleClearAll = () => {
-    const newTodos = todos.filter((todo) => !todo.completed);
-    setTodos(newTodos);
-  };
-
-  const todosLeft = todos.filter((todo) => !todo.completed).length;
+  const todosLeft = todos.filter((t) => !t.completed).length;
 
   return (
-    <>
-      <Window
-        className="todo"
-        title="things to do"
-        footer={
-          <div id="todosLeft">
-            {todosLeft === 0
-              ? "Congrats! You nailed it today!"
-              : `You can do it! Only ${todosLeft}
-              more ♥`}
-          </div>
-        }
-      >
-        <div>
-          <TodoList todos={todos} toggleTodo={toggleTodo} />
-          <div className="todo-new">
-            <textarea
-              ref={todoTaskRef}
-              placeholder="New task..."
-              rows={2}
-              wrap="soft"
-            />
-            <div className="todo-btns">
-              <button className="new-todo" onClick={handleTodoAdd}>
-                <CustomIcon name="plus" color="#FC6095" />
-              </button>
-              <button className="delete-todo" onClick={handleClearAll}>
-                <CustomIcon name="delete" color="#FC6095" />
-              </button>
-            </div>
-          </div>
+    <Window
+      className="todo"
+      title="things to do"
+      footer={
+        <div id="todosLeft">
+          {todosLeft === 0 ? "Congrats! You nailed it today!" : `You can do it! Only ${todosLeft} more ♥`}
         </div>
-      </Window>
-    </>
+      }
+    >
+      <TodoList
+        todos={todos}
+        onToggle={(id) => setTodos((prev) => toggleTodo(prev, id))}
+        onRemove={(id) => setTodos((prev) => removeTodo(prev, id))}
+      />
+      <div className="todo-new">
+        <textarea
+          aria-label="New task"
+          placeholder="New task..."
+          rows={2}
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={handleKeyDown}
+        />
+        <div className="todo-btns">
+          <button type="button" className="new-todo" aria-label="Add task" onClick={handleAdd}>
+            <CustomIcon name="plus" color="#fff" />
+          </button>
+          <button
+            type="button"
+            className="delete-todo"
+            aria-label="Clear completed tasks"
+            onClick={() => setTodos(clearCompleted)}
+          >
+            <CustomIcon name="trash" />
+          </button>
+        </div>
+      </div>
+    </Window>
   );
 }

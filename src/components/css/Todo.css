@@ -6,6 +6,7 @@
 }
 
 .control {
+  flex: 1;
   display: flex;
   position: relative;
   padding-left: 32px;
@@ -107,6 +108,31 @@
   
   .todo-list{
     padding: 1rem;
+    max-height: 50vh;
+    overflow-y: auto;
+  }
+
+  .todo-item{
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: .5rem;
+  }
+
+  .remove-todo{
+    flex-shrink: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: none;
+    background: transparent;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: .4;
+  }
+
+  .remove-todo:hover, .remove-todo:focus-visible{
+    opacity: 1;
   }
   
   

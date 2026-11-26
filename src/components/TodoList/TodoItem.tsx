@@ -1,27 +1,24 @@
-import React from "react";
-import "../css/Todo.css";
-import { TodoType } from "./Todo";
+import CustomIcon from "../Basic/CustomIcon";
+import type { TodoType } from "./todos";
 
-export function TodoItem({
-  todo,
-  toggleTodo,
-}: {
+type TodoItemProps = {
   todo: TodoType;
-  toggleTodo: (id: string) => void;
-}) {
+  onToggle: (id: string) => void;
+  onRemove: (id: string) => void;
+};
+
+export function TodoItem({ todo, onToggle, onRemove }: TodoItemProps) {
   const { id, task, completed } = todo;
-
-  const handleTodoClick = () => {
-    toggleTodo(id);
-  };
-
   return (
-    <li>
+    <li className="todo-item">
       <label className="control control-checkbox">
-        <input type="checkbox" checked={completed} onChange={handleTodoClick} />
+        <input type="checkbox" checked={completed} onChange={() => onToggle(id)} />
         <p>{task}</p>
         <div className="control_indicator"></div>
       </label>
+      <button type="button" className="remove-todo" aria-label={`Delete "${task}"`} onClick={() => onRemove(id)}>
+        <CustomIcon name="close" />
+      </button>
     </li>
   );
 }

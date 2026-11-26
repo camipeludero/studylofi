@@ -449,125 +449,136 @@
 }
 
 /*
- * classic = Windows 95. Beyond colors it needs bevels, square corners and a gradient
- * title bar, so it restyles stable hook classes (win, win-header, win-btn, win-footer,
- * bevel-btn, field, sunken, check-box, taskbar, start-panel, dropdown-panel, menu-item).
- * Unlayered rules beat Tailwind's layered utilities; !important only where inline styles
- * (icon colors) must be overridden.
+ * classic = early Macintosh (Lisa / System 6): 1-bit black and white, dithered desktop,
+ * pinstriped title bars with a centred title, hairline outlines with a hard 2px shadow,
+ * rounded buttons, inverse (white-on-black) highlights. Restyles stable hook classes
+ * (win, win-header, win-btn, win-footer, bevel-btn, field, sunken, check-box, taskbar,
+ * start-panel, dropdown-panel, menu-item). Unlayered rules beat Tailwind's layered
+ * utilities; !important only where inline icon colors must be overridden.
  */
 [data-theme="classic"] {
-  --color-bar: #000080;
-  --color-on-bar: #ffffff;
+  --color-bar: #ffffff;
+  --color-on-bar: #000000;
   --color-border: #000000;
   --color-primary: #000000;
   --color-ink: #000000;
-  --color-surface: #c0c0c0;
-  --color-highlight: #dfdfdf;
-  --color-taskbar: #c0c0c0;
+  --color-surface: #ffffff;
+  --color-highlight: #e0e0e0;
+  --color-taskbar: #ffffff;
   --color-muted: #808080;
-  --color-range: #c0c0c0;
+  --color-range: #000000;
   --color-range-border: #000000;
-  --wallpaper-from: #008080;
-  --wallpaper-to: #008080;
-  --wallpaper-pattern: none;
-  --wallpaper-pattern-size: auto;
-  --bevel-out: inset -1px -1px #0a0a0a, inset 1px 1px #ffffff, inset -2px -2px #808080, inset 2px 2px #dfdfdf;
-  --bevel-in: inset -1px -1px #ffffff, inset 1px 1px #0a0a0a, inset -2px -2px #dfdfdf, inset 2px 2px #808080;
+  /* 50% dither: 1px black/white checkerboard */
+  --wallpaper-from: #ffffff;
+  --wallpaper-to: #ffffff;
+  --wallpaper-pattern: conic-gradient(#000 0 25%, #fff 0 50%, #000 0 75%, #fff 0);
+  --wallpaper-pattern-size: 2px 2px;
 }
 
 [data-theme="classic"] .win {
-  padding: 3px;
-  border: 0;
+  border: 1px solid #000;
   border-radius: 0;
-  background: #c0c0c0;
-  box-shadow: var(--bevel-out);
+  background: #fff;
+  box-shadow: 2px 2px 0 #000;
 }
 
+/* pinstripes inside a white margin, title in a white box in the middle */
 [data-theme="classic"] .win-header {
   height: 22px;
-  padding: 0 2px 0 6px;
-  background: linear-gradient(90deg, #000080, #1084d0);
+  padding: 4px 4px;
+  border-bottom: 1px solid #000;
+  background: #fff repeating-linear-gradient(to bottom, #000 0 1px, #fff 1px 2px) content-box;
   font-weight: 700;
 }
 
+[data-theme="classic"] .win-header > p {
+  margin: 0 auto;
+  padding: 0 8px;
+  background: #fff;
+  line-height: 14px;
+}
+
 [data-theme="classic"] .win-btn {
-  width: 18px;
-  height: 16px;
-  padding: 2px;
-  border: 0;
+  width: 14px;
+  height: 14px;
+  padding: 1px;
+  border: 1px solid #000;
   border-radius: 0;
-  background: #c0c0c0;
-  box-shadow: var(--bevel-out);
+  background: #fff;
 }
 
 [data-theme="classic"] .win-btn:active {
-  box-shadow: var(--bevel-in);
+  background: #000;
 }
 
 [data-theme="classic"] .win-footer {
-  height: 22px;
-  margin-top: 3px;
-  background: #c0c0c0;
-  color: #000000;
+  border-top: 1px solid #000;
+  background: #fff;
+  color: #000;
   text-transform: none;
-  box-shadow: var(--bevel-in);
 }
 
 [data-theme="classic"] .bevel-btn {
-  border: 0;
-  border-radius: 0;
-  background: #c0c0c0;
-  color: #000000;
-  box-shadow: var(--bevel-out);
-}
-
-[data-theme="classic"] .bevel-btn:not(:disabled):active,
-[data-theme="classic"] .bevel-btn[aria-pressed="true"],
-[data-theme="classic"] .bevel-btn[aria-expanded="true"] {
-  box-shadow: var(--bevel-in);
+  border: 1px solid #000;
+  border-radius: 6px;
+  background: #fff;
+  color: #000;
+  box-shadow: none;
 }
 
 [data-theme="classic"] .bevel-btn svg,
 [data-theme="classic"] .win-btn svg {
-  color: #000000 !important;
+  color: #000 !important;
 }
 
-[data-theme="classic"] .sunken,
+/* inverse when pressed / active, like the Mac's selected state */
+[data-theme="classic"] .bevel-btn:not(:disabled):active,
+[data-theme="classic"] .bevel-btn[aria-pressed="true"],
+[data-theme="classic"] .bevel-btn[aria-expanded="true"] {
+  background: #000;
+  color: #fff;
+}
+
+[data-theme="classic"] .bevel-btn:not(:disabled):active svg,
+[data-theme="classic"] .bevel-btn[aria-pressed="true"] svg,
+[data-theme="classic"] .bevel-btn[aria-expanded="true"] svg,
+[data-theme="classic"] .win-btn:active svg {
+  color: #fff !important;
+}
+
 [data-theme="classic"] .field,
-[data-theme="classic"] .check-box {
-  border: 0;
+[data-theme="classic"] .check-box,
+[data-theme="classic"] .sunken {
+  border: 1px solid #000;
   border-radius: 0;
-  box-shadow: var(--bevel-in);
+  box-shadow: none;
 }
 
 [data-theme="classic"] .field,
 [data-theme="classic"] .check-box {
-  background: #ffffff;
-  color: #000000;
+  background: #fff;
+  color: #000;
 }
 
 [data-theme="classic"] .taskbar {
-  border-top: 0;
-  background: #c0c0c0;
-  box-shadow:
-    inset 0 1px #dfdfdf,
-    inset 0 2px #ffffff;
+  border-top: 1px solid #000;
+  background: #fff;
 }
 
 [data-theme="classic"] .start-panel,
 [data-theme="classic"] .dropdown-panel {
-  padding: 3px;
-  border: 0;
-  background: #c0c0c0;
-  box-shadow: var(--bevel-out);
+  border: 1px solid #000;
+  border-radius: 0;
+  background: #fff;
+  box-shadow: 2px 2px 0 #000;
 }
 
 [data-theme="classic"] .menu-item:hover,
 [data-theme="classic"] .menu-item:focus-visible,
 [data-theme="classic"] .menu-item[data-active="true"],
 [data-theme="classic"] .menu-item[aria-expanded="true"] {
-  background: #000080;
-  color: #ffffff;
+  background: #000;
+  color: #fff;
 }
 
 /*

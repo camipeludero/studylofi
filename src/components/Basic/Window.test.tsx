@@ -62,7 +62,7 @@ describe("<Window />", () => {
     expect(screen.queryByLabelText("Maximize demo")).not.toBeInTheDocument();
   });
 
-  it("keeps the hook classes the classic (Win95) theme styles", () => {
+  it("keeps the hook classes that themes restyle (classic, moss, ...)", () => {
     setup();
     const win = screen.getByRole("region", { name: "demo" });
     expect(win).toHaveClass("win");

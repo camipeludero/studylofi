@@ -11,7 +11,7 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 | Desktop shell | Taskbar: Start, window tabs, clock | done |
 | Start menu | Widgets ▸ (Pomodoro, Todo List, Music, Images, Quotes, Weather), Settings, About | done with Figma pixel icons; Images, Quotes, Weather pending (icons ready) |
 | Window manager | open/close/minimize/maximize, focus, taskbar restore | done, plus resize + persistence |
-| Themes | pink/lilac, classic grey, beige/brown, midnight (stars), moss | done: 6 themes (moss, pink, classic/Win95, beige, midnight, vaporwave), each restyled from references |
+| Themes | pink/lilac, classic grey, beige/brown, midnight (stars), moss | done: 6 themes (moss, pink, classic/early Mac, beige, midnight, vaporwave), each restyled from references |
 | Scenes | anime, games, cottage-core, nature, city, minimal | done (+ lofi default, favorites) |
 | Settings window | tool toggles, themes, scenes | done: themes, scenes, fonts (+ custom URL), video wallpaper |
 | Music player window | URL bar, video, progress + time, like, prev/play-pause/next, shuffle, fullscreen | done (+ stop, wallpaper mode) |
@@ -34,7 +34,7 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 - [x] Resizable windows, double-click title to maximize, focus mode (widgets scale with window size)
 - [x] Todo empty state, clear-completed button explained + disabled when nothing to clear
 - [x] Phase 2 themes + Settings
-- [x] Theme rework from references: moss (olive pixel app), classic (Windows 95), beige (cream + caramel), midnight (glowing night glass), new vaporwave
+- [x] Theme rework from references: moss (olive pixel app), classic (early Macintosh, 1-bit), beige (cream + caramel), midnight (glowing night glass), new vaporwave
 - [x] Font dropdown with live previews + custom font URL; Space Mono default
 - [x] Start menu pixel icons from Figma
 - [x] Fixes: video wallpaper invisible, crash toggling wallpaper after play/pause, stray window scrollbar
@@ -60,7 +60,7 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 - [x] Theme tokens as CSS variables (`--color-bar`, `--color-ink`, ...) switched by `data-theme` on `<html>`; Tailwind utilities read them
 - [x] Themes: moss (default), pink, classic, beige, midnight, vaporwave; per-theme structure (bevels, glow, shadows) via hook classes
 - [x] Font dropdown with live previews: Space Mono (default) + pixel fonts (VT323, DotGothic16, Silkscreen, Tiny5, Jersey 10, Press Start 2P), sizes evened out with font-size-adjust; custom font from a Google Fonts link or font file URL
-- [x] Classic theme styled as Windows 95 (bevels, navy title bar, teal desktop)
+- [x] Classic theme styled as early Macintosh (1-bit, dithered desktop, pinstriped title bars); was Windows 95 before
 - [x] Start menu pixel icons from Figma
 - [x] Settings window: theme swatches, font dropdown (+ custom font URL), video-as-wallpaper toggle (tool toggles removed; Start menu handles widgets)
 - [x] Start menu: Settings entry

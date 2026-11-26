@@ -105,7 +105,7 @@ export default function FontSelect({ options, value, onChange, onAddCustom }: Fo
           tabIndex={-1}
           aria-activedescendant={`${id}-${active}`}
           onKeyDown={onListKeyDown}
-          className="start-panel absolute top-full right-0 left-0 z-20 mt-1 max-h-64 overflow-y-auto border-2 border-border bg-surface py-1 text-ink focus:outline-none"
+          className="dropdown-panel absolute top-full right-0 left-0 z-20 mt-1 max-h-64 overflow-y-auto border-2 border-border bg-surface py-1 text-ink focus:outline-none"
         >
           {items.map((item, i) => (
             <li

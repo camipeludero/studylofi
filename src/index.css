@@ -1,34 +1,45 @@
 @import "tailwindcss";
 
 /*
- * Theme tokens. Defaults = moss (Figma wireframe). Other themes override the same
+ * Theme tokens. Defaults = moss (olive pixel-app vibe: dark olive panels, cream bodies,
+ * butter pixel buttons, dotted wallpaper). Other themes override the same
  * variables via [data-theme] on <html>; Tailwind utilities read them (bg-bar, text-ink, ...).
  * Palettes come from the Figma "Theme - *" frames.
  */
 @theme {
   --font-sans: "Space Mono", monospace;
-  --color-bar: #98a484; /* window header/footer */
-  --color-on-bar: #f4f7eb; /* text on bars */
-  --color-border: #464d3b; /* window + control borders */
-  --color-primary: #98a484; /* accent: icons, big numbers, filled buttons */
-  --color-ink: #464d3b; /* body text */
-  --color-surface: #f4f7eb; /* window body, button faces */
-  --color-highlight: #d0debd; /* hover / active */
-  --color-taskbar: #d0debd;
-  --color-muted: #98a484; /* completed tasks */
-  --color-range: #98a484;
-  --color-range-border: #464d3b;
+  --color-bar: #5b6a37; /* window header/footer */
+  --color-on-bar: #f3ecc9; /* text on bars */
+  --color-border: #2e3a1c; /* window + control borders */
+  --color-primary: #5b6a37; /* accent: icons, big numbers, filled buttons */
+  --color-ink: #2e3a1c; /* body text */
+  --color-surface: #ebe6cf; /* window body, button faces */
+  --color-highlight: #d9dbb0; /* hover / active */
+  --color-taskbar: #5b6a37;
+  --color-muted: #8e9468; /* completed tasks */
+  --color-range: #5b6a37;
+  --color-range-border: #2e3a1c;
 }
 
 :root {
-  --wallpaper-from: #c2cb9c;
-  --wallpaper-to: #c2cb9c;
-  --wallpaper-grid: rgb(244 247 235 / 0.55);
+  --wallpaper-from: #a9aa7c;
+  --wallpaper-to: #a9aa7c;
+  --wallpaper-grid: rgb(255 255 255 / 0.35);
   --wallpaper-cell: 64px;
   --wallpaper-pattern:
     linear-gradient(var(--wallpaper-grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--wallpaper-grid) 1px, transparent 1px);
   --wallpaper-pattern-size: var(--wallpaper-cell) var(--wallpaper-cell), var(--wallpaper-cell) var(--wallpaper-cell);
+}
+
+/* moss: dotted wallpaper instead of grid lines */
+[data-theme="moss"] {
+  --wallpaper-pattern: radial-gradient(circle, rgb(62 74 34 / 0.35) 1px, transparent 1.6px);
+  --wallpaper-pattern-size: 16px 16px;
+  /* butter pixel buttons: light top-left, shadow bottom-right */
+  --btn-face: #f3e3a3;
+  --btn-bevel: inset 2px 2px #fff6d2, inset -2px -2px #cdb86b;
+  --btn-bevel-pressed: inset 2px 2px #cdb86b, inset -2px -2px #fff6d2;
 }
 
 /*
@@ -139,9 +150,69 @@
 }
 
 /*
+ * moss structure: chunky olive outlines, butter pixel buttons, cream sunken fields,
+ * dark olive Start menu with cream text. Uses the same hook classes as classic.
+ */
+[data-theme="moss"] .win {
+  border-radius: 8px;
+}
+
+[data-theme="moss"] .win-btn,
+[data-theme="moss"] .bevel-btn {
+  border: 2px solid #2e3a1c;
+  border-radius: 4px;
+  background: var(--btn-face);
+  color: #2e3a1c;
+  box-shadow: var(--btn-bevel);
+}
+
+[data-theme="moss"] .win-btn:active,
+[data-theme="moss"] .bevel-btn:not(:disabled):active,
+[data-theme="moss"] .bevel-btn[aria-pressed="true"],
+[data-theme="moss"] .bevel-btn[aria-expanded="true"] {
+  box-shadow: var(--btn-bevel-pressed);
+  background: #e6d38c;
+}
+
+[data-theme="moss"] .bevel-btn svg,
+[data-theme="moss"] .win-btn svg {
+  color: #2e3a1c !important;
+}
+
+[data-theme="moss"] .field,
+[data-theme="moss"] .check-box {
+  border: 2px solid #2e3a1c;
+  background: #f8f4e3;
+  box-shadow: inset 2px 2px rgb(46 58 28 / 0.18);
+}
+
+[data-theme="moss"] .sunken {
+  border: 2px solid #2e3a1c;
+  box-shadow: inset 2px 2px rgb(46 58 28 / 0.25);
+}
+
+[data-theme="moss"] .taskbar {
+  border-top-color: #2e3a1c;
+}
+
+[data-theme="moss"] .start-panel {
+  border-color: #2e3a1c;
+  border-radius: 6px;
+  background: #5b6a37;
+  color: #f3ecc9;
+}
+
+[data-theme="moss"] .menu-item:hover,
+[data-theme="moss"] .menu-item:focus-visible,
+[data-theme="moss"] .menu-item[data-active="true"],
+[data-theme="moss"] .menu-item[aria-expanded="true"] {
+  background: #758449;
+}
+
+/*
  * classic = Windows 95. Beyond colors it needs bevels, square corners and a gradient
  * title bar, so it restyles stable hook classes (win, win-header, win-btn, win-footer,
- * bevel-btn, field, sunken, check-box, taskbar, start-panel, menu-item).
+ * bevel-btn, field, sunken, check-box, taskbar, start-panel, dropdown-panel, menu-item).
  * Unlayered rules beat Tailwind's layered utilities; !important only where inline styles
  * (icon colors) must be overridden.
  */
@@ -244,7 +315,8 @@
     inset 0 2px #ffffff;
 }
 
-[data-theme="classic"] .start-panel {
+[data-theme="classic"] .start-panel,
+[data-theme="classic"] .dropdown-panel {
   padding: 3px;
   border: 0;
   background: #c0c0c0;

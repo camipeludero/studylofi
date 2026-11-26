@@ -52,7 +52,7 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 
 - [x] Theme tokens as CSS variables (`--color-bar`, `--color-ink`, ...) switched by `data-theme` on `<html>`; Tailwind utilities read them
 - [x] Themes: moss (default), pink, classic, beige, midnight (star wallpaper); palettes from Figma
-- [x] Pixel font: Pixelify Sans (free stand-in for Figma's Sysfont)
+- [x] Font picker in Settings: Space Mono (default) + pixel fonts (VT323, DotGothic16, Silkscreen, Tiny5, Jersey 10, Press Start 2P), sizes evened out with font-size-adjust
 - [x] Settings window: tool toggles (show/hide widgets), theme swatches, video-as-wallpaper toggle
 - [x] Start menu: Settings entry
 - [x] About window ("Made with ♥ by Cami", links)

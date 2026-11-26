@@ -6,7 +6,7 @@
  * Palettes come from the Figma "Theme - *" frames.
  */
 @theme {
-  --font-sans: "Pixelify Sans", "Space Mono", monospace;
+  --font-sans: "Space Mono", monospace;
   --color-bar: #98a484; /* window header/footer */
   --color-on-bar: #f4f7eb; /* text on bars */
   --color-border: #464d3b; /* window + control borders */
@@ -29,6 +29,32 @@
     linear-gradient(var(--wallpaper-grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--wallpaper-grid) 1px, transparent 1px);
   --wallpaper-pattern-size: var(--wallpaper-cell) var(--wallpaper-cell), var(--wallpaper-cell) var(--wallpaper-cell);
+}
+
+/*
+ * Fonts (Settings > fonts). font-size-adjust evens out the very different
+ * x-heights of the pixel fonts so switching doesn't break layouts.
+ */
+[data-font]:not([data-font="space-mono"]) {
+  font-size-adjust: 0.5;
+}
+[data-font="vt323"] {
+  --font-sans: "VT323", monospace;
+}
+[data-font="dotgothic"] {
+  --font-sans: "DotGothic16", monospace;
+}
+[data-font="silkscreen"] {
+  --font-sans: "Silkscreen", monospace;
+}
+[data-font="tiny5"] {
+  --font-sans: "Tiny5", monospace;
+}
+[data-font="jersey"] {
+  --font-sans: "Jersey 10", monospace;
+}
+[data-font="press-start"] {
+  --font-sans: "Press Start 2P", monospace;
 }
 
 [data-theme="pink"] {

@@ -42,6 +42,8 @@ describe("<Taskbar />", () => {
     expect(nav).not.toHaveClass("overflow-x-auto");
     for (const tab of tabs()) {
       expect(tab).toHaveClass("truncate");
+      // sized to the label (auto basis), shrinking only when space runs out
+      expect(tab).toHaveClass("flex-[0_1_auto]");
       expect(tab).toHaveAttribute("title", tab.textContent);
     }
   });

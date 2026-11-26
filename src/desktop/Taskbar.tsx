@@ -38,7 +38,7 @@ export default function Taskbar() {
               aria-pressed={active}
               title={w.title}
               onClick={() => dispatch({ type: "taskbar", id: w.id })}
-              className={`bevel-btn min-w-8 flex-[0_1_10rem] truncate border-2 border-border px-3 py-1 text-xs whitespace-nowrap text-ink ${active ? "bg-highlight" : "bg-surface"}`}
+              className={`bevel-btn min-w-8 flex-[0_1_auto] truncate border-2 border-border px-3 py-1 text-xs whitespace-nowrap text-ink ${active ? "bg-highlight" : "bg-surface"}`}
             >
               {w.title}
             </button>

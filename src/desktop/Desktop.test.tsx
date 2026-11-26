@@ -96,7 +96,9 @@ describe("<Desktop />", () => {
     render(<App />);
     const music = screen.getByRole("region", { name: "lofi_hiphop_radio.mp4" });
     expect(music.style.width).toBe("320px");
-    expect(music.style.height).toBe("400px");
+    expect(music.style.maxHeight).toBe("min(400px, 100%)");
+    // a cap, not a fixed height: shorter content (e.g. wallpaper mode) shrinks the window
+    expect(music.style.height).toBe("");
   });
 
   it("persists the layout across reloads", async () => {

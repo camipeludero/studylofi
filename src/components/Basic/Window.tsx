@@ -14,6 +14,12 @@ const HANDLES: Record<ResizeEdge, string> = {
   se: "right-0 bottom-0 size-4 cursor-nwse-resize",
 };
 
+/** Windows always fit their content; a dragged height is a cap (content shrinks/scrolls past it). */
+const sizeStyle = ({ width, height }: Size) => ({
+  width,
+  maxHeight: height === undefined ? undefined : `min(${height}px, 100%)`,
+});
+
 type WindowProps = {
   title: string;
   children: ReactNode;
@@ -70,7 +76,7 @@ export default function Window({
         ref={nodeRef}
         hidden={minimized}
         onPointerDown={onFocus}
-        style={{ zIndex, ...(free && size) }}
+        style={{ zIndex, ...(free && size && sizeStyle(size)) }}
         className={`win flex flex-col overflow-hidden rounded-[10px] border-3 border-border bg-surface text-primary ${layout}`}
         aria-label={title}
       >

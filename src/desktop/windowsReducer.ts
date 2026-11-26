@@ -2,7 +2,7 @@ export const WIDGET_IDS = ["music", "pomodoro", "todo", "settings", "about"] as 
 export type WidgetId = (typeof WIDGET_IDS)[number];
 
 export type Point = { x: number; y: number };
-/** height undefined = fit content */
+/** Windows fit their content; height (when set by resizing) caps it. */
 export type Size = { width: number; height?: number };
 export type ResizeEdge = "e" | "s" | "se";
 

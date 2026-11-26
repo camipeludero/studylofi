@@ -114,6 +114,14 @@ describe("<Window />", () => {
       expect(h.onResize).toHaveBeenCalledWith({ width: 100, height: 100 });
     });
 
+    it("applies a resized height as a cap so the window still fits shorter content", () => {
+      setup({ size: { width: 300, height: 250 } });
+      const win = screen.getByRole("region", { name: "demo" });
+      expect(win.style.width).toBe("300px");
+      expect(win.style.maxHeight).toBe("min(250px, 100%)");
+      expect(win.style.height).toBe("");
+    });
+
     it("has no handles when maximized or stacked", () => {
       setup({ maximized: true });
       expect(handle("se")).toBeNull();

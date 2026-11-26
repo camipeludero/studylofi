@@ -5,7 +5,7 @@ import type { Widget } from "./widgets";
 
 const TASKBAR_HEIGHT = 44;
 
-/** Sizes saved before a widget grew (or by an older layout) are enlarged to its current minimum. */
+/** Sizes saved before a widget grew (or by an older layout) are raised to its current minimum. */
 const fitMin = (size: Size, min: { width: number; height: number }): Size => ({
   width: Math.max(size.width, min.width),
   ...(size.height !== undefined && { height: Math.max(size.height, min.height) }),

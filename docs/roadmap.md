@@ -99,16 +99,6 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 - [x] All four in Start > Widgets with Figma/pixelarticons icons
 - [x] Tests: daily quote picker, weather code → icon mapping, image store, widget flows with stubbed network/geolocation
 
-## Scenes (background art)
-
-- [x] Infrastructure: registry, theme defaults ("auto"), image + looping video layer, reduced-motion still, picker with credits
-- [x] moss: rainy window video (mimi moss) — confirm permission with the artist before public use
-- [ ] midnight: CC0 candidates — ansimuz Industrial Parallax, or animated lofi rainy window (jaymeehuynh)
-- [ ] vaporwave: CC0 candidate — ansimuz Warped Miami Synth
-- [ ] beige: CC0 candidates — quantiset Mars / emcee-flesher rocky desert composite
-- [ ] pink: no CC0 sakura pixel art found; keep pattern, use own art, or buy a pack
-- [ ] classic: keep 1-bit dither pattern (or CC0 Rooftops 1-bit)
-
 ## Phase 5: upgrades to existing tools ← next
 
 - [ ] Pomodoro: notifications on phase end, remaining time in tab title, Space to start/stop, persist lengths
@@ -122,6 +112,16 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 - [ ] Games window: original minesweeper-style puzzle in the app's pixel style
 - [ ] Spotify playlist embed in music window
 - [ ] Pixel mascots (frogs) as decorative desktop pets
+
+## Phase 7: more scenes (background art)
+
+- [x] Infrastructure: registry, theme defaults ("auto"), image + looping video layer, reduced-motion still, picker with credits
+- [x] moss: rainy window video (mimi moss) — confirm permission with the artist before public use
+- [ ] midnight: CC0 candidates — ansimuz Industrial Parallax, or animated lofi rainy window (jaymeehuynh)
+- [ ] vaporwave: CC0 candidate — ansimuz Warped Miami Synth
+- [ ] beige: CC0 candidates — quantiset Mars / emcee-flesher rocky desert composite
+- [ ] pink: no CC0 sakura pixel art found; keep pattern, use own art, or buy a pack
+- [ ] classic: keep 1-bit dither pattern (or CC0 Rooftops 1-bit)
 
 ## Decisions (2026-11-26)
 

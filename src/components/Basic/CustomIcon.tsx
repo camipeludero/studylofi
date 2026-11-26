@@ -39,6 +39,7 @@ const ICONS = {
   },
   next: { width: 24, height: 24, body: path("M6 4H8V6H10V8H12V10H14V14H12V16H10V18H8V20H6V4ZM18 4H16V20H18V4Z") },
   prev: { width: 24, height: 24, body: path("M6 4H8V20H6V4ZM18 4H16V6H14V9H12V11H10V13H12V16H14V18H16V20H18V4Z") },
+  pause: { width: 24, height: 24, body: path("M10 4H5V20H10V4ZM19 4H14V20H19V4Z") },
   play: { width: 24, height: 24, body: path("M10 20H8V4H10V6H12V9H14V11H16V13H14V15H12V18H10V20Z") },
   stop: { width: 24, height: 24, body: <rect x="6" y="6" width="12" height="12" fill="currentColor" /> },
   plus: { width: 24, height: 24, body: path("M11 4H13V6V11H20V13H13V18V20H11V18V13H4V11H11V6V4Z") },

@@ -4,13 +4,14 @@ import PlayerControl from "./PlayerControl";
 import VideoSurface from "./VideoSurface";
 
 export default function VideoPlayer() {
-  const { volume, muted, wallpaper, next, prev, setVolume, toggleMute, toggleWallpaper } = useMusic();
+  const { volume, muted, status, wallpaper, next, prev, setVolume, toggleMute, togglePlay, stop, toggleWallpaper } =
+    useMusic();
 
   return (
     <>
       {wallpaper ? (
         <p className="mx-3 mt-3 border-2 border-dashed border-primary px-3 py-6 text-center text-xs">
-          playing on the wallpaper
+          video is on the wallpaper
         </p>
       ) : (
         <VideoSurface
@@ -21,10 +22,13 @@ export default function VideoPlayer() {
       <PlayerControl
         volume={muted ? 0 : volume}
         muted={muted}
+        status={status}
         wallpaper={wallpaper}
         onVolumeChange={setVolume}
         onToggleMute={toggleMute}
         onToggleWallpaper={toggleWallpaper}
+        onTogglePlay={togglePlay}
+        onStop={stop}
         onNext={next}
         onPrev={prev}
       />

@@ -96,13 +96,13 @@ describe("<Desktop />", () => {
       await userEvent.click(toggle);
       expect(surface()).toBe("wallpaper");
       expect(toggle).toHaveAttribute("aria-pressed", "true");
-      expect(screen.getByText("playing on the wallpaper")).toBeInTheDocument();
+      expect(screen.getByText("video is on the wallpaper")).toBeInTheDocument();
 
       await userEvent.click(toggle);
       expect(surface()).toBe("window");
     });
 
-    it("keeps playing on the wallpaper when the music window is closed", async () => {
+    it("keeps video is on the wallpaper when the music window is closed", async () => {
       render(<App />);
       await userEvent.click(screen.getByRole("button", { name: "Video as wallpaper" }));
       await userEvent.click(screen.getByLabelText("Close lofi_hiphop_radio.mp4"));

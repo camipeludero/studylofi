@@ -12,7 +12,12 @@ type Appearance = {
   customFont: CustomFont | null;
   /** Validates, loads and selects a font URL. Resolves with an error message, or null on success. */
   addCustomFont: (url: string) => Promise<string | null>;
+  /** 12h (AM/PM) vs 24h clocks */
+  hour12: boolean;
+  setHour12: (hour12: boolean) => void;
 };
+
+export const HOUR12_KEY = "studylofi.hour12";
 
 const AppearanceContext = createContext<Appearance | null>(null);
 
@@ -21,6 +26,7 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
   const [storedTheme, setTheme] = useLocalStorage<ThemeId>(THEME_KEY, DEFAULT_THEME);
   const [storedFont, setFont] = useLocalStorage<FontId>(FONT_KEY, DEFAULT_FONT);
   const [customFont, setCustomFont] = useLocalStorage<CustomFont | null>(CUSTOM_FONT_KEY, null);
+  const [hour12, setHour12] = useLocalStorage(HOUR12_KEY, true);
   const theme = isThemeId(storedTheme) ? storedTheme : DEFAULT_THEME;
   const font = isFontId(storedFont) && (storedFont !== "custom" || customFont) ? storedFont : DEFAULT_FONT;
 
@@ -58,7 +64,9 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AppearanceContext value={{ theme, setTheme, font, setFont, customFont, addCustomFont }}>{children}</AppearanceContext>
+    <AppearanceContext value={{ theme, setTheme, font, setFont, customFont, addCustomFont, hour12, setHour12 }}>
+      {children}
+    </AppearanceContext>
   );
 }
 

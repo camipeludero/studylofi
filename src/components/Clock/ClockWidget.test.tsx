@@ -1,0 +1,37 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import App from "@/App";
+import { HOUR12_KEY } from "@/settings/AppearanceContext";
+
+vi.mock("@/components/Player/youtube", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/components/Player/youtube")>()),
+  loadYouTubeApi: () => new Promise(() => {}),
+}));
+
+const openFromStart = async (label: string, top = false) => {
+  await userEvent.click(screen.getByRole("button", { name: "Start" }));
+  if (!top) await userEvent.click(screen.getByRole("menuitem", { name: /Widgets/ }));
+  await userEvent.click(screen.getByRole("menuitem", { name: label }));
+};
+
+describe("clock", () => {
+  it("opens from Start > Widgets and shows the time", async () => {
+    render(<App />);
+    await openFromStart("Clock");
+    expect(screen.getByRole("region", { name: "clock.exe" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Current time").textContent).toMatch(/\d{1,2}:\d{2}/);
+  });
+
+  it("12h/24h setting applies to the clock widget and taskbar", async () => {
+    render(<App />);
+    await openFromStart("Clock");
+    expect(screen.getByLabelText("Current time").textContent).toMatch(/AM|PM/);
+
+    await openFromStart("Settings", true);
+    await userEvent.click(screen.getByRole("radio", { name: "24hr" }));
+    expect(screen.getByLabelText("Current time").textContent).not.toMatch(/AM|PM/);
+    expect(document.querySelector("footer time")!.textContent).not.toMatch(/AM|PM/);
+    expect(localStorage.getItem(HOUR12_KEY)).toBe("false");
+  });
+});

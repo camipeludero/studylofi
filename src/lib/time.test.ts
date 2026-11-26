@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatClock, formatCountdown, formatDuration } from "./time";
+import { formatClock, formatCountdown, formatDate, formatDuration } from "./time";
 
 describe("formatCountdown", () => {
   it("pads minutes and seconds", () => {
@@ -21,7 +21,18 @@ describe("formatCountdown", () => {
 
 describe("formatClock", () => {
   it("formats hours and minutes", () => {
-    expect(formatClock(new Date(2026, 0, 1, 11, 22), "en-US")).toBe("11:22 AM");
+    expect(formatClock(new Date(2026, 0, 1, 11, 22), { locale: "en-US" })).toBe("11:22 AM");
+  });
+
+  it("supports 24h and seconds", () => {
+    const d = new Date(2026, 0, 1, 23, 5, 9);
+    expect(formatClock(d, { hour12: false, locale: "en-US" })).toBe("23:05");
+    expect(formatClock(d, { hour12: true, locale: "en-US" })).toBe("11:05 PM");
+    expect(formatClock(d, { hour12: false, seconds: true, locale: "en-US" })).toBe("23:05:09");
+  });
+
+  it("formats the date", () => {
+    expect(formatDate(new Date(2026, 10, 26), "en-US")).toBe("Thu, Nov 26");
   });
 });
 

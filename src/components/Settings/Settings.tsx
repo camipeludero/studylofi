@@ -1,4 +1,5 @@
 import Checkbox from "../Basic/Checkbox";
+import ClockFormat from "./ClockFormat";
 import FontPicker from "./FontPicker";
 import ScenePicker from "./ScenePicker";
 import { WindowFooter } from "../Basic/Window";
@@ -45,6 +46,8 @@ export default function Settings() {
         <ScenePicker />
 
         <FontPicker />
+
+        <ClockFormat />
 
         <fieldset>
           <legend className={LEGEND}>video</legend>

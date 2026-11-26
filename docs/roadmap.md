@@ -101,10 +101,11 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 
 ## Phase 5: upgrades to existing tools ← next
 
-- [ ] Pomodoro: notifications on phase end, remaining time in tab title, Space to start/stop, persist lengths
-- [ ] Todo: progress bar (n / total), hide progress, delete all; multiple lists (optional)
-- [ ] Soundboard window: ambient mixer (rain, fireplace, ocean, cafe) with per-sound volume, free/CC0 loops
-- [ ] PWA: vite-plugin-pwa, icons, offline shell
+- [x] Pomodoro: notifications on phase end, remaining time in tab title, Space to start/stop, persist lengths
+- [x] Todo: progress bar (n / total), hide progress, delete all (confirm click)
+- [ ] Todo: multiple lists (optional, deferred)
+- [ ] Soundboard window: ambient mixer (rain, fireplace, ocean, cafe, forest, wind) with per-sound volume, CC0 recordings (sourcing in progress)
+- [x] PWA: vite-plugin-pwa (auto-update), pixel app icon + generated sizes, offline app shell, cached fonts (verify with a production build)
 - [ ] Tests for each
 
 ## Phase 6: bigger bets

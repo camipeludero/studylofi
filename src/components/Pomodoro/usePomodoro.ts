@@ -1,13 +1,27 @@
 import { useEffect, useReducer, useRef } from "react";
+import { formatCountdown } from "@/lib/time";
 import bellSound from "@/sounds/bell.wav";
-import { getTimeLeft, initialState, pomodoroReducer, type Phase } from "./pomodoroReducer";
+import { createInitialState, getTimeLeft, pomodoroReducer, restoreLengths, type Phase } from "./pomodoroReducer";
 
 const TICK_MS = 250;
+export const LENGTHS_KEY = "studylofi.pomodoro.lengths";
+const APP_TITLE = "studylofi";
+
+function loadState() {
+  try {
+    return createInitialState(restoreLengths(JSON.parse(localStorage.getItem(LENGTHS_KEY) ?? "null")));
+  } catch {
+    return createInitialState();
+  }
+}
+
+const canNotify = () => typeof window !== "undefined" && "Notification" in window;
 
 export function usePomodoro() {
-  const [state, dispatch] = useReducer(pomodoroReducer, initialState);
+  const [state, dispatch] = useReducer(pomodoroReducer, undefined, loadState);
   const bell = useRef<HTMLAudioElement | null>(null);
   const isRunning = state.endAt !== null;
+  const timeLeft = getTimeLeft(state);
 
   useEffect(() => {
     if (!isRunning) return;
@@ -16,20 +30,58 @@ export function usePomodoro() {
   }, [isRunning]);
 
   useEffect(() => {
+    try {
+      localStorage.setItem(LENGTHS_KEY, JSON.stringify(state.lengths));
+    } catch {
+      // storage unavailable
+    }
+  }, [state.lengths]);
+
+  // phase ended: bell + system notification
+  useEffect(() => {
     if (state.completed === 0) return;
     bell.current ??= new Audio(bellSound);
     bell.current.currentTime = 0;
     bell.current.play().catch(() => {
       // autoplay blocked; nothing to do
     });
+    if (canNotify() && Notification.permission === "granted") {
+      const onBreak = state.phase === "break";
+      new Notification(onBreak ? "Break time" : "Back to focus", {
+        body: onBreak ? `${state.lengths.break} min break. Stretch and drink some water.` : `${state.lengths.session} min session.`,
+        tag: "studylofi-pomodoro",
+      });
+    }
+    // only when a phase completes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.completed]);
+
+  // remaining time in the tab title while running
+  useEffect(() => {
+    if (!isRunning) return;
+    document.title = `${formatCountdown(timeLeft)} · ${state.phase} · ${APP_TITLE}`;
+  }, [isRunning, timeLeft, state.phase]);
+  useEffect(() => {
+    if (!isRunning) document.title = APP_TITLE;
+    return () => {
+      document.title = APP_TITLE;
+    };
+  }, [isRunning]);
+
+  const toggle = () => {
+    // ask once, on the first start (needs a user gesture)
+    if (!isRunning && canNotify() && Notification.permission === "default") {
+      void Notification.requestPermission().catch(() => {});
+    }
+    dispatch({ type: isRunning ? "pause" : "start", now: Date.now() });
+  };
 
   return {
     phase: state.phase,
     lengths: state.lengths,
-    timeLeft: getTimeLeft(state),
+    timeLeft,
     isRunning,
-    toggle: () => dispatch({ type: isRunning ? "pause" : "start", now: Date.now() }),
+    toggle,
     reset: () => dispatch({ type: "reset" }),
     adjust: (phase: Phase, delta: number) => dispatch({ type: "adjust", phase, delta }),
   };

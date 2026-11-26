@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { WindowFooter } from "../Basic/Window";
 import LengthControl from "./LengthControl";
 import TimeLeft from "./TimeLeft";
@@ -5,6 +6,7 @@ import { usePomodoro } from "./usePomodoro";
 
 export default function Pomodoro() {
   const { phase, lengths, timeLeft, isRunning, toggle, reset, adjust } = usePomodoro();
+  useSpaceToToggle(toggle);
 
   return (
     <>
@@ -18,4 +20,24 @@ export default function Pomodoro() {
       <WindowFooter />
     </>
   );
+}
+
+// Space starts/pauses the timer, unless you're typing or focused on something Space already activates
+const INTERACTIVE = "input, textarea, select, button, a, [contenteditable='true'], [role='listbox'], [role='option']";
+
+function useSpaceToToggle(toggle: () => void) {
+  const latest = useRef(toggle);
+  useEffect(() => {
+    latest.current = toggle;
+  });
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.code !== "Space" || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.target instanceof Element && e.target.closest(INTERACTIVE)) return;
+      e.preventDefault();
+      latest.current();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 }

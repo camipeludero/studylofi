@@ -1,7 +1,8 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import Pomodoro from "./Pomodoro";
+import { LENGTHS_KEY } from "./usePomodoro";
 
 describe("<Pomodoro />", () => {
   it("shows lengths in minutes", () => {
@@ -22,5 +23,77 @@ describe("<Pomodoro />", () => {
     render(<Pomodoro />);
     await userEvent.click(screen.getByLabelText("Start timer"));
     expect(screen.getByLabelText("Pause timer")).toBeInTheDocument();
+  });
+});
+
+describe("<Pomodoro /> upgrades", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    document.title = "studylofi";
+  });
+
+  it("remembers session/break lengths and reset keeps them", async () => {
+    const { unmount } = render(<Pomodoro />);
+    await userEvent.click(screen.getByLabelText("Increase Session"));
+    await userEvent.click(screen.getByLabelText("Increase Break"));
+    expect(JSON.parse(localStorage.getItem(LENGTHS_KEY)!)).toEqual({ session: 26, break: 6 });
+    unmount();
+
+    render(<Pomodoro />);
+    expect(screen.getByLabelText("Session minutes")).toHaveTextContent("26");
+    await userEvent.click(screen.getByLabelText("Reset"));
+    expect(screen.getByLabelText("Session minutes")).toHaveTextContent("26");
+    expect(screen.getByRole("timer")).toHaveTextContent("26:00");
+  });
+
+  it("shows the remaining time in the tab title while running", async () => {
+    render(<Pomodoro />);
+    await userEvent.click(screen.getByLabelText("Start timer"));
+    expect(document.title).toBe("25:00 · session · studylofi");
+    await userEvent.click(screen.getByLabelText("Pause timer"));
+    expect(document.title).toBe("studylofi");
+  });
+
+  it("Space starts and pauses, but not while typing", async () => {
+    render(
+      <>
+        <input aria-label="elsewhere" />
+        <Pomodoro />
+      </>,
+    );
+    await userEvent.keyboard(" ");
+    expect(screen.getByLabelText("Pause timer")).toBeInTheDocument();
+    await userEvent.keyboard(" ");
+    expect(screen.getByLabelText("Start timer")).toBeInTheDocument();
+
+    await userEvent.click(screen.getByLabelText("elsewhere"));
+    await userEvent.keyboard(" ");
+    expect(screen.getByLabelText("Start timer")).toBeInTheDocument();
+  });
+
+  it("asks for notification permission on first start and notifies when a phase ends", () => {
+    vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
+    const shown: { title: string; body?: string }[] = [];
+    const requestPermission = vi.fn(() => Promise.resolve("granted" as NotificationPermission));
+    class FakeNotification {
+      static permission: NotificationPermission = "default";
+      static requestPermission = requestPermission;
+      constructor(title: string, options?: NotificationOptions) {
+        shown.push({ title, body: options?.body });
+      }
+    }
+    vi.stubGlobal("Notification", FakeNotification);
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+
+    render(<Pomodoro />);
+    act(() => screen.getByLabelText("Start timer").click());
+    expect(requestPermission).toHaveBeenCalledOnce();
+
+    FakeNotification.permission = "granted";
+    act(() => {
+      vi.advanceTimersByTime(25 * 60_000 + 500);
+    });
+    expect(shown).toEqual([{ title: "Break time", body: "5 min break. Stretch and drink some water." }]);
   });
 });

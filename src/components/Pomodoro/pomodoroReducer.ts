@@ -25,14 +25,19 @@ export type PomodoroAction =
   | { type: "adjust"; phase: Phase; delta: number }
   | { type: "reset" };
 
-export const initialState: PomodoroState = {
-  phase: "session",
-  lengths: DEFAULT_LENGTHS,
-  endAt: null,
-  remaining: DEFAULT_LENGTHS.session * 60,
-  now: 0,
-  completed: 0,
-};
+export function createInitialState(lengths: Record<Phase, number> = DEFAULT_LENGTHS): PomodoroState {
+  return { phase: "session", lengths, endAt: null, remaining: lengths.session * 60, now: 0, completed: 0 };
+}
+
+export const initialState: PomodoroState = createInitialState();
+
+/** Validates persisted lengths (minutes), falling back per phase. */
+export function restoreLengths(raw: unknown): Record<Phase, number> {
+  const data = (typeof raw === "object" && raw !== null ? raw : {}) as Partial<Record<Phase, unknown>>;
+  const valid = (v: unknown, fallback: number) =>
+    typeof v === "number" && Number.isInteger(v) && v >= MIN_LENGTH && v <= MAX_LENGTH ? v : fallback;
+  return { session: valid(data.session, DEFAULT_LENGTHS.session), break: valid(data.break, DEFAULT_LENGTHS.break) };
+}
 
 const secondsUntil = (endAt: number, now: number) => Math.max(0, Math.ceil((endAt - now) / 1000));
 const clamp = (n: number) => Math.min(MAX_LENGTH, Math.max(MIN_LENGTH, n));
@@ -75,6 +80,7 @@ export function pomodoroReducer(state: PomodoroState, action: PomodoroAction): P
     }
 
     case "reset":
-      return { ...initialState, completed: state.completed };
+      // keeps your chosen lengths; restarts the cycle at a fresh session
+      return { ...createInitialState(state.lengths), completed: state.completed };
   }
 }

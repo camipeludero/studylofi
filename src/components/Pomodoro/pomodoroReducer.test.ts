@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   getTimeLeft,
+  restoreLengths,
   initialState,
   MAX_LENGTH,
   pomodoroReducer as reduce,
@@ -76,7 +77,7 @@ describe("pomodoroReducer", () => {
     expect(s.lengths.session).toBe(26);
   });
 
-  it("reset restores defaults and stops", () => {
+  it("reset stops and restarts at a fresh session, keeping chosen lengths", () => {
     const s = run(
       { type: "adjust", phase: "session", delta: 3 },
       { type: "start", now: 0 },
@@ -85,7 +86,19 @@ describe("pomodoroReducer", () => {
     );
     expect(s.phase).toBe("session");
     expect(s.endAt).toBeNull();
-    expect(s.lengths.session).toBe(25);
-    expect(getTimeLeft(s)).toBe(1500);
+    expect(s.lengths.session).toBe(28);
+    expect(getTimeLeft(s)).toBe(28 * 60);
+  });
+});
+
+describe("restoreLengths", () => {
+  it("keeps valid saved lengths", () => {
+    expect(restoreLengths({ session: 50, break: 10 })).toEqual({ session: 50, break: 10 });
+  });
+
+  it("falls back per phase on bad data", () => {
+    expect(restoreLengths({ session: 0, break: "x" })).toEqual({ session: 25, break: 5 });
+    expect(restoreLengths({ session: 30.5, break: 999 })).toEqual({ session: 25, break: 5 });
+    expect(restoreLengths(null)).toEqual({ session: 25, break: 5 });
   });
 });

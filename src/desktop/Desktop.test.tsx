@@ -18,12 +18,13 @@ const openStartWidget = async (label: string) => {
 describe("<Desktop />", () => {
   beforeEach(() => localStorage.clear());
 
-  it("opens music, todo and pomodoro by default with taskbar tabs", () => {
+  it("opens video, music, todo and pomodoro by default with taskbar tabs", () => {
     render(<App />);
-    expect(screen.getByRole("region", { name: "lofi_hiphop_radio.mp4" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "video_player.exe" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "music.exe" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "todo_list.exe" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "pomodoro.exe" })).toBeInTheDocument();
-    expect(taskbar().getAllByRole("button")).toHaveLength(3);
+    expect(taskbar().getAllByRole("button")).toHaveLength(4);
   });
 
   it("closed windows can be reopened from the Start menu", async () => {
@@ -94,10 +95,10 @@ describe("<Desktop />", () => {
       }),
     );
     render(<App />);
-    const music = screen.getByRole("region", { name: "lofi_hiphop_radio.mp4" });
-    expect(music.style.width).toBe("320px");
-    expect(music.style.maxHeight).toBe("min(400px, 100%)");
-    // a cap, not a fixed height: shorter content (e.g. wallpaper mode) shrinks the window
+    const music = screen.getByRole("region", { name: "music.exe" });
+    expect(music.style.width).toBe("300px");
+    expect(music.style.maxHeight).toBe("min(200px, 100%)");
+    // a cap, not a fixed height: shorter content shrinks the window
     expect(music.style.height).toBe("");
   });
 
@@ -114,15 +115,15 @@ describe("<Desktop />", () => {
   describe("video wallpaper", () => {
     const surface = () => document.querySelector("[data-video-surface]")?.getAttribute("data-video-surface");
 
-    const musicWindow = () => document.querySelector('section[aria-label="lofi_hiphop_radio.mp4"]');
+    const videoWindow = () => document.querySelector('section[aria-label="video_player.exe"]');
 
-    it("moves the video to the wallpaper and minimizes the music window; restoring brings it back", async () => {
+    it("moves the video to the wallpaper and minimizes the video window; restoring brings it back", async () => {
       render(<App />);
       expect(surface()).toBe("window");
 
       const toggle = screen.getByRole("button", { name: "Video as wallpaper" });
       await userEvent.click(toggle);
-      expect(musicWindow()).not.toBeVisible();
+      expect(videoWindow()).not.toBeVisible();
       expect(surface()).toBe("wallpaper");
       // regression: an extra `relative` class collapsed the wallpaper layer to 0px tall
       const layer = document.querySelector("[data-video-surface]")!;
@@ -131,18 +132,33 @@ describe("<Desktop />", () => {
       expect(toggle).toHaveAttribute("aria-pressed", "true");
       expect(screen.getByText("video is on the wallpaper")).toBeInTheDocument();
 
-      // restore the remote from the taskbar, then switch back
-      await userEvent.click(taskbar().getByRole("button", { name: "lofi_hiphop_radio.mp4" }));
+      // restore the video window from the taskbar, then switch back
+      await userEvent.click(taskbar().getByRole("button", { name: "video_player.exe" }));
       await userEvent.click(toggle);
       expect(surface()).toBe("window");
-      expect(musicWindow()).toBeVisible();
+      expect(videoWindow()).toBeVisible();
     });
 
-    it("keeps video is on the wallpaper when the music window is closed", async () => {
+    it("keeps the wallpaper video when the video window is closed", async () => {
       render(<App />);
       await userEvent.click(screen.getByRole("button", { name: "Video as wallpaper" }));
-      await userEvent.click(screen.getByLabelText("Close lofi_hiphop_radio.mp4"));
+      await userEvent.click(taskbar().getByRole("button", { name: "video_player.exe" }));
+      await userEvent.click(screen.getByLabelText("Close video_player.exe"));
       expect(surface()).toBe("wallpaper");
+    });
+
+    it("music keeps playing on a hidden player when the video window is closed", async () => {
+      render(<App />);
+      await userEvent.click(screen.getByLabelText("Close video_player.exe"));
+      expect(surface()).toBe("hidden");
+      expect(screen.getByLabelText("Pause video")).toBeInTheDocument();
+    });
+
+    it("closing both music and video stops the player", async () => {
+      render(<App />);
+      await userEvent.click(screen.getByLabelText("Close video_player.exe"));
+      await userEvent.click(screen.getByLabelText("Close music.exe"));
+      expect(surface()).toBeUndefined();
     });
 
     it("remembers the setting", async () => {

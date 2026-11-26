@@ -243,10 +243,10 @@ describe("<Settings />", () => {
     await userEvent.click(checkbox);
     expect(document.querySelector("[data-video-surface]")).toHaveAttribute("data-video-surface", "wallpaper");
 
-    // turning it off reopens the music window even if it was closed
-    await userEvent.click(screen.getByLabelText("Close lofi_hiphop_radio.mp4"));
+    // turning it off reopens the video window even if it was closed
+    await userEvent.click(screen.getByLabelText("Close video_player.exe"));
     await userEvent.click(checkbox);
-    expect(screen.getByRole("region", { name: "lofi_hiphop_radio.mp4" })).toBeVisible();
+    expect(screen.getByRole("region", { name: "video_player.exe" })).toBeVisible();
   });
 
   describe("fonts", () => {

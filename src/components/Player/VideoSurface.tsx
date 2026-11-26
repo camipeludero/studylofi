@@ -9,7 +9,7 @@ import { useYouTubePlayer } from "./useYouTubePlayer";
  * real playback (hides spinner, big play button, start/end screens), and cropping the
  * iframe's top/bottom edges (title bar, logo) in CSS.
  */
-export default function VideoSurface({ mode, className }: { mode: "window" | "wallpaper"; className: string }) {
+export default function VideoSurface({ mode, className }: { mode: "window" | "wallpaper" | "hidden"; className: string }) {
   const { track, volume, muted, status, ytPlaying, resume, attachPlayer, detachPlayer, onPlayerState } = useMusic();
   const container = useRef<HTMLDivElement>(null);
   useYouTubePlayer(container, {

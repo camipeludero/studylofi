@@ -77,7 +77,7 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 
 ## Phase 3: music player window ✅
 
-- [x] Video in a `lofi_hiphop_radio.mp4` window
+- [x] Video in its own window (`video_player.exe`), music controls in `music.exe` (split from one window)
 - [x] Fullscreen button promotes the video to wallpaper (persisted, resumes position)
 - [x] Play/pause, stop, prev/next, volume/mute
 - [x] YouTube UI hidden: controls off, click/hover cover, thumbnail until real playback (no spinner/start/end screens), iframe cropped to hide title bar + logo
@@ -126,7 +126,7 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 
 ## Decisions (2026-11-26)
 
-- Video is windowed (`lofi_hiphop_radio.mp4`) by default, optional wallpaper mode
+- Video is windowed (`video_player.exe`) by default, optional wallpaper mode; `music.exe` holds the controls and keeps playing without the video window
 - Moss is the default theme
 - No login (dropped)
 - Use free lofi music + ambient sounds (CC0 / free license)

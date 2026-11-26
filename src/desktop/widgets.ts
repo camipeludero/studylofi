@@ -7,13 +7,15 @@ import pomodoroIcon from "@/assets/icons/pomodoro.svg";
 import quotesIcon from "@/assets/icons/quotes.svg";
 import settingsIcon from "@/assets/icons/settings.png";
 import todoIcon from "@/assets/icons/todo.svg";
+import videoIcon from "@/assets/icons/video.svg";
 import weatherIcon from "@/assets/icons/weather.svg";
 import ClockWidget from "@/components/Clock/ClockWidget";
 import Images from "@/components/Images/Images";
 import Quotes from "@/components/Quotes/Quotes";
 import Weather from "@/components/Weather/Weather";
 import About from "@/components/About/About";
-import VideoPlayer from "@/components/Player/VideoPlayer";
+import MusicPlayer from "@/components/Player/MusicPlayer";
+import VideoWindow from "@/components/Player/VideoWindow";
 import Pomodoro from "@/components/Pomodoro/Pomodoro";
 import Settings from "@/components/Settings/Settings";
 import Todo from "@/components/TodoList/Todo";
@@ -41,15 +43,27 @@ export type Widget = {
 export const WIDGETS: Widget[] = [
   {
     id: "music",
-    title: "lofi_hiphop_radio.mp4",
+    title: "music.exe",
     label: "Music",
     icon: musicIcon,
     isTool: true,
-    width: 380,
-    minSize: { width: 320, height: 400 },
-    defaultPosition: () => ({ x: 48, y: 48 }),
-    Component: VideoPlayer,
+    width: 340,
+    minSize: { width: 300, height: 200 },
+    defaultPosition: (a) => ({ x: 48, y: Math.min(330, a.height - 260) }),
+    Component: MusicPlayer,
   },
+  {
+    id: "video",
+    title: "video_player.exe",
+    label: "Video",
+    icon: videoIcon,
+    isTool: true,
+    width: 380,
+    minSize: { width: 240, height: 160 },
+    defaultPosition: () => ({ x: 48, y: 48 }),
+    Component: VideoWindow,
+  },
+
   {
     id: "todo",
     title: "todo_list.exe",

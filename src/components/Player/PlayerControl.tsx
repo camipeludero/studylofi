@@ -1,4 +1,3 @@
-import expandIcon from "@/assets/icons/expand.svg";
 import heartIcon from "@/assets/icons/heart.svg";
 import shuffleIcon from "@/assets/icons/shuffle.svg";
 import CustomIcon from "../Basic/CustomIcon";
@@ -8,7 +7,7 @@ import { useMusic } from "./MusicContext";
 const ICON_BTN = "bevel-btn flex size-8 shrink-0 items-center justify-center border-none bg-transparent text-primary disabled:opacity-40";
 const PLAY_BTN = "bevel-btn flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-primary bg-surface";
 
-/** Transport (heart, prev, play/pause, stop, next, shuffle) and volume/wallpaper row. */
+/** Transport (heart, prev, play/pause, stop, next, shuffle) and volume row. */
 export default function PlayerControl() {
   const m = useMusic();
   const playing = m.status === "playing";
@@ -61,16 +60,6 @@ export default function PlayerControl() {
           value={m.muted ? 0 : m.volume}
           onChange={(e) => m.setVolume(Number(e.target.value))}
         />
-        <button
-          type="button"
-          className={ICON_BTN}
-          aria-pressed={m.wallpaper}
-          aria-label="Video as wallpaper"
-          title={m.wallpaper ? "Back to window" : "Video as wallpaper"}
-          onClick={m.toggleWallpaper}
-        >
-          <MaskIcon src={expandIcon} />
-        </button>
       </div>
     </div>
   );

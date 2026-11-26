@@ -9,6 +9,8 @@ import { WIDGETS } from "./widgets";
 
 export default function Desktop() {
   const { state } = useWindowManager();
+  // one YouTube player: on the wallpaper, in the video window, or hidden (music keeps playing without the video window)
+  const hiddenPlayer = !useMusic().wallpaper && !state.windows.video.open && state.windows.music.open;
   const { wallpaper } = useMusic();
   const { background } = useAppearance();
   const reduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
@@ -54,6 +56,9 @@ export default function Desktop() {
           ))}
         </main>
       </div>
+      {hiddenPlayer && (
+        <VideoSurface mode="hidden" className="pointer-events-none fixed right-0 bottom-0 size-[200px] opacity-0" />
+      )}
       <Taskbar />
     </div>
   );

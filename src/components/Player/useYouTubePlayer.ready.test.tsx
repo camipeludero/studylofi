@@ -3,7 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { WindowManagerProvider } from "@/desktop/WindowManager";
 import { FAVORITES_KEY, MusicProvider } from "./MusicContext";
-import VideoPlayer from "./VideoPlayer";
+import MusicPlayer from "./MusicPlayer";
+import VideoWindow from "./VideoWindow";
 import { YT_STATE, type YTPlayer } from "./youtube";
 
 // A *ready* fake player. Like the real IFrame API, methods return the player (chainable),
@@ -46,7 +47,8 @@ const renderReady = async () => {
   render(
     <WindowManagerProvider>
       <MusicProvider>
-        <VideoPlayer />
+        <VideoWindow />
+        <MusicPlayer />
       </MusicProvider>
     </WindowManagerProvider>,
   );

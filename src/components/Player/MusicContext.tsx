@@ -149,10 +149,10 @@ export function MusicProvider({ children }: { children: ReactNode }) {
           ? list.filter((f) => f.videoId !== track.videoId)
           : [...list, { videoId: track.videoId, title: title ?? track.videoId }],
       ),
-    // wallpaper on: the window is just a remote, so tuck it away; off: bring the video back into view
+    // wallpaper on: the video window is redundant, so tuck it away; off: bring the video back into view
     toggleWallpaper: () => {
       setWallpaper(!wallpaper);
-      dispatch({ type: wallpaper ? "focus" : "minimize", id: "music" });
+      dispatch({ type: wallpaper ? "focus" : "minimize", id: "video" });
     },
     attachPlayer: (p) => {
       player.current = p;

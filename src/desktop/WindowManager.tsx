@@ -2,7 +2,7 @@ import { createContext, use, useEffect, useReducer, type Dispatch, type ReactNod
 import { createInitialState, restoreState, windowsReducer, type WidgetId, type WindowsAction, type WindowsState } from "./windowsReducer";
 
 export const WINDOWS_KEY = "studylofi.windows";
-const DEFAULT_OPEN: WidgetId[] = ["music", "todo", "pomodoro"];
+const DEFAULT_OPEN: WidgetId[] = ["video", "music", "todo", "pomodoro"];
 
 type WindowManager = { state: WindowsState; dispatch: Dispatch<WindowsAction> };
 

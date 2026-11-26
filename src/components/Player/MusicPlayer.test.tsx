@@ -3,7 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { WindowManagerProvider } from "@/desktop/WindowManager";
 import { MusicProvider, SHUFFLE_KEY } from "./MusicContext";
-import VideoPlayer from "./VideoPlayer";
+import MusicPlayer from "./MusicPlayer";
+import VideoWindow from "./VideoWindow";
 
 // player never becomes ready here: covers UI state; see useYouTubePlayer.ready.test for a live player
 vi.mock("./youtube", async (importOriginal) => ({
@@ -15,14 +16,15 @@ const renderPlayer = () =>
   render(
     <WindowManagerProvider>
       <MusicProvider>
-        <VideoPlayer />
+        <VideoWindow />
+        <MusicPlayer />
       </MusicProvider>
     </WindowManagerProvider>,
   );
 const cover = () => screen.getByTestId("video-cover");
 const coverImage = () => cover().style.backgroundImage;
 
-describe("<VideoPlayer />", () => {
+describe("<MusicPlayer /> + <VideoWindow />", () => {
   it("covers the video with its thumbnail until YouTube reports playback", () => {
     renderPlayer();
     expect(screen.getByLabelText("Pause video")).toBeInTheDocument();

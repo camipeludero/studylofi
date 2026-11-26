@@ -15,7 +15,9 @@ export type Widget = {
   label: string;
   /** Listed under Start > Widgets (otherwise a top-level Start entry) */
   isTool: boolean;
+  /** Default width; height fits content until resized */
   width: number;
+  minSize: { width: number; height: number };
   defaultPosition: (area: Area) => Point;
   Component: ComponentType;
 };
@@ -27,6 +29,7 @@ export const WIDGETS: Widget[] = [
     label: "Music",
     isTool: true,
     width: 380,
+    minSize: { width: 300, height: 260 },
     defaultPosition: () => ({ x: 48, y: 48 }),
     Component: VideoPlayer,
   },
@@ -36,6 +39,7 @@ export const WIDGETS: Widget[] = [
     label: "Todo List",
     isTool: true,
     width: 300,
+    minSize: { width: 240, height: 200 },
     defaultPosition: (a) => ({ x: a.width * 0.5, y: a.height * 0.35 }),
     Component: Todo,
   },
@@ -45,6 +49,7 @@ export const WIDGETS: Widget[] = [
     label: "Pomodoro",
     isTool: true,
     width: 240,
+    minSize: { width: 220, height: 220 },
     defaultPosition: (a) => ({ x: a.width - 288, y: 48 }),
     Component: Pomodoro,
   },
@@ -54,6 +59,7 @@ export const WIDGETS: Widget[] = [
     label: "About",
     isTool: false,
     width: 300,
+    minSize: { width: 240, height: 160 },
     defaultPosition: (a) => ({ x: a.width / 2 - 150, y: 96 }),
     Component: About,
   },

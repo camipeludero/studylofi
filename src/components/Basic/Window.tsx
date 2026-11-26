@@ -1,16 +1,23 @@
 import Draggable from "react-draggable";
 import { useRef, type ReactNode } from "react";
 import CustomIcon from "./CustomIcon";
-import type { Point } from "@/desktop/windowsReducer";
+import { useResize } from "./useResize";
+import type { Point, ResizeEdge, Size } from "@/desktop/windowsReducer";
 
 export const BAR = "flex h-8 shrink-0 items-center justify-between bg-lilac px-[1.125rem] text-[.8rem] text-white";
 const HEADER_BTN =
   "ml-[3px] inline-flex size-6 items-center justify-center rounded-[2px] border-2 border-border bg-[ButtonFace] p-0.5";
+const HANDLES: Record<ResizeEdge, string> = {
+  e: "top-0 right-0 h-full w-2 cursor-ew-resize",
+  s: "bottom-0 left-0 h-2 w-full cursor-ns-resize",
+  se: "right-0 bottom-0 size-4 cursor-nwse-resize",
+};
 
 type WindowProps = {
   title: string;
   children: ReactNode;
-  width?: number;
+  size?: Size;
+  minSize: { width: number; height: number };
   position: Point;
   zIndex: number;
   minimized: boolean;
@@ -22,12 +29,14 @@ type WindowProps = {
   onToggleMaximize: () => void;
   onClose: () => void;
   onMove: (position: Point) => void;
+  onResize: (size: Size) => void;
 };
 
 export default function Window({
   title,
   children,
-  width,
+  size: savedSize,
+  minSize,
   position,
   zIndex,
   minimized,
@@ -38,11 +47,13 @@ export default function Window({
   onToggleMaximize,
   onClose,
   onMove,
+  onResize,
 }: WindowProps) {
   // nodeRef avoids react-draggable's findDOMNode fallback, removed in React 19
   const nodeRef = useRef<HTMLElement>(null);
+  const { size, start } = useResize({ node: nodeRef, size: savedSize, minSize, onResize });
   const free = floating && !maximized;
-  const layout = !floating ? "relative w-full shrink-0" : maximized ? "absolute inset-0" : "absolute top-0 left-0";
+  const layout = !floating ? "relative w-full shrink-0" : maximized ? "absolute inset-0" : "absolute top-0 left-0 max-h-full";
 
   return (
     <Draggable
@@ -58,11 +69,14 @@ export default function Window({
         ref={nodeRef}
         hidden={minimized}
         onPointerDown={onFocus}
-        style={{ zIndex, width: free ? width : undefined }}
+        style={{ zIndex, ...(free && size) }}
         className={`flex flex-col overflow-hidden rounded-[10px] border-3 border-border bg-white text-primary ${layout}`}
         aria-label={title}
       >
-        <div className={`window-header uppercase ${free ? "cursor-grab" : ""} ${BAR}`}>
+        <div
+          className={`window-header uppercase ${free ? "cursor-grab" : ""} ${BAR}`}
+          onDoubleClick={floating ? onToggleMaximize : undefined}
+        >
           <p className="truncate">{title}</p>
           <div className="flex shrink-0">
             <button type="button" className={HEADER_BTN} aria-label={`Minimize ${title}`} onClick={onMinimize}>
@@ -83,7 +97,18 @@ export default function Window({
             </button>
           </div>
         </div>
-        <div className="flex min-h-0 flex-1 flex-col overflow-auto">{children}</div>
+        {/* @container: widget layouts scale with the window width (cqi units) */}
+        <div className="@container flex min-h-0 flex-1 flex-col overflow-auto">{children}</div>
+        {free &&
+          (Object.keys(HANDLES) as ResizeEdge[]).map((edge) => (
+            <div
+              key={edge}
+              data-resize={edge}
+              aria-hidden="true"
+              onPointerDown={start(edge)}
+              className={`absolute z-10 touch-none ${HANDLES[edge]}`}
+            />
+          ))}
       </section>
     </Draggable>
   );

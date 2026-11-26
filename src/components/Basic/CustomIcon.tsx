@@ -66,7 +66,14 @@ const ICONS = {
 
 export type IconName = keyof typeof ICONS;
 
-export default function CustomIcon({ name, color = "var(--color-primary)" }: { name: IconName; color?: string }) {
+type CustomIconProps = {
+  name: IconName;
+  color?: string;
+  /** e.g. "size-[45%]" to scale with the parent; overrides the intrinsic size */
+  className?: string;
+};
+
+export default function CustomIcon({ name, color = "var(--color-primary)", className }: CustomIconProps) {
   const { width, height, body } = ICONS[name];
   return (
     <svg
@@ -76,6 +83,7 @@ export default function CustomIcon({ name, color = "var(--color-primary)" }: { n
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       style={{ color }}
+      className={className}
       aria-hidden="true"
     >
       {body}

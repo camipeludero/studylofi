@@ -1,6 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import Window from "./Window";
 
 const setup = (props: Partial<Parameters<typeof Window>[0]> = {}) => {
@@ -10,11 +10,13 @@ const setup = (props: Partial<Parameters<typeof Window>[0]> = {}) => {
     onToggleMaximize: vi.fn(),
     onClose: vi.fn(),
     onMove: vi.fn(),
+    onResize: vi.fn(),
   };
   render(
     <Window
       title="demo"
       position={{ x: 0, y: 0 }}
+      minSize={{ width: 100, height: 100 }}
       zIndex={1}
       minimized={false}
       maximized={false}
@@ -58,5 +60,55 @@ describe("<Window />", () => {
   it("has no maximize button when stacked (mobile)", () => {
     setup({ floating: false });
     expect(screen.queryByLabelText("Maximize demo")).not.toBeInTheDocument();
+  });
+
+  it("double-clicking the title bar toggles maximize", async () => {
+    const h = setup();
+    await userEvent.dblClick(screen.getByText("demo"));
+    expect(h.onToggleMaximize).toHaveBeenCalledOnce();
+  });
+
+  describe("resizing", () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    const handle = (edge: string) => document.querySelector(`[data-resize="${edge}"]`)!;
+    const drag = (edge: string, dx: number, dy: number) => {
+      // window 300x200 at the desktop origin, desktop 1000x800
+      vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+        return this.tagName === "SECTION"
+          ? ({ left: 0, top: 0, right: 300, bottom: 200, width: 300, height: 200 } as DOMRect)
+          : ({ left: 0, top: 0, right: 1000, bottom: 800, width: 1000, height: 800 } as DOMRect);
+      });
+      fireEvent.pointerDown(handle(edge), { clientX: 100, clientY: 100 });
+      act(() => {
+        window.dispatchEvent(new PointerEvent("pointermove", { clientX: 100 + dx, clientY: 100 + dy }));
+      });
+      act(() => {
+        window.dispatchEvent(new PointerEvent("pointerup"));
+      });
+    };
+
+    it("corner handle resizes both dimensions and commits once on release", () => {
+      const h = setup({ size: { width: 300 } });
+      drag("se", 50, 40);
+      expect(h.onResize).toHaveBeenCalledExactlyOnceWith({ width: 350, height: 240 });
+    });
+
+    it("right edge keeps fit-to-content height", () => {
+      const h = setup({ size: { width: 300 } });
+      drag("e", 80, 999);
+      expect(h.onResize).toHaveBeenCalledWith({ width: 380 });
+    });
+
+    it("never shrinks below the minimum size", () => {
+      const h = setup({ size: { width: 300 } });
+      drag("se", -900, -900);
+      expect(h.onResize).toHaveBeenCalledWith({ width: 100, height: 100 });
+    });
+
+    it("has no handles when maximized or stacked", () => {
+      setup({ maximized: true });
+      expect(handle("se")).toBeNull();
+    });
   });
 });

@@ -7,14 +7,15 @@ const TASKBAR_HEIGHT = 44;
 
 export default function DesktopWindow({ widget, floating }: { widget: Widget; floating: boolean }) {
   const { state, dispatch } = useWindowManager();
-  const { id, title, width, defaultPosition, Component } = widget;
+  const { id, title, width, minSize, defaultPosition, Component } = widget;
   const win = state.windows[id];
   const area = { width: window.innerWidth, height: window.innerHeight - TASKBAR_HEIGHT };
 
   return (
     <Window
       title={title}
-      width={width}
+      size={win.size ?? { width }}
+      minSize={minSize}
       position={clampPosition(win.position ?? defaultPosition(area), area)}
       zIndex={10 + state.order.indexOf(id)}
       minimized={win.minimized}
@@ -25,6 +26,7 @@ export default function DesktopWindow({ widget, floating }: { widget: Widget; fl
       onToggleMaximize={() => dispatch({ type: "toggleMaximize", id })}
       onClose={() => dispatch({ type: "close", id })}
       onMove={(position) => dispatch({ type: "move", id, position })}
+      onResize={(size) => dispatch({ type: "resize", id, size })}
     >
       <Component />
     </Window>

@@ -2,6 +2,9 @@ export const WIDGET_IDS = ["music", "pomodoro", "todo", "about"] as const;
 export type WidgetId = (typeof WIDGET_IDS)[number];
 
 export type Point = { x: number; y: number };
+/** height undefined = fit content */
+export type Size = { width: number; height?: number };
+export type ResizeEdge = "e" | "s" | "se";
 
 export type WindowState = {
   open: boolean;
@@ -9,6 +12,8 @@ export type WindowState = {
   maximized: boolean;
   /** null = use the widget's default position */
   position: Point | null;
+  /** null = use the widget's default size */
+  size: Size | null;
 };
 
 export type WindowsState = {
@@ -19,9 +24,10 @@ export type WindowsState = {
 
 export type WindowsAction =
   | { type: "open" | "close" | "minimize" | "focus" | "toggleMaximize" | "taskbar"; id: WidgetId }
-  | { type: "move"; id: WidgetId; position: Point };
+  | { type: "move"; id: WidgetId; position: Point }
+  | { type: "resize"; id: WidgetId; size: Size };
 
-const closed: WindowState = { open: false, minimized: false, maximized: false, position: null };
+const closed: WindowState = { open: false, minimized: false, maximized: false, position: null, size: null };
 
 /** `openIds` order is the initial stacking order (last = on top). */
 export function createInitialState(openIds: readonly WidgetId[]): WindowsState {
@@ -61,6 +67,8 @@ export function windowsReducer(state: WindowsState, action: WindowsAction): Wind
       return update(state, id, { maximized: !state.windows[id].maximized, minimized: false }, toFront(state.order, id));
     case "move":
       return update(state, id, { position: action.position });
+    case "resize":
+      return update(state, id, { size: action.size });
     case "taskbar":
       if (state.windows[id].minimized || getActiveId(state) !== id) return windowsReducer(state, { type: "focus", id });
       return windowsReducer(state, { type: "minimize", id });
@@ -70,6 +78,11 @@ export function windowsReducer(state: WindowsState, action: WindowsAction): Wind
 const isBool = (v: unknown) => typeof v === "boolean";
 const isPoint = (v: unknown): v is Point =>
   typeof v === "object" && v !== null && Number.isFinite((v as Point).x) && Number.isFinite((v as Point).y);
+const isSize = (v: unknown): v is Size =>
+  typeof v === "object" &&
+  v !== null &&
+  Number.isFinite((v as Size).width) &&
+  ((v as Size).height === undefined || Number.isFinite((v as Size).height));
 
 /** Rebuilds a valid state from untrusted persisted data, falling back per field. */
 export function restoreState(raw: unknown, fallback: WindowsState): WindowsState {
@@ -80,7 +93,13 @@ export function restoreState(raw: unknown, fallback: WindowsState): WindowsState
   for (const id of WIDGET_IDS) {
     const w = data.windows?.[id];
     if (!w || !isBool(w.open) || !isBool(w.minimized) || !isBool(w.maximized)) continue;
-    windows[id] = { open: w.open, minimized: w.minimized, maximized: w.maximized, position: isPoint(w.position) ? w.position : null };
+    windows[id] = {
+      open: w.open,
+      minimized: w.minimized,
+      maximized: w.maximized,
+      position: isPoint(w.position) ? w.position : null,
+      size: isSize(w.size) ? w.size : null,
+    };
   }
 
   const persistedOrder = Array.isArray(data.order) ? data.order : [];
@@ -97,4 +116,20 @@ export function clampPosition(p: Point, area: { width: number; height: number })
     x: Math.round(Math.min(Math.max(0, p.x), Math.max(0, area.width - 120))),
     y: Math.round(Math.min(Math.max(0, p.y), Math.max(0, area.height - 40))),
   };
+}
+
+const clamp = (n: number, min: number, max: number) => Math.round(Math.min(Math.max(n, min), Math.max(min, max)));
+
+/** New size after dragging a resize handle by (dx, dy), kept within min/max. */
+export function resizeBy(
+  start: { width: number; height: number; fixedHeight?: number },
+  delta: { dx: number; dy: number },
+  edge: ResizeEdge,
+  min: { width: number; height: number },
+  max: { width: number; height: number },
+): Size {
+  const width = edge === "s" ? Math.round(start.width) : clamp(start.width + delta.dx, min.width, max.width);
+  // dragging only the right edge keeps the height as it was (possibly fit-to-content)
+  const height = edge === "e" ? start.fixedHeight : clamp(start.height + delta.dy, min.height, max.height);
+  return height === undefined ? { width } : { width, height };
 }

@@ -1,5 +1,5 @@
 import { C } from "./layout";
-import { between, leaf, line, pick, px, type Ctx, type Rng } from "./pixel";
+import { between, leaf, line, pick, px, type Ctx, type Rng } from "../pixel";
 
 const LEAVES = [C.leaf, C.leafDark, C.leaf] as const;
 

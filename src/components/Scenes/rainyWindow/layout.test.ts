@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { GLASS_BOX, SILL, WINDOWS, inArch, inGlass } from "./layout";
-import { rng } from "./pixel";
+import { rng } from "../pixel";
 
 describe("rainy window geometry", () => {
   const [a] = WINDOWS;

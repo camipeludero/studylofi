@@ -1,5 +1,5 @@
 import { C, FRAME, H, SILL, W, WINDOWS, inArch } from "./layout";
-import { hexToRgb, px, rng, type Ctx } from "./pixel";
+import { hexToRgb, px, rng, type Ctx } from "../pixel";
 
 const FRAME_SHADES = [C.frameLight, C.frame, C.frameDark].map(hexToRgb);
 

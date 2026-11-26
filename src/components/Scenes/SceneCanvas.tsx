@@ -10,7 +10,11 @@ export type SceneRenderer = {
 /** Low-res procedural scene scaled up crisply to cover its container. */
 export default function SceneCanvas({ id, scene, animate }: { id: string; scene: SceneRenderer; animate: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => (ref.current ? scene.start(ref.current, { animate }) : undefined), [scene, animate]);
+  useEffect(() => {
+    // no 2D canvas (blocked by privacy settings, or a test DOM): show the theme pattern instead of crashing
+    if (!ref.current?.getContext("2d")) return;
+    return scene.start(ref.current, { animate });
+  }, [scene, animate]);
   return (
     <canvas
       ref={ref}

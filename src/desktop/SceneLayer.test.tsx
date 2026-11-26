@@ -4,6 +4,8 @@ import type { SceneRenderer } from "@/components/Scenes/SceneCanvas";
 import SceneLayer from "./SceneLayer";
 
 function setReducedMotion(matches: boolean) {
+  // happy-dom has no 2D canvas; pretend there is one (the recording scene never draws)
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({} as CanvasRenderingContext2D);
   vi.spyOn(window, "matchMedia").mockImplementation(
     (query) => ({ matches, media: query, addEventListener() {}, removeEventListener() {} }) as unknown as MediaQueryList,
   );
@@ -44,6 +46,14 @@ describe("SceneLayer", () => {
     const { scene, calls } = recordingScene();
     render(<SceneLayer background={{ id: "s", label: "s", scene }} />);
     expect(calls.at(-1)?.animate).toBe(false);
+  });
+
+  it("skips the scene when the browser has no 2D canvas", () => {
+    setReducedMotion(false);
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+    const { scene, calls } = recordingScene();
+    render(<SceneLayer background={{ id: "s", label: "s", scene }} />);
+    expect(calls).toHaveLength(0);
   });
 
   it("falls back to the still image instead of the video under reduced motion", () => {

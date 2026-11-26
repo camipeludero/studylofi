@@ -3,7 +3,7 @@ import { paintBackdrop } from "./backdrop";
 import { paintForeground } from "./foreground";
 import { H, W } from "./layout";
 import { drawDrops, drawFireflies, drawLantern, drawRain } from "./motion";
-import { layer } from "./pixel";
+import { layer } from "../pixel";
 
 export { H, W };
 

@@ -1,5 +1,5 @@
 import { C, GLASS_BOX, H, LANTERN, W, inGlass } from "./layout";
-import { between, px, rng, type Ctx } from "./pixel";
+import { between, glow, px, rng, type Ctx } from "../pixel";
 
 const { x0, x1, y0, y1 } = GLASS_BOX;
 const r = rng(21);
@@ -61,14 +61,6 @@ const flies: Firefly[] = Array.from({ length: 16 }, () => ({
   p: r() * 100,
   blink: between(r, 0.25, 0.6),
 }));
-
-function glow(ctx: Ctx, x: number, y: number, radius: number, alpha: number) {
-  const g = ctx.createRadialGradient(x, y, 0, x, y, radius);
-  g.addColorStop(0, `rgba(255, 214, 122, ${alpha})`);
-  g.addColorStop(1, "rgba(255, 214, 122, 0)");
-  ctx.fillStyle = g;
-  ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
-}
 
 /** Wandering fireflies that pulse on and off. */
 export function drawFireflies(ctx: Ctx, t: number) {

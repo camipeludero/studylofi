@@ -1,19 +1,5 @@
 import { C, H, W } from "./layout";
-import { between, hexToRgb, rng, type Ctx } from "./pixel";
-
-const mix = (a: string, b: string, t: number) => {
-  const [r1, g1, b1] = hexToRgb(a);
-  const [r2, g2, b2] = hexToRgb(b);
-  return `rgb(${r1 + (r2 - r1) * t | 0},${g1 + (g2 - g1) * t | 0},${b1 + (b2 - b1) * t | 0})`;
-};
-
-function blob(ctx: Ctx, cx: number, cy: number, r: number, color: string) {
-  ctx.fillStyle = color;
-  for (let y = -r; y <= r; y++) {
-    const half = Math.round(Math.sqrt(r * r - y * y));
-    ctx.fillRect(cx - half, cy + y, half * 2, 1);
-  }
-}
+import { between, blob, mix, rng, type Ctx } from "../pixel";
 
 /** Misty view outside: sky gradient, far hills, two rows of tree blobs. */
 export function paintBackdrop(ctx: Ctx) {

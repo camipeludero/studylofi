@@ -1,5 +1,5 @@
 import { C, H, LANTERN, SILL } from "./layout";
-import { px, rng, type Ctx } from "./pixel";
+import { px, rng, type Ctx } from "../pixel";
 import { bigLeaf, books, bushy, fern, grass, lavender, pot, spiky, vine } from "./plants";
 import { paintWall } from "./wall";
 

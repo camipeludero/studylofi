@@ -40,6 +40,13 @@ describe("<Settings />", () => {
     expect(html.dataset.theme).toBe("midnight");
   });
 
+  it("offers the vaporwave theme", async () => {
+    render(<App />);
+    await openSettings();
+    await userEvent.click(screen.getByRole("radio", { name: "vaporwave" }));
+    expect(html.dataset.theme).toBe("vaporwave");
+  });
+
   it("falls back to moss for an unknown stored theme", () => {
     localStorage.setItem(THEME_KEY, '"neon"');
     render(<App />);

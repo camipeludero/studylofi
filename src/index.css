@@ -86,6 +86,31 @@
   --wallpaper-cell: 32px;
 }
 
+/* vaporwave: violet-to-cyan sky, light grid, sparkles; hard offset shadows (see structure rules) */
+[data-theme="vaporwave"] {
+  --color-bar: #f7a8d8;
+  --color-on-bar: #3b2585;
+  --color-border: #3b2585;
+  --color-primary: #d63ca8;
+  --color-ink: #3b2585;
+  --color-surface: #fce4f6;
+  --color-highlight: #bdf0f6;
+  --color-taskbar: #7fb2f2;
+  --color-muted: #a78bd0;
+  --color-range: #ff6ec7;
+  --color-range-border: #3b2585;
+  --wallpaper-from: #7b6ad9;
+  --wallpaper-to: #6fe0ee;
+  --wallpaper-grid: rgb(255 255 255 / 0.3);
+  --wallpaper-cell: 48px;
+  --wallpaper-pattern:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='400'%3E%3Cpath fill='%23ffffff' fill-opacity='.85' d='M60 41L61.8 48.2L69 50L61.8 51.8L60 59L58.2 51.8L51 50L58.2 48.2ZM250 114L251.2 118.8L256 120L251.2 121.2L250 126L248.8 121.2L244 120L248.8 118.8ZM430 60L432 68L440 70L432 72L430 80L428 72L420 70L428 68ZM140 283L141.4 288.6L147 290L141.4 291.4L140 297L138.6 291.4L133 290L138.6 288.6ZM360 321L361.8 328.2L369 330L361.8 331.8L360 339L358.2 331.8L351 330L358.2 328.2ZM490 215L491 219L495 220L491 221L490 225L489 221L485 220L489 219ZM300 26L300.8 29.2L304 30L300.8 30.8L300 34L299.2 30.8L296 30L299.2 29.2ZM30 195L31 199L35 200L31 201L30 205L29 201L25 200L29 199Z'/%3E%3C/svg%3E"),
+    linear-gradient(var(--wallpaper-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--wallpaper-grid) 1px, transparent 1px);
+  --wallpaper-pattern-size: 520px 400px, 48px 48px, 48px 48px;
+  --hard-shadow: rgb(59 37 133 / 0.45);
+}
+
 [data-theme="beige"] {
   --color-bar: #d0ab99;
   --color-on-bar: #ffffff;
@@ -207,6 +232,61 @@
 [data-theme="moss"] .menu-item[data-active="true"],
 [data-theme="moss"] .menu-item[aria-expanded="true"] {
   background: #758449;
+}
+
+/* vaporwave structure: square corners, violet outlines, hard offset shadows, pink square buttons */
+[data-theme="vaporwave"] .win {
+  border-radius: 0;
+  box-shadow: 6px 6px 0 var(--hard-shadow);
+}
+
+[data-theme="vaporwave"] .win-btn,
+[data-theme="vaporwave"] .bevel-btn {
+  border: 2px solid #3b2585;
+  border-radius: 0;
+  background: #fbd0ec;
+  color: #3b2585;
+  box-shadow: 2px 2px 0 #3b2585;
+}
+
+[data-theme="vaporwave"] .win-btn:active,
+[data-theme="vaporwave"] .bevel-btn:not(:disabled):active,
+[data-theme="vaporwave"] .bevel-btn[aria-pressed="true"],
+[data-theme="vaporwave"] .bevel-btn[aria-expanded="true"] {
+  background: #f7a8d8;
+  box-shadow: none;
+  transform: translate(2px, 2px);
+}
+
+[data-theme="vaporwave"] .bevel-btn svg,
+[data-theme="vaporwave"] .win-btn svg {
+  color: #3b2585 !important;
+}
+
+[data-theme="vaporwave"] .field,
+[data-theme="vaporwave"] .check-box,
+[data-theme="vaporwave"] .sunken {
+  border: 2px solid #3b2585;
+  border-radius: 0;
+}
+
+[data-theme="vaporwave"] .field,
+[data-theme="vaporwave"] .check-box {
+  background: #ffffff;
+}
+
+[data-theme="vaporwave"] .start-panel,
+[data-theme="vaporwave"] .dropdown-panel {
+  border-color: #3b2585;
+  border-radius: 0;
+  box-shadow: 5px 5px 0 var(--hard-shadow);
+}
+
+[data-theme="vaporwave"] .menu-item:hover,
+[data-theme="vaporwave"] .menu-item:focus-visible,
+[data-theme="vaporwave"] .menu-item[data-active="true"],
+[data-theme="vaporwave"] .menu-item[aria-expanded="true"] {
+  background: #bdf0f6;
 }
 
 /*

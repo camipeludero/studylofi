@@ -1,12 +1,12 @@
-import { createContext, use, useEffect, useReducer, type Dispatch, type ReactNode } from "react";
+import { use, useEffect, useReducer, type Dispatch, type ReactNode } from "react";
+import { WindowManagerContext } from "./windowManager.context";
 import { createInitialState, restoreState, windowsReducer, type WidgetId, type WindowsAction, type WindowsState } from "./windowsReducer";
 
 export const WINDOWS_KEY = "studylofi.windows";
 const DEFAULT_OPEN: WidgetId[] = ["video", "music", "todo", "pomodoro"];
 
-type WindowManager = { state: WindowsState; dispatch: Dispatch<WindowsAction> };
+export type WindowManager = { state: WindowsState; dispatch: Dispatch<WindowsAction> };
 
-const WindowManagerContext = createContext<WindowManager | null>(null);
 
 function load(): WindowsState {
   const fallback = createInitialState(DEFAULT_OPEN);

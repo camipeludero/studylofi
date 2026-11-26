@@ -1,18 +1,18 @@
-import { createContext, use, useEffect, type ReactNode } from "react";
+import { use, useEffect, type ReactNode } from "react";
+import { WeatherContext } from "./weather.context";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { placeName, UNNAMED_PLACE, type Place, type Unit } from "./weatherApi";
 
 export const PLACE_KEY = "studylofi.weather.place";
 export const UNIT_KEY = "studylofi.weather.unit";
 
-type WeatherPrefs = {
+export type WeatherPrefs = {
   place: Place | null;
   setPlace: (place: Place | null) => void;
   unit: Unit;
   setUnit: (unit: Unit) => void;
 };
 
-const WeatherContext = createContext<WeatherPrefs | null>(null);
 
 /** Location + unit, shared by the weather widget and Settings. */
 export function WeatherProvider({ children }: { children: ReactNode }) {

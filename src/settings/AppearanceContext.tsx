@@ -1,11 +1,12 @@
-import { createContext, use, useEffect, type ReactNode } from "react";
+import { use, useEffect, type ReactNode } from "react";
+import { AppearanceContext } from "./appearance.context";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { BACKGROUND_KEY, resolveBackground, type Background, type BackgroundChoice } from "./backgrounds";
 import { CUSTOM_FONT_KEY, loadCustomFont, parseFontUrl, type CustomFont } from "./customFont";
 import { DEFAULT_FONT, FONT_KEY, isFontId, type FontId } from "./fonts";
 import { DEFAULT_THEME, isThemeId, THEME_KEY, type ThemeId } from "./themes";
 
-type Appearance = {
+export type Appearance = {
   theme: ThemeId;
   setTheme: (theme: ThemeId) => void;
   font: FontId;
@@ -25,7 +26,6 @@ type Appearance = {
 
 export const HOUR12_KEY = "studylofi.hour12";
 
-const AppearanceContext = createContext<Appearance | null>(null);
 
 /** Theme + font, persisted and applied as data-theme / data-font on <html>. */
 export function AppearanceProvider({ children }: { children: ReactNode }) {

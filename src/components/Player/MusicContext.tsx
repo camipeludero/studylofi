@@ -1,4 +1,5 @@
-import { createContext, use, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { use, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { MusicContext } from "./music.context";
 import { useWindowManager } from "@/desktop/WindowManager";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { DEFAULT_SCENE, isSceneId, nextIndex, prevIndex, SCENES, shuffleIndex, thumbnail, type SceneId, type Track } from "./scenes";
@@ -16,7 +17,7 @@ const PROGRESS_MS = 500;
 export type Favorite = { videoId: string; title: string };
 export type Progress = { time: number; duration: number; live: boolean };
 
-type Music = {
+export type Music = {
   track: Track;
   /** Title reported by the player; null until known */
   title: string | null;
@@ -52,7 +53,6 @@ type Music = {
   onPlayerState: (state: number, player: YTPlayer) => void;
 };
 
-const MusicContext = createContext<Music | null>(null);
 const NO_PROGRESS: Progress = { time: 0, duration: 0, live: false };
 
 export function MusicProvider({ children }: { children: ReactNode }) {

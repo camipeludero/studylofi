@@ -3,16 +3,19 @@ import CustomIcon from "../Basic/CustomIcon";
 import { WindowFooter } from "../Basic/Window";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { TodoList } from "./TodoList";
+import TodoProgress from "./TodoProgress";
 import { addTodo, clearCompleted, removeTodo, toggleTodo, type TodoType } from "./todos";
 
 // keep the original key so existing users keep their todos
 const LS_KEY = "todoTodo.todos";
 const SQUARE_BTN = "bevel-btn mr-0.5 flex size-8 items-center justify-center rounded-[2px]";
 const DEMO_TASKS: TodoType[] = [{ id: "demo", task: "I'm a task!", completed: false }];
+export const HIDE_PROGRESS_KEY = "studylofi.todo.hideProgress";
 
 export default function Todo() {
   const [todos, setTodos] = useLocalStorage<TodoType[]>(LS_KEY, DEMO_TASKS);
   const [draft, setDraft] = useState("");
+  const [hideProgress, setHideProgress] = useLocalStorage(HIDE_PROGRESS_KEY, false);
 
   const handleAdd = () => {
     setTodos((prev) => addTodo(prev, draft));
@@ -47,6 +50,15 @@ export default function Todo() {
             todos={todos}
             onToggle={(id) => setTodos((prev) => toggleTodo(prev, id))}
             onRemove={(id) => setTodos((prev) => removeTodo(prev, id))}
+          />
+        )}
+        {todos.length > 0 && (
+          <TodoProgress
+            done={todos.length - todosLeft}
+            total={todos.length}
+            hidden={hideProgress}
+            onToggleHidden={() => setHideProgress((h) => !h)}
+            onDeleteAll={() => setTodos([])}
           />
         )}
         <div className="flex justify-between p-2">

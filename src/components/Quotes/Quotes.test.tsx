@@ -10,6 +10,6 @@ describe("<Quotes />", () => {
     const first = screen.getByRole("blockquote").textContent;
     await userEvent.click(screen.getByLabelText("Next quote"));
     expect(screen.getByRole("blockquote").textContent).not.toBe(first);
-    expect(screen.getByText("1 more")).toBeInTheDocument();
+    expect(screen.queryByText(/more|today's quote/)).not.toBeInTheDocument();
   });
 });

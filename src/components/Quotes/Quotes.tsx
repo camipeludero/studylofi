@@ -17,7 +17,6 @@ export default function Quotes() {
         <blockquote className="text-[clamp(1rem,6cqi,3rem)] leading-snug text-ink">“{quote}”</blockquote>
       </figure>
       <WindowFooter>
-        <span>{offset === 0 ? "today's quote" : `${offset} more`}</span>
         <button
           type="button"
           aria-label="Next quote"

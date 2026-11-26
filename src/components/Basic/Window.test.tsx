@@ -62,6 +62,14 @@ describe("<Window />", () => {
     expect(screen.queryByLabelText("Maximize demo")).not.toBeInTheDocument();
   });
 
+  it("keeps the hook classes the classic (Win95) theme styles", () => {
+    setup();
+    const win = screen.getByRole("region", { name: "demo" });
+    expect(win).toHaveClass("win");
+    expect(win.querySelector(".win-header")).not.toBeNull();
+    expect(screen.getByLabelText("Close demo")).toHaveClass("win-btn");
+  });
+
   it("double-clicking the title bar toggles maximize", async () => {
     const h = setup();
     await userEvent.dblClick(screen.getByText("demo"));

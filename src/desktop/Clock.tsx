@@ -6,7 +6,7 @@ export default function Clock() {
   return (
     <time
       dateTime={now.toISOString()}
-      className="shrink-0 border-2 border-border bg-surface px-3 py-1 text-xs whitespace-nowrap text-ink"
+      className="sunken shrink-0 border-2 border-border bg-surface px-3 py-1 text-xs whitespace-nowrap text-ink"
     >
       {formatClock(now)}
     </time>

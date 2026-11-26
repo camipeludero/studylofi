@@ -53,7 +53,7 @@ export default function FontPicker() {
             setError(null);
           }}
         />
-        <button type="submit" disabled={!url.trim() || loading} className={`bevel-btn shrink-0 text-xs disabled:opacity-40 ${FIELD}`}>
+        <button type="submit" disabled={!url.trim() || loading} className="bevel-btn shrink-0 border-2 border-primary bg-surface px-2 py-1 text-xs text-ink disabled:opacity-40">
           {loading ? "loading…" : "add"}
         </button>
       </form>

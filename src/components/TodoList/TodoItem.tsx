@@ -2,7 +2,7 @@ import CustomIcon from "../Basic/CustomIcon";
 import type { TodoType } from "./todos";
 
 const INDICATOR = [
-  "absolute top-0.5 left-0 size-5 rounded-[2px] border-2 border-primary bg-surface",
+  "check-box absolute top-0.5 left-0 size-5 rounded-[2px] border-2 border-primary bg-surface",
   "group-hover:bg-highlight peer-focus-visible:bg-highlight peer-checked:bg-surface!",
   "after:absolute after:top-0 after:left-[5px] after:box-content after:hidden after:h-3 after:w-1 after:rotate-45",
   "after:border-0 after:border-r-2 after:border-b-2 after:border-solid after:border-primary peer-checked:after:block",

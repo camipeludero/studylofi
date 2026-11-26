@@ -53,7 +53,7 @@ export default function StartMenu() {
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => (open ? close() : setOpen(true))}
-        className={`flex items-center gap-2 border-2 border-border px-3 py-1 text-sm text-ink ${open ? "bg-highlight" : "bg-surface"}`}
+        className={`bevel-btn flex items-center gap-2 border-2 border-border px-3 py-1 text-sm text-ink ${open ? "bg-highlight" : "bg-surface"}`}
       >
         <CustomIcon name="grid" />
         Start

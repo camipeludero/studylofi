@@ -15,8 +15,8 @@ type PlayerControlProps = {
   onPrev: () => void;
 };
 
-const ICON_BTN = "flex size-8 shrink-0 items-center justify-center border-none bg-transparent disabled:opacity-40";
-const PLAY_BTN = "flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-primary bg-surface";
+const ICON_BTN = "bevel-btn flex size-8 shrink-0 items-center justify-center border-none bg-transparent disabled:opacity-40";
+const PLAY_BTN = "bevel-btn flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-primary bg-surface";
 
 export default function PlayerControl({
   volume,

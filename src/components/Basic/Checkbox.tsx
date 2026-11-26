@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 const BOX = [
-  "relative size-4 shrink-0 border-2 border-primary bg-surface",
+  "check-box relative size-4 shrink-0 border-2 border-primary bg-surface",
   "group-hover:bg-highlight peer-focus-visible:outline-2 peer-focus-visible:outline-border",
   "after:absolute after:top-[-1px] after:left-[3px] after:box-content after:hidden after:h-2 after:w-1 after:rotate-45",
   "after:border-0 after:border-r-2 after:border-b-2 after:border-solid after:border-primary peer-checked:after:block",

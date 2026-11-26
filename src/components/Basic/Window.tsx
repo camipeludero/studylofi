@@ -6,7 +6,7 @@ import type { Point, ResizeEdge, Size } from "@/desktop/windowsReducer";
 
 export const BAR = "flex h-8 shrink-0 items-center justify-between bg-bar px-[0.8125rem] text-sm text-on-bar";
 const HEADER_BTN =
-  "ml-[2px] inline-flex size-[22px] items-center justify-center rounded-[3px] border-2 border-border bg-surface p-0.5";
+  "win-btn ml-[2px] inline-flex size-[22px] items-center justify-center rounded-[3px] border-2 border-border bg-surface p-0.5";
 const HEADER_ICON = "var(--color-border)";
 const HANDLES: Record<ResizeEdge, string> = {
   e: "top-0 right-0 h-full w-2 cursor-ew-resize",
@@ -71,11 +71,11 @@ export default function Window({
         hidden={minimized}
         onPointerDown={onFocus}
         style={{ zIndex, ...(free && size) }}
-        className={`flex flex-col overflow-hidden rounded-[10px] border-3 border-border bg-surface text-primary ${layout}`}
+        className={`win flex flex-col overflow-hidden rounded-[10px] border-3 border-border bg-surface text-primary ${layout}`}
         aria-label={title}
       >
         <div
-          className={`window-header ${free ? "cursor-grab" : ""} ${BAR}`}
+          className={`window-header win-header ${free ? "cursor-grab" : ""} ${BAR}`}
           onDoubleClick={floating ? onToggleMaximize : undefined}
         >
           <p className="truncate">{title}</p>
@@ -117,5 +117,5 @@ export default function Window({
 }
 
 export function WindowFooter({ children }: { children?: ReactNode }) {
-  return <div className={`mt-auto lowercase ${BAR}`}>{children}</div>;
+  return <div className={`win-footer mt-auto lowercase ${BAR}`}>{children}</div>;
 }

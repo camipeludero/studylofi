@@ -3,7 +3,7 @@ import { formatCountdown } from "@/lib/time";
 import type { Phase } from "./pomodoroReducer";
 
 // sizes use cqi (window width) so the timer scales up when resized or maximized (focus mode)
-const CENTER = "flex items-center justify-center";
+const CENTER = "bevel-btn flex items-center justify-center";
 
 type TimeLeftProps = {
   timeLeft: number;

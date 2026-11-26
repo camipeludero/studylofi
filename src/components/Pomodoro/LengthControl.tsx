@@ -1,5 +1,5 @@
 const BTN =
-  "flex size-[clamp(1.375rem,5cqi,3.5rem)] items-center justify-center border-2 border-primary bg-surface text-[clamp(0.875rem,3cqi,2rem)] leading-none text-primary";
+  "bevel-btn flex size-[clamp(1.375rem,5cqi,3.5rem)] items-center justify-center border-2 border-primary bg-surface text-[clamp(0.875rem,3cqi,2rem)] leading-none text-primary";
 
 type LengthControlProps = {
   label: string;

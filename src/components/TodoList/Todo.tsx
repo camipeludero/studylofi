@@ -7,7 +7,7 @@ import { addTodo, clearCompleted, removeTodo, toggleTodo, type TodoType } from "
 
 // keep the original key so existing users keep their todos
 const LS_KEY = "todoTodo.todos";
-const SQUARE_BTN = "mr-0.5 flex size-8 items-center justify-center rounded-[2px]";
+const SQUARE_BTN = "bevel-btn mr-0.5 flex size-8 items-center justify-center rounded-[2px]";
 const DEMO_TASKS: TodoType[] = [{ id: "demo", task: "I'm a task!", completed: false }];
 
 export default function Todo() {
@@ -51,7 +51,7 @@ export default function Todo() {
         )}
         <div className="flex justify-between p-2">
           <textarea
-            className="mr-1 w-[90%] resize-y border-2 border-primary bg-surface px-4 py-2 text-ink placeholder:text-primary focus:outline-2 focus:outline-border"
+            className="field mr-1 w-[90%] resize-y border-2 border-primary bg-surface px-4 py-2 text-ink placeholder:text-primary focus:outline-2 focus:outline-border"
             aria-label="New task"
             placeholder="New task..."
             rows={2}

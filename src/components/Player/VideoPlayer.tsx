@@ -10,13 +10,13 @@ export default function VideoPlayer() {
   return (
     <div className="flex min-h-0 flex-auto flex-col overflow-y-auto">
       {wallpaper ? (
-        <p className="mx-3 mt-3 border-2 border-dashed border-primary px-3 py-6 text-center text-xs">
+        <p className="sunken mx-3 mt-3 border-2 border-dashed border-primary px-3 py-6 text-center text-xs">
           video is on the wallpaper
         </p>
       ) : (
         <VideoSurface
           mode="window"
-          className="video-frame relative mx-3 mt-3 aspect-video max-h-[calc(100dvh-16rem)] shrink-0 overflow-hidden border-2 border-primary bg-black"
+          className="sunken video-frame relative mx-3 mt-3 aspect-video max-h-[calc(100dvh-16rem)] shrink-0 overflow-hidden border-2 border-primary bg-black"
         />
       )}
       <PlayerControl

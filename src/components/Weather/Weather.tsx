@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { formatClock } from "@/lib/time";
 import { useAppearance } from "@/settings/AppearanceContext";
@@ -15,10 +15,11 @@ const BTN = "bevel-btn shrink-0 border-2 border-primary bg-surface px-2 py-1 tex
 
 type Reading = Conditions & { at: Date };
 
-function PlaceForm({ onPlace }: { onPlace: (place: Place) => void }) {
+function PlaceForm({ onPlace, autoLocate }: { onPlace: (place: Place) => void; autoLocate: boolean }) {
   const [city, setCity] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(autoLocate);
+  const started = useRef(false);
 
   const attempt = async (find: () => Promise<Place | null>) => {
     setBusy(true);
@@ -33,6 +34,18 @@ function PlaceForm({ onPlace }: { onPlace: (place: Place) => void }) {
       setBusy(false);
     }
   };
+
+  // first run: use the browser location by default; the city search is the fallback
+  useEffect(() => {
+    if (!autoLocate || started.current) return;
+    started.current = true;
+    void attempt(currentPosition);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once on mount
+  }, []);
+
+  if (busy && autoLocate && !error) {
+    return <p className="p-4 text-sm text-ink">finding your location…</p>;
+  }
 
   return (
     <div className="flex flex-col gap-2 p-4 text-sm text-ink">
@@ -68,6 +81,8 @@ export default function Weather() {
   const [reading, setReading] = useState<Reading | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshes, setRefreshes] = useState(0);
+  // auto-locate on first run only, not after "change location"
+  const [autoLocate, setAutoLocate] = useState(true);
   const { hour12 } = useAppearance();
 
   useEffect(() => {
@@ -90,7 +105,7 @@ export default function Weather() {
     };
   }, [place, unit, refreshes]);
 
-  if (!place) return <PlaceForm onPlace={setPlace} />;
+  if (!place) return <PlaceForm onPlace={setPlace} autoLocate={autoLocate} />;
 
   const look = reading && describeWeather(reading.code, reading.isDay);
   return (
@@ -137,6 +152,7 @@ export default function Weather() {
             className="win-btn rounded-[3px] border-2 border-border bg-surface px-1 text-ink"
             aria-label="Change location"
             onClick={() => {
+              setAutoLocate(false);
               setPlace(null);
               setReading(null);
             }}

@@ -52,8 +52,10 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 
 - [x] Theme tokens as CSS variables (`--color-bar`, `--color-ink`, ...) switched by `data-theme` on `<html>`; Tailwind utilities read them
 - [x] Themes: moss (default), pink, classic, beige, midnight (star wallpaper); palettes from Figma
-- [x] Font picker in Settings: Space Mono (default) + pixel fonts (VT323, DotGothic16, Silkscreen, Tiny5, Jersey 10, Press Start 2P), sizes evened out with font-size-adjust
-- [x] Settings window: tool toggles (show/hide widgets), theme swatches, video-as-wallpaper toggle
+- [x] Font dropdown with live previews: Space Mono (default) + pixel fonts (VT323, DotGothic16, Silkscreen, Tiny5, Jersey 10, Press Start 2P), sizes evened out with font-size-adjust; custom font from a Google Fonts link or font file URL
+- [x] Classic theme styled as Windows 95 (bevels, navy title bar, teal desktop)
+- [x] Start menu pixel icons from Figma
+- [x] Settings window: theme swatches, font dropdown (+ custom font URL), video-as-wallpaper toggle (tool toggles removed; Start menu handles widgets)
 - [x] Start menu: Settings entry
 - [x] About window ("Made with ♥ by Cami", links)
 - [x] Respect `prefers-reduced-motion`

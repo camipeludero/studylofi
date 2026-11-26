@@ -27,14 +27,27 @@ export default function Todo() {
   };
 
   const todosLeft = todos.filter((t) => !t.completed).length;
+  const footer =
+    todos.length === 0
+      ? "A fresh start ♥"
+      : todosLeft === 0
+        ? "Congrats! You nailed it today!"
+        : `You can do it! Only ${todosLeft} more ♥`;
 
   return (
     <>
-      <TodoList
-        todos={todos}
-        onToggle={(id) => setTodos((prev) => toggleTodo(prev, id))}
-        onRemove={(id) => setTodos((prev) => removeTodo(prev, id))}
-      />
+      {todos.length === 0 ? (
+        <div className="flex flex-col items-center gap-1 px-4 pt-6 pb-4 text-center">
+          <p className="font-bold">Nothing to do yet</p>
+          <p className="text-xs opacity-70">Add your first task below</p>
+        </div>
+      ) : (
+        <TodoList
+          todos={todos}
+          onToggle={(id) => setTodos((prev) => toggleTodo(prev, id))}
+          onRemove={(id) => setTodos((prev) => removeTodo(prev, id))}
+        />
+      )}
       <div className="flex justify-between p-2">
         <textarea
           className="mr-1 w-[90%] resize-y border-2 border-primary px-4 py-2 text-primary focus:outline-2 focus:outline-border"
@@ -59,9 +72,7 @@ export default function Todo() {
           </button>
         </div>
       </div>
-      <WindowFooter>
-        {todosLeft === 0 ? "Congrats! You nailed it today!" : `You can do it! Only ${todosLeft} more ♥`}
-      </WindowFooter>
+      <WindowFooter>{footer}</WindowFooter>
     </>
   );
 }

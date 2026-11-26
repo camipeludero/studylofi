@@ -32,6 +32,7 @@ describe("<Todo />", () => {
 
     await user.click(screen.getByLabelText("Clear completed tasks"));
     expect(screen.queryByText("read docs")).not.toBeInTheDocument();
+    expect(screen.getByText("Nothing to do yet")).toBeInTheDocument();
     expect(localStorage.getItem(KEY)).toBe("[]");
   });
 
@@ -44,5 +45,13 @@ describe("<Todo />", () => {
   it("clear button shows an icon, not a placeholder", () => {
     render(<Todo />);
     expect(screen.getByLabelText("Clear completed tasks").querySelector("svg")).not.toBeNull();
+  });
+
+  it("shows an empty state instead of congrats when there are no tasks", () => {
+    localStorage.setItem(KEY, "[]");
+    render(<Todo />);
+    expect(screen.getByText("Nothing to do yet")).toBeInTheDocument();
+    expect(screen.getByText("A fresh start ♥")).toBeInTheDocument();
+    expect(screen.queryByText("Congrats! You nailed it today!")).not.toBeInTheDocument();
   });
 });

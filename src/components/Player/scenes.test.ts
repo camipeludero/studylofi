@@ -15,7 +15,7 @@ describe("track navigation", () => {
 
 describe("scenes", () => {
   it("has the Figma scenes with valid video ids", () => {
-    expect(SCENES.map((s) => s.id)).toEqual(["lofi", "anime", "games", "cottage-core", "nature", "city", "minimal"]);
+    expect(SCENES.map((s) => s.id)).toEqual(["lofi", "anime", "games", "cottage-core", "nature", "city"]);
     for (const scene of SCENES) {
       expect(scene.tracks.length).toBeGreaterThan(0);
       for (const t of scene.tracks) expect(t.videoId).toMatch(/^[A-Za-z0-9_-]{11}$/);

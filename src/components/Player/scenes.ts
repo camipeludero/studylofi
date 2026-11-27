@@ -69,16 +69,6 @@ export const SCENES = [
       { videoId: "7NOSDKb0HlU" }, // Chillhop lofi radio
     ],
   },
-  {
-    id: "minimal",
-    label: "minimal",
-    tracks: [
-      { videoId: "Dx5qFachd3A" }, // relaxing jazz piano radio
-      { videoId: "mIYzp5rcTvU" }, // classical music for reading
-      { videoId: "rUxyKA_-grg" }, // Lofi Girl - beats to sleep/chill to
-      { videoId: "DWcJFNfaw9c" }, // lofi hip hop - sleep/chill
-    ],
-  },
 ] as const satisfies readonly { id: string; label: string; tracks: readonly Track[] }[];
 
 export type SceneId = (typeof SCENES)[number]["id"];

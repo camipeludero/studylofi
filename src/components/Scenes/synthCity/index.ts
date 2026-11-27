@@ -1,0 +1,37 @@
+import { layer } from "../pixel";
+import type { SceneRenderer } from "../SceneCanvas";
+import { drawCity } from "./city";
+import { H, W } from "./layout";
+import { createStars, paintSky } from "./sky";
+import { drawSkyline } from "./skyline";
+
+/**
+ * Original procedural synthwave flight: gliding forward over an endless night city toward a
+ * huge magenta-to-peach sun, towers rising out of the violet haze, windows in pink, lilac and
+ * cyan, stars twinkling overhead.
+ */
+export function startSynthCity(canvas: HTMLCanvasElement, { animate = true } = {}) {
+  const ctx = canvas.getContext("2d")!;
+  const sky = layer(W, H);
+  paintSky(sky.ctx);
+  const stars = createStars();
+
+  const frame = (t: number) => {
+    ctx.drawImage(sky.canvas, 0, 0);
+    stars(ctx, t);
+    drawSkyline(ctx, t);
+    drawCity(ctx, t);
+  };
+
+  frame(8);
+  if (!animate) return () => {};
+  let raf = 0;
+  const loop = (now: number) => {
+    frame(8 + now / 1000);
+    raf = requestAnimationFrame(loop);
+  };
+  raf = requestAnimationFrame(loop);
+  return () => cancelAnimationFrame(raf);
+}
+
+export const synthCity = { width: W, height: H, start: startSynthCity } satisfies SceneRenderer;

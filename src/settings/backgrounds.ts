@@ -6,6 +6,7 @@ import pinkSunsetThumb from "@/assets/scenes/pink-sunset-thumb.png";
 import neonCityThumb from "@/assets/scenes/neon-city-thumb.png";
 import nightHarborThumb from "@/assets/scenes/night-harbor-thumb.png";
 import rainyArchesThumb from "@/assets/scenes/rainy-arches-thumb.png";
+import synthCityThumb from "@/assets/scenes/synth-city-thumb.png";
 import vaporWaveThumb from "@/assets/scenes/vapor-wave-thumb.png";
 import { bitGarden } from "@/components/Scenes/bitGarden";
 import { chalkCliffs } from "@/components/Scenes/chalkCliffs";
@@ -15,6 +16,7 @@ import { neonCity } from "@/components/Scenes/neonCity";
 import { nightHarbor } from "@/components/Scenes/nightHarbor";
 import { pinkSunset } from "@/components/Scenes/pinkSunset";
 import { rainyWindow } from "@/components/Scenes/rainyWindow";
+import { synthCity } from "@/components/Scenes/synthCity";
 import { vaporWave } from "@/components/Scenes/vaporWave";
 import type { SceneRenderer } from "@/components/Scenes/SceneCanvas";
 import type { ThemeId } from "./themes";
@@ -40,6 +42,7 @@ export type Background = {
 
 export const BACKGROUNDS: Background[] = [
   { id: "pattern", label: "pattern" },
+  { id: "synth-city", label: "synth city", scene: synthCity, thumb: synthCityThumb },
   { id: "hill-tower", label: "hill tower", scene: hillTower, thumb: hillTowerThumb },
   { id: "chalk-cliffs", label: "chalk cliffs", scene: chalkCliffs, thumb: chalkCliffsThumb },
   { id: "rainy-arches", label: "rainy arches", scene: rainyWindow, thumb: rainyArchesThumb },

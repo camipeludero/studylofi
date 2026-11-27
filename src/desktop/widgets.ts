@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import aboutIcon from "@/assets/icons/about.svg";
 import clockIcon from "@/assets/icons/clock.svg";
+import gamepadIcon from "@/assets/icons/game/gamepad.svg";
 import imagesIcon from "@/assets/icons/images.svg";
 import musicIcon from "@/assets/icons/music.svg";
 import pomodoroIcon from "@/assets/icons/pomodoro.svg";
@@ -10,6 +11,7 @@ import todoIcon from "@/assets/icons/todo.svg";
 import videoIcon from "@/assets/icons/video.svg";
 import weatherIcon from "@/assets/icons/weather.svg";
 import ClockWidget from "@/components/Clock/ClockWidget";
+import BeeSweeper from "@/components/Games/BeeSweeper";
 import Images from "@/components/Images/Images";
 import Quotes from "@/components/Quotes/Quotes";
 import Weather from "@/components/Weather/Weather";
@@ -129,6 +131,17 @@ export const WIDGETS: Widget[] = [
     minSize: { width: 240, height: 180 },
     defaultPosition: (a) => ({ x: a.width - 340, y: a.height * 0.45 }),
     Component: Weather,
+  },
+  {
+    id: "games",
+    title: "bee_sweeper.exe",
+    label: "Games",
+    icon: gamepadIcon,
+    isTool: true,
+    width: 320,
+    minSize: { width: 260, height: 320 },
+    defaultPosition: (a) => ({ x: a.width / 2 - 160, y: 64 }),
+    Component: BeeSweeper,
   },
   {
     id: "settings",

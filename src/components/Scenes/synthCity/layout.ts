@@ -38,4 +38,4 @@ export const WINDOWS_FAR = ["#b052c4", "#9a80d8", "#6ab0d8", "#b49ab8", "#a8a0e0
 export const C = { star: "#e8e0ff", starDim: "#8a70e0", glow: "#a830e0", glowHi: "#c870ec", haloIn: "#d01cc0", haloOut: "#a010d0", beacon: "#ff3a6a", beaconDim: "#7a1a50" } as const;
 
 /** Skyline towers far beyond the city: silhouettes against the sun, with lit floor stripes. */
-export const TOWER = { front: "#262a7e", side: "#3a42a8", rim: "#5a5cd0", stripe: "#8c6ad8", stripeHi: "#c8a0f4", dot: "#a8b4f0", sunFront: "#2c1a4c", sunSide: "#3c2260", sunRim: "#a03c8c", sunStripe: "#c04a9c", midSun: "#2e2a72", midSunRim: "#8a4aa8" } as const;
+export const TOWER = { front: "#262a7e", side: "#3a42a8", rim: "#5a5cd0", stripe: "#8c6ad8", stripeHi: "#c8a0f4", dot: "#a8b4f0", sunFront: "#2c1a4c", sunSide: "#3c2260", sunRim: "#a03c8c", sunStripe: "#c04a9c", midSun: ["#3a2e80", "#332874", "#2c2268", "#251c5a"], midSunRim: "#8a4aa8" } as const;

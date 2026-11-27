@@ -85,22 +85,28 @@ function paintMidtown(ctx: Ctx, owners: Owners, lights: Light[]) {
     [740, 8],
     [690, 7],
     [640, 6],
+    [600, 5],
   ] as const) {
     const reach = (W / 2 + 20) * (dz / 300);
     for (let x = -reach; x < reach; ) {
       const w = between(r, 9, 26);
-      const h = between(r, 74, 120) + (r() < 0.12 ? 30 : 0);
+      // nearer rows are lower so their tops stagger down toward the flying city
+      const h = between(r, 74, 120) - (740 - dz) * 0.18 + (r() < 0.12 ? 30 : 0);
       const x0 = sx(x, dz);
       const x1 = sx(x + w, dz);
       const top = sy(h, dz);
       id++;
       // blocks in front of the sun are backlit like the towers behind them
       const backlit = Math.abs((x0 + x1) / 2 - SUN_C.x) < SUN_C.r - 6;
-      fill(ctx, owners, id, x0, top, x1 - x0, HORIZON + 26 - top, backlit ? TOWER.midSun : FRONT[lv]!);
+      // backlit blocks get darker row by row so the rows stay apart in front of the sun
+      const sunShade = TOWER.midSun[8 - lv]!;
+      fill(ctx, owners, id, x0, top, x1 - x0, HORIZON + 30 - top, backlit ? sunShade : FRONT[lv]!);
       px(ctx, x0, top, backlit ? TOWER.midSunRim : SIDE[lv]!, x1 - x0, 1);
-      for (let y = top + 2; y < HORIZON + 2; y += 2)
+      // a lit edge on the side facing the middle
+      px(ctx, (x0 + x1) / 2 < SUN_C.x ? x1 - 1 : x0, top + 1, backlit ? TOWER.midSunRim : SIDE[lv]!, 1, HORIZON + 29 - top);
+      for (let y = top + 2; y < HORIZON + 30; y += 2)
         for (let wx = x0 + 1; wx < x1 - 1; wx += 2)
-          if (hash(wx * 5 + dz, y) < 0.14) lights.push({ x: wx, y, c: WINDOWS_FAR[Math.floor(hash(wx, y) * WINDOWS_FAR.length)]!, p: hash(y, wx * 7), id });
+          if (hash(wx * 5 + dz, y) < 0.2) lights.push({ x: wx, y, c: WINDOWS_FAR[Math.floor(hash(wx, y) * WINDOWS_FAR.length)]!, p: hash(y, wx * 7), id });
       x += w + between(r, 0, 3);
     }
   }

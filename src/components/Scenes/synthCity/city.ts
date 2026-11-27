@@ -100,7 +100,7 @@ export function drawCity(ctx: Ctx, t: number) {
       for (const ix of [k, -k - 1]) {
         const b = building(ix, iz);
         // buildings rise out of the haze as they come into range instead of popping in
-        const rise = Math.min(1, (FAR - Math.max(NEAR, b.z0 - camZ)) / 120);
+        const rise = Math.min(1, (FAR - Math.max(NEAR, b.z0 - camZ)) / 50);
         b.boxes.forEach((box, i) => drawBox(ctx, box, camZ, rise, i === b.boxes.length - 1, t));
       }
   }

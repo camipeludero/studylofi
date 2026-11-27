@@ -177,8 +177,8 @@ export function VideoProvider({ children }: { children: ReactNode }) {
     if (!("mediaSession" in navigator) || typeof MediaMetadata === "undefined") return;
     const label = SCENES.find((s) => s.id === sceneId)?.label;
     navigator.mediaSession.metadata = new MediaMetadata({
-      title: title ?? "studylofi",
-      artist: `studylofi · ${label ?? "lofi"}`,
+      title: title ?? "lofi desk",
+      artist: `lofi desk · ${label ?? "lofi"}`,
       artwork: [{ src: thumbnail(track.videoId), sizes: "480x360", type: "image/jpeg" }],
     });
     navigator.mediaSession.playbackState = status === "playing" ? "playing" : "paused";

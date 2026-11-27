@@ -30,7 +30,7 @@ export default function Desktop() {
         <main
           className={`absolute inset-0 ${floating ? "overflow-hidden" : "flex flex-col gap-3 overflow-y-auto p-3"}`}
         >
-          <h1 className="sr-only">studylofi</h1>
+          <h1 className="sr-only">lofi desk</h1>
           {/* stable registry order keeps widgets mounted when focus changes; z-index handles stacking */}
           {WIDGETS.filter((w) => state.windows[w.id].open).map((w) => (
             <DesktopWindow key={w.id} widget={w} floating={floating} />

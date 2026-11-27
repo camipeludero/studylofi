@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import chevronIcon from "@/assets/icons/chevron.svg";
 import gamepadIcon from "@/assets/icons/game/gamepad.svg";
+import notesIcon from "@/assets/icons/notes.svg";
 import widgetsIcon from "@/assets/icons/widgets.svg";
 import CustomIcon from "@/components/Basic/CustomIcon";
 import MaskIcon from "@/components/Basic/MaskIcon";
+import { newNote } from "@/components/Notes/notesStore";
 import { useWindowManager } from "./WindowManager";
 import { WIDGETS, type StartMenuGroup } from "./widgets";
 import type { WidgetId } from "./windowsReducer";
@@ -88,6 +90,20 @@ export default function StartMenu() {
                       {w.label}
                     </button>
                   ))}
+                  {group === "widgets" && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className={ITEM}
+                      onClick={() => {
+                        newNote();
+                        close();
+                      }}
+                    >
+                      <MaskIcon src={notesIcon} />
+                      Sticky Note
+                    </button>
+                  )}
                 </div>
               )}
             </div>

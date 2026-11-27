@@ -1,4 +1,5 @@
 import { useResetLink } from "@/account/useResetLink";
+import StickyNotes from "@/components/Notes/StickyNotes";
 import DesktopPet from "@/components/Games/pet/DesktopPet";
 import { useVideo } from "@/components/Player/VideoContext";
 import VideoSurface from "@/components/Player/VideoSurface";
@@ -33,6 +34,7 @@ export default function Desktop() {
           className={`absolute inset-0 ${floating ? "overflow-hidden" : "flex flex-col gap-3 overflow-y-auto p-3"}`}
         >
           <h1 className="sr-only">studylofi</h1>
+          <StickyNotes floating={floating} />
           {/* stable registry order keeps widgets mounted when focus changes; z-index handles stacking */}
           {WIDGETS.filter((w) => state.windows[w.id].open).map((w) => (
             <DesktopWindow key={w.id} widget={w} floating={floating} />

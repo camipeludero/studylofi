@@ -24,9 +24,11 @@ const renderVideo = () =>
 const coverImage = () => screen.getByTestId("video-cover").style.backgroundImage;
 
 describe("<VideoWindow />", () => {
-  it("has a link bar, progress and play/pause, stop, volume, wallpaper (no favorite/prev/next)", () => {
+  it("has progress and play/pause, stop, volume, wallpaper; the link field lives in Settings", () => {
     renderVideo();
-    expect(screen.getByLabelText("YouTube link")).toBeInTheDocument();
+    const videoWindow = document.querySelector("[data-video-surface]")!.parentElement!;
+    expect(videoWindow.querySelector('[aria-label="YouTube link"]')).toBeNull();
+    expect(screen.getByLabelText("YouTube link")).toBeInTheDocument(); // rendered by <VideoSettings />
     expect(screen.getByLabelText("Seek")).toBeInTheDocument();
     const labels = [...document.querySelector("[data-video-surface]")!.parentElement!.querySelectorAll("button")].map((b) =>
       b.getAttribute("aria-label"),
@@ -55,7 +57,7 @@ describe("<VideoWindow />", () => {
     expect(coverImage()).toContain("YqU0N7N9JSs");
   });
 
-  describe("link bar", () => {
+  describe("link field (Settings > video)", () => {
     it("shows the current video's link", () => {
       renderVideo();
       expect(screen.getByLabelText("YouTube link")).toHaveValue("https://www.youtube.com/watch?v=jfKfPfyJRdk");

@@ -1,16 +1,14 @@
 import { WindowFooter } from "../Basic/Window";
 import ProgressBar from "./ProgressBar";
-import UrlBar from "./UrlBar";
 import { useVideo } from "./VideoContext";
 import VideoControls from "./VideoControls";
 import VideoSurface from "./VideoSurface";
 
-/** video_player.exe: YouTube videos (paste a link or pick a set in Settings > video), independent from the radio. */
+/** video_player.exe: YouTube videos (link and video sets in Settings > video), independent from the radio. */
 export default function VideoWindow() {
   const { wallpaper, title } = useVideo();
   return (
     <div className="flex min-h-0 flex-auto flex-col overflow-hidden [&>*]:shrink-0">
-      <UrlBar className="mx-3 mt-3" />
       {wallpaper ? (
         <p className="sunken m-3 border-2 border-dashed border-primary px-3 py-6 text-center text-xs text-ink">
           video is on the wallpaper

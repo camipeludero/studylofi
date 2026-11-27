@@ -6,7 +6,7 @@ import { SCENE_KEY } from "@/components/Player/VideoContext";
 import { loadCustomFont } from "@/settings/customFont";
 import { FONT_KEY } from "@/settings/fonts";
 import { PLACE_KEY } from "@/components/Weather/WeatherContext";
-import { BACKGROUND_KEY } from "@/settings/backgrounds";
+import { BACKGROUND_KEY, THEME_BACKGROUND } from "@/settings/backgrounds";
 import { THEME_KEY } from "@/settings/themes";
 import { OPEN_SECTIONS_KEY } from "./Settings";
 
@@ -162,11 +162,11 @@ describe("<Settings />", () => {
       }
     });
 
-    it("themes without a scene image use their pattern; an explicit scene overrides", async () => {
+    it("each theme shows its own scene; an explicit scene overrides", async () => {
       render(<App />);
       await openSettings();
       await userEvent.click(screen.getByRole("radio", { name: "pink" }));
-      expect(scene()).toBeNull();
+      expect(scene()).toHaveAttribute("data-scene", THEME_BACKGROUND.pink);
 
       await userEvent.click(screen.getByRole("radio", { name: "rainy arches" }));
       expect(scene()).toHaveAttribute("data-scene", "rainy-arches");

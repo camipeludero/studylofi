@@ -152,7 +152,7 @@ describe("<Desktop />", () => {
       await userEvent.click(screen.getByLabelText("Close video_player.exe"));
       expect(surface()).toBeUndefined();
       expect(screen.getByRole("region", { name: "radio.exe" })).toBeInTheDocument();
-      expect(screen.getByLabelText("Now playing")).toHaveTextContent("0R Lo-Fi");
+      expect(screen.getByLabelText("Now playing")).toHaveTextContent("Hunter.FM Lo-Fi");
     });
 
     it("remembers the setting", async () => {

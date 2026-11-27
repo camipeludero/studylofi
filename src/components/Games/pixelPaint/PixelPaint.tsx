@@ -5,6 +5,7 @@ import MaskIcon from "../../Basic/MaskIcon";
 import { WindowFooter } from "../../Basic/Window";
 import { isComplete, paintableCount, paintCell, remaining, sanitize, type Painted } from "./paint";
 import { PATTERNS } from "./patterns";
+import Thumbnail from "./Thumbnail";
 
 export const PICTURE_KEY = "studylofi.paint.picture";
 export const PAINT_PROGRESS_KEY = "studylofi.paint.progress";
@@ -63,13 +64,15 @@ export default function PixelPaint() {
                 type="button"
                 role="radio"
                 aria-checked={p.id === pattern.id}
-                className={`${SMALL_BTN} ${p.id === pattern.id ? "bg-highlight!" : ""}`}
+                aria-label={p.label}
+                title={p.label}
+                className={`bevel-btn size-9 border-2 border-primary p-0.5 text-ink ${p.id === pattern.id ? "bg-highlight" : "bg-surface"}`}
                 onClick={() => {
                   setPictureId(p.id);
                   setCode(1);
                 }}
               >
-                {p.label}
+                <Thumbnail pattern={p} painted={sanitize(p, progress[p.id])} />
               </button>
             ))}
           </div>

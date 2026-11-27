@@ -76,4 +76,15 @@ describe("<PixelPaint />", () => {
     await userEvent.click(screen.getByRole("button", { name: "Clear picture" }));
     expect(cell(one)).not.toHaveAccessibleName(/painted/);
   });
+
+  it("picture thumbnails show each picture's progress", () => {
+    const one = cellsOf(1)[0]!;
+    localStorage.setItem(PAINT_PROGRESS_KEY, JSON.stringify({ mug: [one] }));
+    render(<PixelPaint />);
+    expect(screen.getAllByRole("radio", { name: /mug|moon|plant|strawberry|mushroom|cassette|cat|rain/ })).toHaveLength(PATTERNS.length);
+    const rects = screen.getByRole("radio", { name: "cozy mug" }).querySelectorAll("rect");
+    const coloured = [...rects].filter((r) => r.getAttribute("fill") !== "currentColor");
+    expect(coloured).toHaveLength(1);
+    expect(coloured[0]!.getAttribute("fill")).toBe(mug.palette[0]);
+  });
 });

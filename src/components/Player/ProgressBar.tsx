@@ -1,9 +1,9 @@
 import { formatDuration } from "@/lib/time";
-import { useMusic } from "./MusicContext";
+import { useVideo } from "./VideoContext";
 
 /** Seek slider with elapsed time on the right (LIVE for streams, which can't seek). */
 export default function ProgressBar({ className = "" }: { className?: string }) {
-  const { progress, seek } = useMusic();
+  const { progress, seek } = useVideo();
   const { time, duration, live } = progress;
 
   return (

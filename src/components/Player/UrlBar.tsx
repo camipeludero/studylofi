@@ -1,12 +1,12 @@
 import { useState, type FormEvent } from "react";
 import globeIcon from "@/assets/icons/globe.svg";
 import MaskIcon from "../Basic/MaskIcon";
-import { useMusic } from "./MusicContext";
+import { useVideo } from "./VideoContext";
 import { watchUrl } from "./youtubeUrl";
 
 /** Shows the current video's link; paste any YouTube link and press Enter to play it. */
 export default function UrlBar({ className = "" }: { className?: string }) {
-  const { track, playUrl } = useMusic();
+  const { track, playUrl } = useVideo();
   const [draft, setDraft] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 

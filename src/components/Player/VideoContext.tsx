@@ -1,23 +1,20 @@
 import { use, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { MusicContext } from "./music.context";
+import { VideoContext } from "./video.context";
 import { useWindowManager } from "@/desktop/WindowManager";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
-import { DEFAULT_SCENE, isSceneId, nextIndex, prevIndex, SCENES, shuffleIndex, thumbnail, type SceneId, type Track } from "./scenes";
+import { DEFAULT_SCENE, isSceneId, nextIndex, prevIndex, SCENES, thumbnail, type SceneId, type Track } from "./scenes";
 import type { PlaybackPosition, PlaybackStatus } from "./useYouTubePlayer";
 import { YT_STATE, type YTPlayer } from "./youtube";
 import { parseYouTubeUrl } from "./youtubeUrl";
 
 export const WALLPAPER_KEY = "studylofi.videoWallpaper";
 export const SCENE_KEY = "studylofi.scene";
-export const SHUFFLE_KEY = "studylofi.shuffle";
-export const FAVORITES_KEY = "studylofi.favorites";
 const DEFAULT_VOLUME = 50;
 const PROGRESS_MS = 500;
 
-export type Favorite = { videoId: string; title: string };
 export type Progress = { time: number; duration: number; live: boolean };
 
-export type Music = {
+export type Video = {
   track: Track;
   /** Title reported by the player; null until known */
   title: string | null;
@@ -28,9 +25,6 @@ export type Music = {
   /** YouTube reports the video as actually playing (not buffering/unstarted) */
   ytPlaying: boolean;
   progress: Progress;
-  shuffle: boolean;
-  favorites: Favorite[];
-  isFavorite: boolean;
   /** Video fills the desktop background instead of the music window. */
   wallpaper: boolean;
   resume: RefObject<PlaybackPosition | null>;
@@ -44,8 +38,6 @@ export type Music = {
   toggleMute: () => void;
   togglePlay: () => void;
   stop: () => void;
-  toggleShuffle: () => void;
-  toggleFavorite: () => void;
   toggleWallpaper: () => void;
   /** wiring for VideoSurface's player */
   attachPlayer: (player: YTPlayer) => void;
@@ -55,11 +47,9 @@ export type Music = {
 
 const NO_PROGRESS: Progress = { time: 0, duration: 0, live: false };
 
-export function MusicProvider({ children }: { children: ReactNode }) {
+export function VideoProvider({ children }: { children: ReactNode }) {
   const { dispatch } = useWindowManager();
   const [storedScene, setStoredScene] = useLocalStorage<SceneId>(SCENE_KEY, DEFAULT_SCENE);
-  const [shuffle, setShuffle] = useLocalStorage(SHUFFLE_KEY, false);
-  const [favorites, setFavorites] = useLocalStorage<Favorite[]>(FAVORITES_KEY, []);
   const [wallpaper, setWallpaper] = useLocalStorage(WALLPAPER_KEY, false);
   const [index, setIndex] = useState(0);
   const [custom, setCustom] = useState<Track | null>(null);
@@ -73,13 +63,9 @@ export function MusicProvider({ children }: { children: ReactNode }) {
   const resume = useRef<PlaybackPosition | null>(null);
   const player = useRef<YTPlayer | null>(null);
 
-  const favoriteTracks = favorites.map((f) => ({ videoId: f.videoId }));
-  const wantsFavorites = storedScene === "favorites" && favoriteTracks.length > 0;
-  const sceneId: SceneId = isSceneId(storedScene) && (storedScene !== "favorites" || wantsFavorites) ? storedScene : DEFAULT_SCENE;
-  const tracks: readonly Track[] =
-    sceneId === "favorites" ? favoriteTracks : (SCENES.find((s) => s.id === sceneId) ?? SCENES[0]).tracks;
+  const sceneId: SceneId = isSceneId(storedScene) ? storedScene : DEFAULT_SCENE;
+  const tracks: readonly Track[] = (SCENES.find((s) => s.id === sceneId) ?? SCENES[0]).tracks;
   const track = custom ?? tracks[index % tracks.length] ?? SCENES[0].tracks[0];
-  const isFavorite = favorites.some((f) => f.videoId === track.videoId);
 
   const resetNowPlaying = () => {
     setTitle(null);
@@ -90,11 +76,11 @@ export function MusicProvider({ children }: { children: ReactNode }) {
 
   const next = () => {
     setCustom(null);
-    setIndex((i) => (shuffle ? shuffleIndex(i % tracks.length, tracks.length) : nextIndex(i % tracks.length, tracks.length)));
+    setIndex((i) => nextIndex(i % tracks.length, tracks.length));
     resetNowPlaying();
   };
 
-  const music: Music = {
+  const video: Video = {
     track,
     title,
     sceneId,
@@ -103,9 +89,6 @@ export function MusicProvider({ children }: { children: ReactNode }) {
     status,
     ytPlaying,
     progress,
-    shuffle,
-    favorites,
-    isFavorite,
     wallpaper,
     resume,
     next,
@@ -142,13 +125,6 @@ export function MusicProvider({ children }: { children: ReactNode }) {
     },
     togglePlay: () => setStatus((s) => (s === "playing" ? "paused" : "playing")),
     stop: () => setStatus("stopped"),
-    toggleShuffle: () => setShuffle((s) => !s),
-    toggleFavorite: () =>
-      setFavorites((list) =>
-        list.some((f) => f.videoId === track.videoId)
-          ? list.filter((f) => f.videoId !== track.videoId)
-          : [...list, { videoId: track.videoId, title: title ?? track.videoId }],
-      ),
     // wallpaper on: the video window is redundant, so tuck it away; off: bring the video back into view
     toggleWallpaper: () => {
       setWallpaper(!wallpaper);
@@ -193,13 +169,13 @@ export function MusicProvider({ children }: { children: ReactNode }) {
 
   // OS media controls. Note: playback happens inside YouTube's iframe, so browsers may still
   // show YouTube's own session; this only helps where the top page owns the session.
-  const handlers = useRef(music);
+  const handlers = useRef(video);
   useEffect(() => {
-    handlers.current = music;
+    handlers.current = video;
   });
   useEffect(() => {
     if (!("mediaSession" in navigator) || typeof MediaMetadata === "undefined") return;
-    const label = sceneId === "favorites" ? "favorites" : SCENES.find((s) => s.id === sceneId)?.label;
+    const label = SCENES.find((s) => s.id === sceneId)?.label;
     navigator.mediaSession.metadata = new MediaMetadata({
       title: title ?? "studylofi",
       artist: `studylofi · ${label ?? "lofi"}`,
@@ -222,12 +198,12 @@ export function MusicProvider({ children }: { children: ReactNode }) {
     }
   }, [title, sceneId, track.videoId, status]);
 
-  return <MusicContext value={music}>{children}</MusicContext>;
+  return <VideoContext value={video}>{children}</VideoContext>;
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
-export function useMusic() {
-  const ctx = use(MusicContext);
-  if (!ctx) throw new Error("useMusic must be used inside MusicProvider");
+export function useVideo() {
+  const ctx = use(VideoContext);
+  if (!ctx) throw new Error("useVideo must be used inside VideoProvider");
   return ctx;
 }

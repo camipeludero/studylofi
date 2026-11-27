@@ -1,27 +1,17 @@
 import type { ReactNode } from "react";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { BACKGROUNDS } from "@/settings/backgrounds";
-import Checkbox from "../Basic/Checkbox";
 import { WindowFooter } from "../Basic/Window";
-import { useMusic } from "../Player/MusicContext";
 import BackgroundPicker from "./BackgroundPicker";
 import ClockFormat from "./ClockFormat";
 import FontPicker from "./FontPicker";
 import MusicSettings from "./MusicSettings";
 import Section from "./Section";
 import ThemePicker from "./ThemePicker";
+import VideoSettings from "./VideoSettings";
 import WeatherSettings from "./WeatherSettings";
 
 export const OPEN_SECTIONS_KEY = "studylofi.settings.open";
-
-function VideoSetting() {
-  const { wallpaper, toggleWallpaper } = useMusic();
-  return (
-    <Checkbox checked={wallpaper} onChange={toggleWallpaper}>
-      play video as wallpaper
-    </Checkbox>
-  );
-}
 
 const SECTIONS: { id: string; title: string; content: ReactNode; hidden?: boolean }[] = [
   { id: "themes", title: "themes", content: <ThemePicker /> },
@@ -31,7 +21,7 @@ const SECTIONS: { id: string; title: string; content: ReactNode; hidden?: boolea
   { id: "fonts", title: "fonts", content: <FontPicker /> },
   { id: "clock", title: "clock", content: <ClockFormat /> },
   { id: "weather", title: "weather", content: <WeatherSettings /> },
-  { id: "video", title: "video", content: <VideoSetting /> },
+  { id: "video", title: "video", content: <VideoSettings /> },
 ];
 
 export default function Settings() {

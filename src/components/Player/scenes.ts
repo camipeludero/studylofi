@@ -81,20 +81,13 @@ export const SCENES = [
   },
 ] as const satisfies readonly { id: string; label: string; tracks: readonly Track[] }[];
 
-export type SceneId = (typeof SCENES)[number]["id"] | "favorites";
+export type SceneId = (typeof SCENES)[number]["id"];
 
 export const DEFAULT_SCENE: SceneId = "lofi";
-export const isSceneId = (v: unknown): v is SceneId => v === "favorites" || SCENES.some((s) => s.id === v);
+export const isSceneId = (v: unknown): v is SceneId => SCENES.some((s) => s.id === v);
 
 export const nextIndex = (i: number, length: number) => (i + 1) % length;
 export const prevIndex = (i: number, length: number) => (i - 1 + length) % length;
-
-/** Random index different from `current` (when there is more than one track). */
-export function shuffleIndex(current: number, length: number, random: () => number = Math.random) {
-  if (length <= 1) return 0;
-  const pick = Math.floor(random() * (length - 1));
-  return pick >= current ? pick + 1 : pick;
-}
 
 export const thumbnail = (videoId: string, size: "default" | "hqdefault" = "hqdefault") =>
   `https://i.ytimg.com/vi/${videoId}/${size}.jpg`;

@@ -1,4 +1,4 @@
-import { useMusic } from "@/components/Player/MusicContext";
+import { useVideo } from "@/components/Player/VideoContext";
 import VideoSurface from "@/components/Player/VideoSurface";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useAppearance } from "@/settings/AppearanceContext";
@@ -10,9 +10,7 @@ import { WIDGETS } from "./widgets";
 
 export default function Desktop() {
   const { state } = useWindowManager();
-  // one YouTube player: on the wallpaper, in the video window, or hidden (music keeps playing without the video window)
-  const hiddenPlayer = !useMusic().wallpaper && !state.windows.video.open && state.windows.music.open;
-  const { wallpaper } = useMusic();
+  const { wallpaper } = useVideo();
   const { background } = useAppearance();
   const floating = !useMediaQuery("(max-width: 639px)");
 
@@ -33,9 +31,6 @@ export default function Desktop() {
           ))}
         </main>
       </div>
-      {hiddenPlayer && (
-        <VideoSurface mode="hidden" className="pointer-events-none fixed right-0 bottom-0 size-[200px] opacity-0" />
-      )}
       <Taskbar />
     </div>
   );

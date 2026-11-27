@@ -2,9 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { WindowManagerProvider } from "@/desktop/WindowManager";
-import { FAVORITES_KEY, MusicProvider } from "./MusicContext";
-import MusicPlayer from "./MusicPlayer";
-import MusicSettings from "../Settings/MusicSettings";
+import { VideoProvider } from "./VideoContext";
 import VideoWindow from "./VideoWindow";
 import { YT_STATE, type YTPlayer } from "./youtube";
 
@@ -47,11 +45,9 @@ vi.mock("./youtube", async (importOriginal) => ({
 const renderReady = async () => {
   render(
     <WindowManagerProvider>
-      <MusicProvider>
+      <VideoProvider>
         <VideoWindow />
-        <MusicPlayer />
-        <MusicSettings />
-      </MusicProvider>
+      </VideoProvider>
     </WindowManagerProvider>,
   );
   await act(async () => {}); // let the API promise + onReady run
@@ -79,7 +75,7 @@ describe("useYouTubePlayer with a ready player", () => {
     expect(screen.getByTestId("video-cover")).toHaveAttribute("data-covered", "true");
     await playing();
     expect(screen.getByTestId("video-cover")).toHaveAttribute("data-covered", "false");
-    expect(screen.getByLabelText("Now playing")).toHaveTextContent("Test Song");
+    expect(screen.getByLabelText("Video title")).toHaveTextContent("Test Song");
     act(() => fireState(YT_STATE.BUFFERING));
     expect(screen.getByTestId("video-cover")).toHaveAttribute("data-covered", "true");
   });
@@ -101,18 +97,6 @@ describe("useYouTubePlayer with a ready player", () => {
     expect(screen.getByLabelText("Seek")).toBeDisabled();
   });
 
-  it("favorites the current video with its title", async () => {
-    await renderReady();
-    await playing();
-    const heart = screen.getByRole("button", { name: "add current track to favorites" });
-    await userEvent.click(heart);
-    expect(heart).toHaveAttribute("aria-pressed", "true");
-    expect(heart).toHaveTextContent("remove from favorites");
-    expect(JSON.parse(localStorage.getItem(FAVORITES_KEY)!)).toEqual([{ videoId: "jfKfPfyJRdk", title: "Test Song" }]);
-    await userEvent.click(heart);
-    expect(JSON.parse(localStorage.getItem(FAVORITES_KEY)!)).toEqual([]);
-  });
-
   it("advances to the next scene video when one ends", async () => {
     await renderReady();
     calls.length = 0;
@@ -132,12 +116,13 @@ describe("useYouTubePlayer with a ready player", () => {
   it("doesn't crash while YouTube has no video data yet (e.g. right after a scene change)", async () => {
     await renderReady();
     videoLoading = true;
-    await userEvent.click(screen.getByLabelText("Next track"));
+    // e.g. picking another video set: the next video loads while YouTube has no data yet
+    act(() => fireState(YT_STATE.ENDED));
     await act(async () => {
       await new Promise((r) => setTimeout(r, 600)); // let progress polling run
     });
     await playing();
-    expect(screen.getByLabelText("Now playing")).toHaveTextContent("loading…");
+    expect(screen.getByLabelText("Video title")).toHaveTextContent("loading…");
     expect(screen.getByLabelText("Pause video")).toBeInTheDocument();
 
     // title is picked up once YouTube has it
@@ -145,6 +130,6 @@ describe("useYouTubePlayer with a ready player", () => {
     await act(async () => {
       await new Promise((r) => setTimeout(r, 600));
     });
-    expect(screen.getByLabelText("Now playing")).toHaveTextContent("Test Song");
+    expect(screen.getByLabelText("Video title")).toHaveTextContent("Test Song");
   });
 });

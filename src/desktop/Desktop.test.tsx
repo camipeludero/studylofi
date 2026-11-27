@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "@/App";
-import { WALLPAPER_KEY } from "@/components/Player/MusicContext";
+import { WALLPAPER_KEY } from "@/components/Player/VideoContext";
 import { WINDOWS_KEY } from "./WindowManager";
 
 // the music widget would inject the YouTube script; not needed here
@@ -21,7 +21,7 @@ describe("<Desktop />", () => {
   it("opens video, music, todo and pomodoro by default with taskbar tabs", () => {
     render(<App />);
     expect(screen.getByRole("region", { name: "video_player.exe" })).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "now playing" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "radio.exe" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "todo_list.exe" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "pomodoro.exe" })).toBeInTheDocument();
     expect(taskbar().getAllByRole("button")).toHaveLength(4);
@@ -95,7 +95,7 @@ describe("<Desktop />", () => {
       }),
     );
     render(<App />);
-    const music = screen.getByRole("region", { name: "now playing" });
+    const music = screen.getByRole("region", { name: "radio.exe" });
     expect(music.style.width).toBe("260px");
     expect(music.style.maxHeight).toBe("min(180px, 100%)");
     // a cap, not a fixed height: shorter content shrinks the window
@@ -147,18 +147,12 @@ describe("<Desktop />", () => {
       expect(surface()).toBe("wallpaper");
     });
 
-    it("music keeps playing on a hidden player when the video window is closed", async () => {
+    it("closing the video window stops the video; the radio is independent", async () => {
       render(<App />);
       await userEvent.click(screen.getByLabelText("Close video_player.exe"));
-      expect(surface()).toBe("hidden");
-      expect(screen.getByLabelText("Pause")).toBeInTheDocument();
-    });
-
-    it("closing both music and video stops the player", async () => {
-      render(<App />);
-      await userEvent.click(screen.getByLabelText("Close video_player.exe"));
-      await userEvent.click(screen.getByLabelText("Close now playing"));
       expect(surface()).toBeUndefined();
+      expect(screen.getByRole("region", { name: "radio.exe" })).toBeInTheDocument();
+      expect(screen.getByLabelText("Now playing")).toHaveTextContent("0R Lo-Fi");
     });
 
     it("remembers the setting", async () => {

@@ -1,4 +1,5 @@
-import { MusicProvider } from "./components/Player/MusicContext";
+import { VideoProvider } from "./components/Player/VideoContext";
+import { RadioProvider } from "./components/Radio/RadioContext";
 import { WeatherProvider } from "./components/Weather/WeatherContext";
 import Desktop from "./desktop/Desktop";
 import { WindowManagerProvider } from "./desktop/WindowManager";
@@ -8,11 +9,13 @@ export default function App() {
   return (
     <AppearanceProvider>
       <WindowManagerProvider>
-        <MusicProvider>
-          <WeatherProvider>
-            <Desktop />
-          </WeatherProvider>
-        </MusicProvider>
+        <VideoProvider>
+          <RadioProvider>
+            <WeatherProvider>
+              <Desktop />
+            </WeatherProvider>
+          </RadioProvider>
+        </VideoProvider>
       </WindowManagerProvider>
     </AppearanceProvider>
   );

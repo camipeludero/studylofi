@@ -1,37 +1,58 @@
 import CustomIcon from "../Basic/CustomIcon";
 import { WindowFooter } from "../Basic/Window";
-import { useMusic } from "./MusicContext";
-import ProgressBar from "./ProgressBar";
+import { useRadio } from "../Radio/RadioContext";
 
 const ICON_BTN = "bevel-btn flex shrink-0 items-center justify-center border-none bg-transparent text-primary";
 
-/** "now playing": prev / play-pause / next, title and progress. Link, shuffle, favorites and volume live in Settings > music. */
+/** "now playing": internet radio. Prev / play-pause / next, station name, volume. Moods + stations in Settings > music. */
 export default function MusicPlayer() {
-  const { title, status, prev, next, togglePlay } = useMusic();
-  const playing = status === "playing";
+  const r = useRadio();
+  const playing = r.status === "playing" || r.status === "loading";
+  const caption = r.status === "error" ? r.error : r.status === "loading" ? "tuning in…" : null;
 
   return (
     <div className="flex min-h-0 flex-auto flex-col justify-center gap-3 overflow-hidden px-5 pt-4 pb-3 [&>*]:shrink-0">
       <div className="flex items-center justify-center gap-[clamp(1rem,8cqi,3rem)]">
-        <button type="button" className={`${ICON_BTN} size-[clamp(2rem,10cqi,4rem)]`} aria-label="Previous track" onClick={prev}>
+        <button type="button" className={`${ICON_BTN} size-[clamp(2rem,10cqi,4rem)]`} aria-label="Previous station" onClick={r.prev}>
           <CustomIcon name="prev" className="size-[80%]" />
         </button>
         <button
           type="button"
           className={`${ICON_BTN} size-[clamp(3rem,18cqi,6rem)] rounded-full border-2! border-primary`}
           aria-label={playing ? "Pause" : "Play"}
-          onClick={togglePlay}
+          onClick={r.togglePlay}
         >
           <CustomIcon name={playing ? "pause" : "play"} className="size-[55%]" />
         </button>
-        <button type="button" className={`${ICON_BTN} size-[clamp(2rem,10cqi,4rem)]`} aria-label="Next track" onClick={next}>
+        <button type="button" className={`${ICON_BTN} size-[clamp(2rem,10cqi,4rem)]`} aria-label="Next station" onClick={r.next}>
           <CustomIcon name="next" className="size-[80%]" />
         </button>
       </div>
-      <p aria-label="Now playing" className="truncate text-center text-xs tracking-[0.15em] text-primary uppercase">
-        {title ?? "loading…"}
-      </p>
-      <ProgressBar className="text-primary" />
+      <div className="text-center">
+        <p aria-label="Now playing" className="truncate text-xs tracking-[0.15em] text-primary uppercase">
+          {r.station.name}
+        </p>
+        {caption && (
+          <p role={r.status === "error" ? "alert" : "status"} className="truncate text-[0.625rem] text-ink">
+            {caption}
+          </p>
+        )}
+      </div>
+      <div className="flex items-center gap-2 text-xs text-primary">
+        <button type="button" className={`${ICON_BTN} size-7`} aria-label={r.muted ? "Unmute" : "Mute"} onClick={r.toggleMute}>
+          <CustomIcon name={r.muted ? "muted" : "volume"} />
+        </button>
+        <input
+          type="range"
+          aria-label="Volume"
+          className="min-w-0 flex-1"
+          min={0}
+          max={100}
+          value={r.muted ? 0 : r.volume}
+          onChange={(e) => r.setVolume(Number(e.target.value))}
+        />
+        <span className={`tracking-wider ${r.status === "playing" ? "" : "opacity-40"}`}>LIVE</span>
+      </div>
       <WindowFooter />
     </div>
   );

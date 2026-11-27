@@ -1,13 +1,13 @@
 import expandIcon from "@/assets/icons/expand.svg";
 import CustomIcon from "../Basic/CustomIcon";
 import MaskIcon from "../Basic/MaskIcon";
-import { useMusic } from "./MusicContext";
+import { useVideo } from "./VideoContext";
 
 const ICON_BTN = "bevel-btn flex size-8 shrink-0 items-center justify-center border-none bg-transparent text-primary disabled:opacity-40";
 
 /** Play/pause, stop, volume and the wallpaper toggle for the video window. */
 export default function VideoControls() {
-  const m = useMusic();
+  const m = useVideo();
   const playing = m.status === "playing";
 
   return (

@@ -53,5 +53,7 @@ export default defineConfig({
   test: {
     environment: "happy-dom",
     setupFiles: ["./src/test/setup.ts"],
+    // tests behave the same with or without a local .env.local (accounts off unless a test turns them on)
+    env: { VITE_NEON_AUTH_URL: "", VITE_NEON_DATA_API_URL: "" },
   },
 });

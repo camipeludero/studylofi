@@ -143,7 +143,8 @@ Target experience (wireframe): a retro desktop. Themed wallpaper or original ani
 - [x] moss: rainy arches (original, procedural); the third-party rainy window video was removed
 - [x] rainy arches: original procedural canvas scene (rain, glass drops, lantern, fireflies); permission-free alternative to moss
 - [x] midnight: night harbor, original procedural canvas scene (stars, shooting star, drifting clouds, city lights, boat, pier lamps, water reflection)
-- [x] vaporwave: neon city, original procedural canvas scene (searchlights, glyph neon signs + ticker, flickering windows, flying cars)
+- [x] vaporwave: neon city, original procedural canvas scene (searchlights, glyph neon signs + ticker, flickering windows, flying cars); now the midnight default
+- [x] vaporwave: vapor wave, original procedural great-wave scene at 320x200 (curling wave with foam claws + spray, scrolling striped sun, Mt Fuji, bobbing swells)
 - [x] beige: dusk wires, original procedural canvas scene (towering clouds, birds hopping between power lines, passing train, town lights)
 - [x] pink: pink sunset, original procedural canvas scene (streak clouds, sun glitter path, gulls, steaming mug, fairy lights)
 - [x] classic: 1-bit garden, original procedural canvas scene (dithered rainbow, smiling clouds, windmill, chimney smoke, bees, worm)

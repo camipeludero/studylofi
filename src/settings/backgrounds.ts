@@ -4,12 +4,14 @@ import pinkSunsetThumb from "@/assets/scenes/pink-sunset-thumb.png";
 import neonCityThumb from "@/assets/scenes/neon-city-thumb.png";
 import nightHarborThumb from "@/assets/scenes/night-harbor-thumb.png";
 import rainyArchesThumb from "@/assets/scenes/rainy-arches-thumb.png";
+import vaporWaveThumb from "@/assets/scenes/vapor-wave-thumb.png";
 import { bitGarden } from "@/components/Scenes/bitGarden";
 import { duskWires } from "@/components/Scenes/duskWires";
 import { neonCity } from "@/components/Scenes/neonCity";
 import { nightHarbor } from "@/components/Scenes/nightHarbor";
 import { pinkSunset } from "@/components/Scenes/pinkSunset";
 import { rainyWindow } from "@/components/Scenes/rainyWindow";
+import { vaporWave } from "@/components/Scenes/vaporWave";
 import type { SceneRenderer } from "@/components/Scenes/SceneCanvas";
 import type { ThemeId } from "./themes";
 
@@ -37,6 +39,7 @@ export const BACKGROUNDS: Background[] = [
   { id: "rainy-arches", label: "rainy arches", scene: rainyWindow, thumb: rainyArchesThumb },
   { id: "night-harbor", label: "night harbor", scene: nightHarbor, thumb: nightHarborThumb },
   { id: "neon-city", label: "neon city", scene: neonCity, thumb: neonCityThumb },
+  { id: "vapor-wave", label: "vapor wave", scene: vaporWave, thumb: vaporWaveThumb },
   { id: "dusk-wires", label: "dusk wires", scene: duskWires, thumb: duskWiresThumb },
   { id: "pink-sunset", label: "pink sunset", scene: pinkSunset, thumb: pinkSunsetThumb },
   { id: "bit-garden", label: "1-bit garden", scene: bitGarden, thumb: bitGardenThumb },
@@ -54,8 +57,8 @@ export const THEME_BACKGROUND: Record<ThemeId, BackgroundId> = {
   pink: "pink-sunset",
   classic: "bit-garden",
   beige: "dusk-wires",
-  midnight: "night-harbor",
-  vaporwave: "neon-city",
+  midnight: "neon-city",
+  vaporwave: "vapor-wave",
 };
 
 export const findBackground = (id: BackgroundId) => BACKGROUNDS.find((b) => b.id === id);

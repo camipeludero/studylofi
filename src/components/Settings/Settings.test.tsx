@@ -169,7 +169,7 @@ describe("<Settings />", () => {
       expect(scene()).toHaveAttribute("data-scene", THEME_BACKGROUND.pink);
 
       await userEvent.click(screen.getByRole("radio", { name: "rainy arches" }));
-      expect(scene()).toHaveAttribute("data-scene", "chalk-cliffs");
+      expect(scene()).toHaveAttribute("data-scene", "rainy-arches");
       expect(localStorage.getItem(BACKGROUND_KEY)).toBe('"rainy-arches"');
     });
 

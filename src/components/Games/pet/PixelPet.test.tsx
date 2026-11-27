@@ -147,4 +147,14 @@ describe("<PixelPet />", () => {
     await user.click(screen.getByRole("button", { name: "Take off party hat" }));
     expect(stored().wear).toBeUndefined();
   });
+
+  it("cats and dogs get a coat picker when adopting", async () => {
+    const user = userEvent.setup();
+    render(<PixelPet />);
+    expect(screen.queryByRole("radiogroup", { name: "Coat" })).not.toBeInTheDocument(); // the frog has one look
+    await user.click(screen.getByRole("radio", { name: "cat" }));
+    await user.click(screen.getByRole("radio", { name: "black" }));
+    await user.click(screen.getByRole("button", { name: "adopt" }));
+    expect(stored()).toMatchObject({ species: "cat", coat: "black" });
+  });
 });

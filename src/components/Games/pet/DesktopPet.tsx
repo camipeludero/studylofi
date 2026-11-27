@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import { petSprite } from "./accessories";
 import { useWindowManager } from "@/desktop/WindowManager";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useNow } from "@/hooks/useNow";
 import { useGameLoop } from "../useGameLoop";
 import FloorItem from "./FloorItem";
 import { cleanPlaces, ITEMS, PLACES_KEY, type ItemId, type Places } from "./items";
+import { PET_ART } from "./petArt";
 import { catchUp, cuddle, feed, moodOf, play, rest, stageOf, type Pet } from "./petLogic";
 import { usePets } from "./pets";
 import PetSprite, { PixelArt } from "./PetSprite";
-import { clickToy, startWorld, stepWorld, type Floor, type Goal, type World } from "./roam";
-import { BUBBLES } from "./sprites";
+import { clickToy, startWorld, stepWorld, type Action, type Floor, type Goal, type World } from "./roam";
+import { BUBBLES, type Pose } from "./sprites";
 import { cleanWallet, earn, FOCUS_DONE_EVENT, REWARDS, today, WALLET_KEY } from "./wallet";
 
 export const ROAM_KEY = "studylofi.pet.roam";
@@ -25,6 +25,16 @@ const TOY_HINT: Partial<Record<ItemId, string>> = {
   plant: "water the plant",
   lamp: "turn the lamp on or off",
 };
+
+/** What the pet is doing on the floor, as a sprite pose. */
+function poseOf(pet: Pet, action: Action, cheering: boolean): Pose {
+  if (pet.asleep || action === "nap" || action === "home") return "sleep";
+  if (cheering) return "happy";
+  if (action === "walk" || action === "chase") return "walk";
+  if (action === "sit") return "sit";
+  if (action === "eat") return "eat";
+  return "idle";
+}
 
 /** Your pets walking along the top of the taskbar, with the things you bought them. */
 export default function DesktopPet() {
@@ -62,7 +72,7 @@ function Floor() {
   }, [cheer]);
 
   const live = pets.list.map((p) => catchUp(p, now.getTime()));
-  const petW = (p: Pet) => Math.round(24 * CELL * stageOf(p).scale);
+  const petW = (p: Pet) => Math.round(PET_ART[p.species].poses.idle[0]!.length * CELL * stageOf(p).scale);
   const at = (id: ItemId) =>
     owned.has(id) ? { x: Math.round((places[id] ?? ITEMS[id].spot) * width), w: widthOf(id) } : undefined;
   const floor: Floor = {
@@ -149,7 +159,7 @@ function Floor() {
   return (
     <div
       ref={layer}
-      className="pointer-events-none absolute inset-x-0 bottom-0 z-[900] h-32"
+      className="pointer-events-none absolute inset-x-0 bottom-0 z-[900] h-44"
       aria-label="Desktop pets"
       role="group"
     >
@@ -209,11 +219,7 @@ function Floor() {
                   data-cheering={cheering || undefined}
                 >
                   <div style={{ transform: r.dir < 0 ? "scaleX(-1)" : undefined }}>
-                    <PetSprite
-                      sprite={petSprite(pet)}
-                      asleep={pet.asleep}
-                      walking={r.action === "walk" || r.action === "chase"}
-                    />
+                    <PetSprite pet={pet} pose={poseOf(pet, r.action, cheering)} />
                   </div>
                 </div>
               </button>

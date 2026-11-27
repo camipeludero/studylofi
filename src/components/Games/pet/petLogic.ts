@@ -16,6 +16,8 @@ export type Pet = {
   fedAt?: number;
   /** accessory worn (from the wallet's wardrobe) */
   wear?: AccessoryId;
+  /** coat color name (cats and dogs; see petArt.ts) */
+  coat?: string;
 };
 export type Mood = "sleeping" | "hungry" | "sleepy" | "sad" | "happy" | "ok";
 
@@ -43,8 +45,17 @@ const MAX_HOURS = 24;
 
 const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n * 10) / 10));
 
-export function adopt(species: Species, name: string, now: number): Pet {
-  return { id: `pet-${now}`, species, name: name.trim().slice(0, 16) || species, born: now, at: now, stats: { full: 80, happy: 80, energy: 80 }, asleep: false };
+export function adopt(species: Species, name: string, now: number, coat?: string): Pet {
+  return {
+    id: `pet-${now}`,
+    species,
+    name: name.trim().slice(0, 16) || species,
+    born: now,
+    at: now,
+    stats: { full: 80, happy: 80, energy: 80 },
+    asleep: false,
+    ...(coat && { coat }),
+  };
 }
 
 /** Catch the pet up to `now`; sleeping pets wake up once rested. */

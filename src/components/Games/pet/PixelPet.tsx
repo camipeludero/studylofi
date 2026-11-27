@@ -48,9 +48,9 @@ export default function PixelPet() {
           price={first ? undefined : PET_PRICE}
           coins={coins}
           onCancel={first ? undefined : () => setAdopting(false)}
-          onAdopt={(species, name) => {
+          onAdopt={(species, name, coat) => {
             if (!first) setWallet((w) => ({ ...cleanWallet(w), coins: cleanWallet(w).coins - PET_PRICE }));
-            add(adopt(species, name, Date.now()));
+            add(adopt(species, name, Date.now(), coat));
             setAdopting(false);
           }}
         />

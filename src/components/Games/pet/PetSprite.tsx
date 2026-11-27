@@ -1,4 +1,6 @@
-import { still, type PetSprite as PetSpriteData, type Sprite } from "./sprites";
+import { petFrames } from "./accessories";
+import type { Pet } from "./petLogic";
+import type { Pose, Sprite } from "./sprites";
 
 const EYE = "ehv";
 
@@ -35,23 +37,26 @@ export function PixelArt({ sprite, eyesClosed = false, className = "" }: { sprit
 }
 
 /**
- * The pet. Idle: bobs and blinks now and then. Walking: steps between its two frames.
- * All CSS, so it stops under reduced motion.
+ * The pet in a pose: idle bobs and blinks, walk steps between two frames, sit blinks, sleep has its
+ * eyes closed, eat and happy are still (the caller animates the hop). All CSS, so it stops under
+ * reduced motion.
  */
-export default function PetSprite({ sprite, asleep, walking = false }: { sprite: PetSpriteData; asleep: boolean; walking?: boolean }) {
-  const stand = still(sprite, 0);
-  if (walking && !asleep) {
+export default function PetSprite({ pet, pose }: { pet: Pet; pose: Pose }) {
+  const frames = petFrames(pet, pose);
+  const [stand] = frames;
+  if (pose === "walk" && frames[1]) {
     return (
-      <div className="relative w-full">
-        <PixelArt sprite={stand} className="pet-frame-a block w-full" />
-        <PixelArt sprite={still(sprite, 1)} className="pet-frame-b absolute inset-0 block w-full" />
+      <div className="relative w-full" data-pose={pose}>
+        <PixelArt sprite={stand!} className="pet-frame-a block w-full" />
+        <PixelArt sprite={frames[1]} className="pet-frame-b absolute inset-0 block w-full" />
       </div>
     );
   }
+  const blinks = pose === "idle" || pose === "sit";
   return (
-    <div className={`relative w-full ${asleep ? "" : "pet-bob"}`}>
-      <PixelArt sprite={stand} eyesClosed={asleep} className="block w-full" />
-      {!asleep && <PixelArt sprite={stand} eyesClosed className="pet-blink absolute inset-0 block w-full" />}
+    <div className={`relative w-full ${pose === "idle" ? "pet-bob" : ""}`} data-pose={pose}>
+      <PixelArt sprite={stand!} eyesClosed={pose === "sleep"} className="block w-full" />
+      {blinks && <PixelArt sprite={stand!} eyesClosed className="pet-blink absolute inset-0 block w-full" />}
     </div>
   );
 }

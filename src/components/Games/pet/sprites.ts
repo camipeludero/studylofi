@@ -1,235 +1,25 @@
 /**
- * Original pixel pets drawn for studylofi: side views facing right, two walking frames each
- * (generated from simple shapes with an automatic outline). Rows of palette keys; "." = transparent.
+ * studylofi's pixel pets: side views facing right, drawn as rows of palette keys ("." = transparent).
+ * The art itself is generated into petArt.ts by scripts/pets/build.py.
  * "e" = eye, "h" = eye shine, "v" = eye white: closed eyes are drawn from these (see PetSprite).
  */
 export type Sprite = { palette: Record<string, string>; rows: string[] };
-export type PetSprite = { palette: Record<string, string>; frames: [string[], string[]] };
-/** a pet's standing frame as a plain sprite */
-export const still = (pet: PetSprite, frame = 0): Sprite => ({ palette: pet.palette, rows: pet.frames[frame]! });
+export type Palette = Record<string, string>;
+
+export const POSES = ["idle", "walk", "sit", "sleep", "eat", "happy"] as const;
+export type Pose = (typeof POSES)[number];
+
+/** One pet's art: every pose (walk has two frames), and optional coat colors. */
+export type PetArt = {
+  palette: Palette;
+  coats?: Record<string, Palette>;
+  poses: { idle: string[]; walk: string[][]; sit: string[]; sleep: string[]; eat: string[]; happy: string[] };
+};
 
 export const SPECIES = ["frog", "bunny", "dog", "cat", "capybara"] as const;
 export type Species = (typeof SPECIES)[number];
 
 export const DEFAULT_NAMES: Record<Species, string> = { frog: "pickle", bunny: "mochi", dog: "bean", cat: "pumpkin", capybara: "churro" };
-
-export const PET_SPRITES: Record<Species, PetSprite> = {
-  frog: {
-    palette: { o: "#2f3a2c", g: "#9cc46a", d: "#7aa451", b: "#d7e48c", v: "#ffffff", e: "#2f3a2c", h: "#ffffff", m: "#4f6e35" },
-    frames: [
-      [
-        "........................",
-        "........................",
-        "..............ooo.......",
-        ".............ovvvo......",
-        "............ovvhevo.....",
-        "...........oovvvevo.....",
-        ".......oooogggvvvgo.....",
-        ".....oogggggggggggo.....",
-        "....oggggggggggggggo....",
-        "....oggggggggggmmmo.....",
-        "...ogdddddgbbbbbggo.....",
-        "...odddddddbbbbboo......",
-        "...odddddddbbbbbo.......",
-        "...oddddddggbggo........",
-        "....oooooooooggo........",
-        ".............oo.........",
-        "........................",
-      ],
-      [
-        "........................",
-        "..............ooo.......",
-        ".............ovvvo......",
-        "............ovvhevo.....",
-        "...........oovvvevo.....",
-        ".......oooogggvvvgo.....",
-        ".....oogggggggggggo.....",
-        "....oggggggggggggggo....",
-        "....oggggggggggmmmo.....",
-        "...ogdddddgbbbbbggo.....",
-        "...odddddddbbbbboo......",
-        ".ooodddddddbbbbbo.......",
-        "odddddddddggbbgggo......",
-        ".ooooooooooooogggo......",
-        "..............ooo.......",
-        "........................",
-        "........................",
-      ],
-    ],
-  },
-  bunny: {
-    palette: { o: "#5a4a46", w: "#f6f1ec", s: "#d9cfc8", p: "#f2a7b0", e: "#2a1a12", h: "#ffffff" },
-    frames: [
-      [
-        "............o..oo.......",
-        "...........owoowwo......",
-        "...........opwopwo......",
-        "...........opwopwo......",
-        "...........owwowwo......",
-        "...........owowwoo......",
-        "...........owwwehwo.....",
-        "...oo.oooooowwwewwo.....",
-        "..owwowwwwwwwwwwwpo.....",
-        ".owwwwwwwwwwwwwwwwo.....",
-        "..owwwwwwwwwwwwwoo......",
-        "...owwwwwwwwwwwo........",
-        "...owssssssssswo........",
-        "....ossssssswwo.........",
-        "....osssssoowwo.........",
-        ".....ooooo..oo..........",
-        "........................",
-      ],
-      [
-        "...........owoowwo......",
-        "...........opwopwo......",
-        "...........opwopwo......",
-        "...........owwowwo......",
-        "...........owowwoo......",
-        "...........owwwehwo.....",
-        "...oo.oooooowwwewwo.....",
-        "..owwowwwwwwwwwwwpo.....",
-        ".owwwwwwwwwwwwwwwwo.....",
-        "..owwwwwwwwwwwwwoo......",
-        "...owwwwwwwwwwwo........",
-        "...owssssssssswo........",
-        "..oooosssssssowwo.......",
-        ".osssssooooooowwo.......",
-        "..ooooo.......oo........",
-        "........................",
-        "........................",
-      ],
-    ],
-  },
-  dog: {
-    palette: { o: "#1a1616", k: "#3a3640", g: "#2a262e", t: "#c27a45", e: "#120e0e", h: "#ffffff", n: "#120e0e" },
-    frames: [
-      [
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "................oooo....",
-        ".o.............okktko...",
-        "oko...........okkkehko..",
-        "oko..ooooooooookggkttno.",
-        ".okookkkkkkkkkkkggkttto.",
-        "..okkkkkkkkkkkkkggkkto..",
-        "..okkkkkkkkkkkkkggooo...",
-        "..okkkkkkkkkkktttko.....",
-        "...ookkkkkkkkkttoo......",
-        "....okokoooookoko.......",
-        "....ototo...ototo.......",
-        ".....o.o.....o.o........",
-        "........................",
-      ],
-      [
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "................oooo....",
-        ".o.............okktko...",
-        "oko...........okkkehko..",
-        "oko..ooooooooookggkttno.",
-        ".okookkkkkkkkkkkggkttto.",
-        "..okkkkkkkkkkkkkggkkto..",
-        "..okkkkkkkkkkkkkggooo...",
-        "..okkkkkkkkkkktttko.....",
-        "...ookkkkkkkkkttoo......",
-        "...okoookoookoooko......",
-        "...oto.oto.oto.oto......",
-        "....o...o...o...o.......",
-        "........................",
-      ],
-    ],
-  },
-  cat: {
-    palette: { o: "#4a3328", c: "#f0a35e", d: "#cf7a3a", w: "#fff3e0", e: "#2a1a12", h: "#ffffff", p: "#ef7f9a" },
-    frames: [
-      [
-        "........................",
-        ".............o.....o....",
-        "............oco...oco...",
-        "..o.........ocpooopco...",
-        ".oco.........ooddooo....",
-        "oco..........occccco....",
-        "oco...oooooooccccehco...",
-        ".oco.odccdccdccccecco...",
-        ".ocoocdccdccdccccwwwpo..",
-        "..occccccccccccccwwoo...",
-        "..occccccccccccccoo.....",
-        "...occcccccccccoo.......",
-        "....occccccccco.........",
-        "....ococcccccoco........",
-        "....owowoooowowo........",
-        ".....o.o....o.o.........",
-        "........................",
-      ],
-      [
-        "........................",
-        ".............o.....o....",
-        "............oco...oco...",
-        "..o.........ocpooopco...",
-        ".oco.........ooddooo....",
-        "oco..........occccco....",
-        "oco...oooooooccccehco...",
-        ".oco.odccdccdccccecco...",
-        ".ocoocdccdccdccccwwwpo..",
-        "..occccccccccccccwwoo...",
-        "..occccccccccccccoo.....",
-        "...occcccccccccoo.......",
-        "....occcccccccoo........",
-        "...ocoocccccoooco.......",
-        "...owo.owoowo.owo.......",
-        "....o...o..o...o........",
-        "........................",
-      ],
-    ],
-  },
-  capybara: {
-    palette: { o: "#2e1d14", c: "#c08552", d: "#8a5233", n: "#4a2c1c", e: "#120c08", h: "#ffffff" },
-    frames: [
-      [
-        "........................",
-        "........................",
-        "..............oo..oo....",
-        ".............oddooddo...",
-        ".......ooooooccccccccoo.",
-        ".....oocccccccccccccccco",
-        "....occcccccccccccecccdo",
-        "...occcccccccccccceccddo",
-        "...occcccccccccccccccdno",
-        "...occcccccccccccccccddo",
-        "...occcccccccccccccddoo.",
-        "...occcccccccccccccco...",
-        "....occcccccccccccco....",
-        "....ocdcoccccccocdco....",
-        "....odo.ooooooo.odo.....",
-        "....oo..........oo......",
-        "........................",
-      ],
-      [
-        "........................",
-        "..............oo..oo....",
-        ".............oddooddo...",
-        ".......ooooooccccccccoo.",
-        ".....oocccccccccccccccco",
-        "....occcccccccccccecccdo",
-        "...occcccccccccccceccddo",
-        "...occcccccccccccccccdno",
-        "...occcccccccccccccccddo",
-        "...occcccccccccccccddoo.",
-        "...occcccccccccccccco...",
-        "....occcccccccccccco....",
-        "...ocdcoocccccoocdco....",
-        "..odo..odo..odo..odo....",
-        "..oo...oo....oo..oo.....",
-        "........................",
-        "........................",
-      ],
-    ],
-  },
-};
 
 /** Little thought-bubble icons (7 wide). */
 export const BUBBLES = {

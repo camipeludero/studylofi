@@ -1,8 +1,7 @@
 import { useState } from "react";
-import { petSprite } from "./accessories";
 import { cuddle, feed, moodOf, play, stageOf, toggleSleep, type Mood, type Pet, type Result } from "./petLogic";
 import PetSprite, { PixelArt } from "./PetSprite";
-import { BUBBLES, type BubbleKind } from "./sprites";
+import { BUBBLES, type BubbleKind, type Pose } from "./sprites";
 
 const BTN = "bevel-btn flex-1 border-2 border-primary bg-surface px-2 py-1 text-xs text-ink disabled:opacity-40";
 const MOOD_BUBBLE: Partial<Record<Mood, BubbleKind>> = { hungry: "apple", sleepy: "moon", sad: "cloud", happy: "heart" };
@@ -23,6 +22,14 @@ function Meter({ label, value }: { label: string; value: number }) {
       </div>
     </div>
   );
+}
+
+/** sleeping, eating right after a meal, happy right after play or cuddles */
+function poseFor(pet: Pet, bubble: BubbleKind | undefined): Pose {
+  if (pet.asleep) return "sleep";
+  if (bubble === "apple") return "eat";
+  if (bubble === "heart" || bubble === "ball") return "happy";
+  return "idle";
 }
 
 type Props = {
@@ -49,8 +56,8 @@ export default function CarePanel({ pet, effect, onAct, onGoodbye }: Props) {
           </div>
         )}
         {pet.asleep && <span className="absolute top-[8%] left-[14%] text-sm text-surface">z z Z</span>}
-        <div className="absolute bottom-[8%]" style={{ left: `${50 - 34 * stage.scale}%`, width: `${68 * stage.scale}%` }} aria-label={`${pet.species}, ${mood}`} role="img">
-          <PetSprite sprite={petSprite(pet)} asleep={pet.asleep} />
+        <div className="absolute bottom-[8%]" style={{ left: `${50 - 41 * stage.scale}%`, width: `${82 * stage.scale}%` }} aria-label={`${pet.species}, ${mood}`} role="img">
+          <PetSprite pet={pet} pose={poseFor(pet, effect?.bubble)} />
         </div>
       </div>
 

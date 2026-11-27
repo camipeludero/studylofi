@@ -151,4 +151,12 @@ describe("<DesktopPet />", () => {
     fireEvent.keyDown(lamp, { key: "ArrowLeft" });
     expect(JSON.parse(localStorage.getItem(PLACES_KEY)!).lamp).toBeCloseTo(0.78);
   });
+
+  it("draws the pose that matches what the pet is doing", () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    localStorage.setItem(PET_KEY, JSON.stringify({ ...adopt("cat", "pickle", Date.now()), asleep: true, stats: { full: 80, happy: 80, energy: 10 } }));
+    renderPet();
+    act(() => vi.advanceTimersByTime(200));
+    expect(pet().querySelector("[data-pose]")).toHaveAttribute("data-pose", "sleep");
+  });
 });

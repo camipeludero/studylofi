@@ -1,5 +1,6 @@
+import { PET_ART } from "./petArt";
 import type { Pet } from "./petLogic";
-import { PET_SPRITES, type PetSprite, type Species } from "./sprites";
+import type { Palette, Pose, Species, Sprite } from "./sprites";
 
 /** Things pets can wear. Palette keys are uppercase so they never clash with a pet's own colors. */
 export const ACCESSORY_IDS = ["party", "beanie", "flower", "crown", "bow"] as const;
@@ -40,55 +41,61 @@ export const ACCESSORIES: Record<AccessoryId, Accessory> = {
   },
 };
 
-/** Where the top of each pet's head is, per walk frame: the accessory sits centered on x, its bottom row on y. */
-const HEAD: Record<Species, { x: number; y: number }[]> = {
-  frog: [
-    { x: 15, y: 2 },
-    { x: 15, y: 1 },
-  ],
-  bunny: [
-    { x: 14, y: 1 },
-    { x: 14, y: 0 },
-  ],
-  dog: [
-    { x: 18, y: 4 },
-    { x: 18, y: 4 },
-  ],
-  cat: [
-    { x: 16, y: 4 },
-    { x: 16, y: 4 },
-  ],
-  capybara: [
-    { x: 17, y: 4 },
-    { x: 17, y: 3 },
-  ],
-};
+/** How far left of the eye (its rightmost pixel) the middle of the head is, per pet. */
+const HEAD_FROM_EYE: Record<Species, number> = { frog: 1, cat: 3, dog: 1, bunny: 1, capybara: 0 };
 
-/** Room added above every dressed sprite (the tallest accessory), so all frames stay the same size. */
+/** Room added above every dressed frame (the tallest accessory), so all frames stay the same size. */
 const ROOM = 5;
 
 export const isAccessory = (v: unknown): v is AccessoryId => ACCESSORY_IDS.includes(v as AccessoryId);
 
-/** The pet's sprite with the accessory drawn on its head. */
-export function dress(sprite: PetSprite, species: Species, wear: AccessoryId | undefined): PetSprite {
-  if (!wear) return sprite;
-  const acc = ACCESSORIES[wear];
-  const draw = (rows: string[], f: number) => {
-    const width = rows[0]!.length;
-    const grid = [...Array.from({ length: ROOM }, () => ".".repeat(width)), ...rows].map((r) => [...r]);
-    const head = HEAD[species][f] ?? HEAD[species][0]!;
-    const left = head.x - Math.floor(acc.rows[0]!.length / 2);
-    const top = head.y + ROOM - acc.rows.length;
-    acc.rows.forEach((row, dy) =>
-      [...row].forEach((ch, dx) => {
-        const line = grid[top + dy];
-        if (ch !== "." && line && left + dx >= 0 && left + dx < width) line[left + dx] = ch;
-      }),
-    );
-    return grid.map((r) => r.join(""));
-  };
-  return { palette: { ...sprite.palette, ...acc.palette }, frames: [draw(sprite.frames[0], 0), draw(sprite.frames[1], 1)] };
+/**
+ * Where the accessory goes in one frame: centered over the head, which is found from the eye
+ * (so it follows the head in every pose), sitting on the first pixel of the head in that column.
+ */
+export function headTop(rows: string[], species: Species): { x: number; y: number } | null {
+  let ex = -1;
+  rows.forEach((r) => {
+    for (let x = r.length - 1; x >= 0; x--) if ((r[x] === "e" || r[x] === "h") && x > ex) ex = x;
+  });
+  if (ex < 0) return null;
+  const x = ex - HEAD_FROM_EYE[species];
+  const y = rows.findIndex((r) => r[x] !== undefined && r[x] !== ".");
+  return y < 0 ? null : { x, y };
 }
 
-/** What to draw for a pet: its species sprite, dressed. */
-export const petSprite = (pet: Pet) => dress(PET_SPRITES[pet.species], pet.species, isAccessory(pet.wear) ? pet.wear : undefined);
+/** One frame with the accessory drawn on the head (and ROOM rows added on top). */
+export function dress(rows: string[], species: Species, wear: AccessoryId | undefined): string[] {
+  if (!wear) return rows;
+  const acc = ACCESSORIES[wear];
+  const width = rows[0]!.length;
+  const grid = [...Array.from({ length: ROOM }, () => ".".repeat(width)), ...rows].map((r) => [...r]);
+  const head = headTop(rows, species);
+  if (!head) return grid.map((r) => r.join(""));
+  const left = head.x - Math.floor(acc.rows[0]!.length / 2);
+  const top = head.y + ROOM - acc.rows.length;
+  acc.rows.forEach((row, dy) =>
+    [...row].forEach((ch, dx) => {
+      const line = grid[top + dy];
+      if (ch !== "." && line && left + dx >= 0 && left + dx < width) line[left + dx] = ch;
+    }),
+  );
+  return grid.map((r) => r.join(""));
+}
+
+/** The palette for a pet's coat (falls back to the pet's default colors). */
+export function coatPalette(pet: Pet): Palette {
+  const art = PET_ART[pet.species];
+  const palette = (pet.coat && art.coats?.[pet.coat]) || art.palette;
+  const wear = isAccessory(pet.wear) ? ACCESSORIES[pet.wear].palette : {};
+  return { ...palette, ...wear };
+}
+
+/** The frames to draw for a pet in a pose (two for walking), in its coat and wearing its accessory. */
+export function petFrames(pet: Pet, pose: Pose): Sprite[] {
+  const art = PET_ART[pet.species];
+  const palette = coatPalette(pet);
+  const wear = isAccessory(pet.wear) ? pet.wear : undefined;
+  const frames = pose === "walk" ? art.poses.walk : [art.poses[pose]];
+  return frames.map((rows) => ({ palette, rows: dress(rows, pet.species, wear) }));
+}

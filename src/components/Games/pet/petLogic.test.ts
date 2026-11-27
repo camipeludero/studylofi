@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { adopt, catchUp, cuddle, daysOld, feed, isPet, moodOf, play, rest, stageOf, toggleSleep, type Pet } from "./petLogic";
-import { PET_SPRITES, SPECIES } from "./sprites";
+import { PET_ART } from "./petArt";
+import { SPECIES } from "./sprites";
 
 const HOUR = 3_600_000;
 const T0 = 1_000_000;
@@ -71,19 +72,27 @@ describe("pet logic", () => {
     expect(daysOld(pet(), T0 + 25 * HOUR)).toBe(1);
   });
 
-  it("every sprite has two same-size frames, uses only its palette and has eyes", () => {
+  it("every pet has every pose at one size, using only its palette (and each coat), with eyes", () => {
     for (const s of SPECIES) {
-      const { frames, palette } = PET_SPRITES[s];
-      expect(frames).toHaveLength(2);
-      for (const rows of frames) {
-        expect(rows).toHaveLength(frames[0].length);
-        for (const r of rows) {
-          expect(r).toHaveLength(24);
-          for (const ch of r) if (ch !== ".") expect(palette[ch]).toBeDefined();
+      const art = PET_ART[s];
+      const frames = [art.poses.idle, ...art.poses.walk, art.poses.sit, art.poses.sleep, art.poses.eat, art.poses.happy];
+      expect(art.poses.walk).toHaveLength(2);
+      const [w, h] = [art.poses.idle[0]!.length, art.poses.idle.length];
+      for (const pal of [art.palette, ...Object.values(art.coats ?? {})])
+        for (const rows of frames) {
+          expect(rows).toHaveLength(h);
+          for (const r of rows) {
+            expect(r).toHaveLength(w);
+            for (const ch of r) if (ch !== ".") expect(pal[ch], `${s} "${ch}"`).toBeDefined();
+          }
+          expect(rows.join("")).toContain("e");
         }
-        expect(rows.join("")).toContain("e");
-      }
     }
+  });
+
+  it("adopting can pick a coat", () => {
+    expect(adopt("cat", "pumpkin", T0, "calico").coat).toBe("calico");
+    expect(adopt("frog", "pickle", T0)).not.toHaveProperty("coat");
   });
 
   it("a rest on the cushion restores energy", () => {

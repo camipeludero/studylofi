@@ -7,7 +7,7 @@ import { createInitialState, getTimeLeft, pomodoroReducer, restoreLengths, type 
 
 const TICK_MS = 250;
 export const LENGTHS_KEY = "studylofi.pomodoro.lengths";
-const APP_TITLE = "lofi desk";
+const APP_TITLE = "studylofi";
 
 function loadState() {
   try {

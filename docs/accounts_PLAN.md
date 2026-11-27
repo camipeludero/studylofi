@@ -1,4 +1,4 @@
-# lofi desk accounts + sync Design Doc
+# studylofi accounts + sync Design Doc
 
 ## Problem Context
 
@@ -151,7 +151,7 @@ If compute runs out late in a month, sync pauses until the next month; nothing i
 - own Google OAuth client (shared Neon credentials are for development; Google's consent-screen verification can take a few business days)
 - trusted domains: `https://studylofi.vercel.app` + previews (`https://*-<team>.vercel.app` style wildcard); localhost is pre-approved for development
 - turn off "Allow Localhost" on the production branch (develop on a separate Neon branch)
-- set the application name ("lofi desk")
+- set the application name ("studylofi")
 - email sign-in is unused (Google only): no custom SMTP needed; check whether email sign-up can be disabled so the endpoint isn't open
 
 ### File Map
@@ -220,7 +220,7 @@ Decided (2026-11-27): Neon Auth + Data API (Supabase provisioning failed); Googl
 - [x] Registry scan test — `src/sync/keys.test.ts`
 
 ### Phase 2: Neon setup + schema
-- [ ] Create a **new** Neon project for lofi desk from Vercel (Storage → Create → Neon, free) and connect it to the studylofi project (needs your account; don't reuse `nextjs-dashboard-…`)
+- [ ] Create a **new** Neon project for studylofi from Vercel (Storage → Create → Neon, free) and connect it to the studylofi project (needs your account; don't reuse `nextjs-dashboard-…`)
 - [ ] Neon Console: enable Auth (Managed Better Auth) and the Data API ("Use Neon Auth", grant public schema access)
 - [ ] Add `VITE_NEON_DATABASE_URL` (credential-free HTTPS URL) in Vercel + `.env.example`
 - [ ] Migration — `db/migrations/0001_desk_state.sql`; apply on a test branch first

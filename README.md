@@ -1,6 +1,6 @@
-# This is ✨ lofi desk ✨
+# This is ✨ studylofi ✨
 
-Formerly studylofi: a cozy retro desktop for studying and working.
+A cozy retro desktop for studying and working.
 
 Visit the site -> https://studylofi.vercel.app/
 

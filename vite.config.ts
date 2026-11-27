@@ -11,8 +11,8 @@ export default defineConfig({
       registerType: "autoUpdate",
       includeAssets: ["favicon.ico", "apple-touch-icon-180x180.png"],
       manifest: {
-        name: "lofi desk",
-        short_name: "lofi desk",
+        name: "studylofi",
+        short_name: "studylofi",
         description: "A cozy retro desktop for studying and working: pomodoro, to-dos, lofi music and widgets.",
         theme_color: "#5b6a37",
         background_color: "#a9aa7c",

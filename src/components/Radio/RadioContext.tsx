@@ -192,7 +192,7 @@ export function RadioProvider({ children }: { children: ReactNode }) {
   });
   useEffect(() => {
     if (!("mediaSession" in navigator) || typeof MediaMetadata === "undefined") return;
-    navigator.mediaSession.metadata = new MediaMetadata({ title: station.name, artist: `lofi desk radio · ${moodId}` });
+    navigator.mediaSession.metadata = new MediaMetadata({ title: station.name, artist: `studylofi radio · ${moodId}` });
     navigator.mediaSession.playbackState = wantPlay ? "playing" : "paused";
     const actions: [MediaSessionAction, () => void][] = [
       ["play", () => !wantPlay && latest.current.togglePlay()],

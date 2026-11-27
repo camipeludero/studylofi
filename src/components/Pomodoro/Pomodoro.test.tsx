@@ -31,7 +31,7 @@ describe("<Pomodoro /> upgrades", () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
-    document.title = "lofi desk";
+    document.title = "studylofi";
   });
 
   it("remembers session/break lengths and reset keeps them", async () => {
@@ -51,9 +51,9 @@ describe("<Pomodoro /> upgrades", () => {
   it("shows the remaining time in the tab title while running", async () => {
     render(<Pomodoro />);
     await userEvent.click(screen.getByLabelText("Start timer"));
-    expect(document.title).toBe("25:00 · session · lofi desk");
+    expect(document.title).toBe("25:00 · session · studylofi");
     await userEvent.click(screen.getByLabelText("Pause timer"));
-    expect(document.title).toBe("lofi desk");
+    expect(document.title).toBe("studylofi");
   });
 
   it("Space starts and pauses, but not while typing", async () => {

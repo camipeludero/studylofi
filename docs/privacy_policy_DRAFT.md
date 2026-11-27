@@ -1,15 +1,15 @@
-# lofi desk privacy policy (DRAFT)
+# studylofi privacy policy (DRAFT)
 
 > Draft for review, not legal advice. Fill in the [placeholders], check it against the final build, then publish it at a public URL (Google sign-in setup asks for one).
 
 **Effective date:** [date]
 **Contact:** [contact email]
 
-lofi desk is a free, cozy desktop for studying and working: a pomodoro timer, to-do lists, lofi radio, little games and pixel pets. It has no ads, no analytics and no tracking, and we never sell your data.
+studylofi is a free, cozy desktop for studying and working: a pomodoro timer, to-do lists, lofi radio, little games and pixel pets. It has no ads, no analytics and no tracking, and we never sell your data.
 
 ## Without an account (the default)
 
-Everything you do stays in your browser on this device: your to-dos, pets and coins, settings, game progress and the images you add. We can't see any of it. Clearing your browser's site data for lofi desk deletes it.
+Everything you do stays in your browser on this device: your to-dos, pets and coins, settings, game progress and the images you add. We can't see any of it. Clearing your browser's site data for studylofi deletes it.
 
 ## With an account (optional)
 
@@ -57,7 +57,7 @@ We don't use cookies for tracking or ads. The app uses your browser's local stor
 
 ## Children
 
-lofi desk isn't directed at children under 13, and we don't knowingly collect their personal information. If you think a child has created an account, contact us and we'll delete it.
+studylofi isn't directed at children under 13, and we don't knowingly collect their personal information. If you think a child has created an account, contact us and we'll delete it.
 
 ## Your rights
 

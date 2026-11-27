@@ -1,9 +1,12 @@
 import album from "@/assets/icons/moods/album.svg";
 import bookOpen from "@/assets/icons/moods/book-open.svg";
 import cloud from "@/assets/icons/moods/cloud.svg";
+import drum from "@/assets/icons/moods/drum.svg";
 import coffee from "@/assets/icons/moods/coffee.svg";
 import headphone from "@/assets/icons/moods/headphone.svg";
 import sparkles from "@/assets/icons/moods/sparkles.svg";
+import sunglasses from "@/assets/icons/moods/sunglasses.svg";
+import zap from "@/assets/icons/moods/zap.svg";
 
 export type Station = {
   /** radio-browser.info station uuid (stable even if the stream URL changes) */
@@ -73,6 +76,40 @@ export const MOODS = [
       { id: "9ca5d25c-f979-48e1-a269-8e71bf74479b", name: "Night Drive Radio" },
       { id: "e50b0b40-c0a2-4953-bf77-689890f60ce1", name: "Nightride FM" },
       { id: "2f76081c-dbf0-4b40-bb30-63987abe744e", name: "High Fi Dream Radio" },
+    ],
+  },
+  {
+    id: "afro-house",
+    label: "afro house",
+    icon: drum,
+    stations: [
+      { id: "110090bf-0af9-4341-98a4-4947fe5d4b7e", name: "Sunshine Live Afro House" },
+      { id: "4ea5195a-7223-4cdd-9e39-5f91206a0681", name: "Ibiza.fm" },
+      { id: "f28e2b23-2f1a-4140-a5bf-3ad5f4d62b11", name: "Radio Ibizing" },
+      { id: "13acd5a9-d83b-4689-9853-0351c905590f", name: "Afrikana Radio" },
+    ],
+  },
+  {
+    id: "bossa-nova",
+    label: "bossa nova",
+    icon: sunglasses,
+    stations: [
+      { id: "03636116-d1d3-4ef9-86e8-3ce1ef35b9ab", name: "Radio Monte Carlo Bossa Nova" },
+      { id: "710d7b6c-225a-452e-8d2e-1f026386f81f", name: "Ella Radio Bossa" },
+      { id: "eda8b900-0ac5-4248-8499-fe23c729ad9c", name: "24/7 Bossa Nova Radio" },
+      { id: "4a6ddcd5-71e1-45b7-9d96-c9bacba391f7", name: "Radio Art Smooth Bossa Nova" },
+      { id: "32fed2d8-f1b5-42b4-a560-6e746c699b11", name: "Ella Radio Smooth Bossa" },
+    ],
+  },
+  {
+    id: "electronic",
+    label: "electronic",
+    icon: zap,
+    stations: [
+      { id: "6058ff93-ee55-407e-9221-c6ad07fd2531", name: "TechnoBase.FM" },
+      { id: "af6f51b1-0ca9-11ea-a87e-52543be04c81", name: "Intense Radio · We love Dance" },
+      { id: "d847db37-5f89-48a5-be32-b10e5406f0e6", name: "Mixadance FM" },
+      { id: "68c4dc06-824c-4a00-9f76-a13e181c6f2d", name: "Radio Party" },
     ],
   },
   {

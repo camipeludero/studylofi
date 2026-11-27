@@ -172,7 +172,7 @@ Target experience (wireframe): a retro desktop. Themed wallpaper or original ani
 
 ## What's next
 
-- Accounts: two-device check, apply + test `db/migrations/0002` (delete my account), production setup (own Google OAuth client, turn off Allow Localhost, publish the privacy policy)
+- Accounts: production setup (own Google OAuth client, turn off Allow Localhost, publish the privacy policy)
 - Open for new ideas (e.g. bigger 32×32 Pixel Paint pictures, more games)
 
 ## Decisions (2026-11-26)

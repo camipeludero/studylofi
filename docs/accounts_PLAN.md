@@ -205,7 +205,7 @@ Tests:
 
 ## Open Questions
 
-- [ ] Does `delete_my_account()` work against `neon_auth` tables (column names, Better Auth tolerance, Data API RPC)? Verify on a test branch; else use the fallback
+- [x] `delete_my_account()` works against `neon_auth` tables via Data API RPC (tested live, 2026-11-27)
 - [x] Email sign-in: Neon's shared email server sends verification + reset emails on the free plan; verification can be required (Settings > Better Auth)
 - [ ] Shared email server limits / deliverability (spam folder?) — test before launch
 - [ ] Exact env var names the Vercel integration creates; confirm the credential-free HTTPS URL
@@ -248,10 +248,10 @@ Decided (2026-11-27): Neon Auth + Data API (Supabase provisioning failed); sign-
 - [x] Provider: session check only on devices that signed in before, sync wiring, sign out (keep / clear) — `src/account/AccountContext.tsx`, mounted in `src/App.tsx`; UI in `src/account/SignedIn.tsx`
 - [x] Radio station, volume and video wallpaper sync too (user asked for everything on the device); still device-only: window layout, open Settings sections, pet position, weather location, images
 - [x] Sign-in + sync working in production (studylofi.vercel.app, 2026-11-27)
-- [ ] Two-device check (laptop + phone: a task added on one shows on the other)
+- [x] Two-device check (laptop + phone: a task added on one shows on the other)
 - [x] Taskbar sync chip: cloud + "saved" / "syncing…" / "offline" / "choose desk" (opens account.exe) — `src/account/SyncIcon.tsx` (+ test)
 - [x] Delete my account UI (confirm step, optional clear this device) — `src/account/DeleteAccount.tsx`
-- [ ] Apply `0002` and test deletion live with a throwaway account
+- [x] Apply `0002` and test deletion live with a throwaway account
 - [x] Pomodoro lengths synced from another device apply live (`setLengths`, never interrupts a running clock)
 - [x] account.exe opens on a first visit (no saved layout) — `src/desktop/defaultLayout.ts`
 - [x] Tests ignore a local `.env.local` (`vite.config.ts` test env)

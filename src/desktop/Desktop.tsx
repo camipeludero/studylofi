@@ -3,6 +3,7 @@ import VideoSurface from "@/components/Player/VideoSurface";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useAppearance } from "@/settings/AppearanceContext";
 import DesktopWindow from "./DesktopWindow";
+import SceneBoundary from "./SceneBoundary";
 import SceneLayer from "./SceneLayer";
 import Taskbar from "./Taskbar";
 import { useWindowManager } from "./WindowManager";
@@ -17,7 +18,11 @@ export default function Desktop() {
   return (
     <div className="flex h-dvh flex-col">
       <div className="wallpaper relative min-h-0 flex-1">
-        {!wallpaper && <SceneLayer background={background} />}
+        {!wallpaper && (
+          <SceneBoundary key={background.id}>
+            <SceneLayer background={background} />
+          </SceneBoundary>
+        )}
         {wallpaper && (
           <VideoSurface mode="wallpaper" className="video-wallpaper pointer-events-none absolute inset-0 overflow-hidden" />
         )}

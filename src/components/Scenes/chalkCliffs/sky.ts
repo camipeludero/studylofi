@@ -1,51 +1,6 @@
-import { bayer, between, layer, paintPixels, px, ramp, rng, type Ctx } from "../pixel";
+import { createCumulus, shadeCircles, type Circle } from "../clouds";
+import { between, layer, paintPixels, px, ramp, rng, type Ctx } from "../pixel";
 import { C, CLOUD, HAZE, HORIZON, SKY, W } from "./layout";
-
-type Circle = { x: number; y: number; r: number };
-
-/** Shade a union of circles lit from above: rim, lit band, body, dithered shadow at the base. */
-function shadeCircles(ctx: Ctx, w: number, h: number, circles: readonly Circle[], colors: readonly string[], baseY: number) {
-  const inside = (x: number, y: number) => y <= baseY && circles.some((c) => (x + 0.5 - c.x) ** 2 + (y + 0.5 - c.y) ** 2 < c.r * c.r);
-  const [shadow, body, lit, rim] = colors;
-  paintPixels(ctx, 0, 0, w, h, (x, y) => {
-    if (!inside(x, y)) return null;
-    let above = 0;
-    while (above < 4 && inside(x, y - above - 1)) above++;
-    if (above === 0) return rim ?? lit!;
-    if (above <= 2) return lit!;
-    if (baseY - y < 2) return baseY === y || bayer(x, y) < 0.5 ? shadow! : body!;
-    if (above === 3) return bayer(x, y) < 0.5 ? lit! : body!;
-    return body!;
-  });
-}
-
-/**
- * Cumulus sprite: a row of base puffs on a flat bottom with a second tier piled on the
- * biggest ones, so every cloud has its own silhouette.
- */
-function cumulus(w: number, seed: number) {
-  const r = rng(seed);
-  const h = Math.round(w * 0.75);
-  const baseY = h - 1;
-  const circles: Circle[] = [];
-  const n = 3 + Math.floor(r() * 3);
-  const peak = between(r, 0.3, 0.7);
-  for (let i = 0; i < n; i++) {
-    const k = (i + 0.5) / n;
-    const x = w * (0.1 + 0.8 * k);
-    // keep every puff inside the sprite so no side gets clipped flat
-    const rad = Math.min(x - 1, w - x - 1, w * (0.12 + 0.16 * (1 - Math.abs(k - peak) * 1.6)) * between(r, 0.8, 1.15));
-    circles.push({ x, y: baseY - rad * 0.8, r: Math.max(2, rad) });
-  }
-  for (const c of [...circles].sort((a, b) => b.r - a.r).slice(0, 2)) {
-    const x = c.x + between(r, -c.r * 0.4, c.r * 0.4);
-    const rad = Math.min(x - 1, w - x - 1, c.r * between(r, 0.55, 0.75));
-    circles.push({ x, y: Math.max(rad + 1, c.y - c.r * between(r, 0.5, 0.8)), r: rad });
-  }
-  const { canvas, ctx } = layer(w, h);
-  shadeCircles(ctx, w, h, circles, CLOUD, baseY);
-  return canvas;
-}
 
 /** Banded blue sky with distant puffs of haze piled on the horizon. */
 export function paintSky(ctx: Ctx) {
@@ -68,12 +23,7 @@ const CLOUDS = [
 ];
 
 /** Cumulus drifting right in whole pixels, wrapping around. */
-export function createClouds() {
-  const sprites = CLOUDS.map((c) => ({ c, canvas: cumulus(c.w, c.seed) }));
-  return (ctx: Ctx, t: number) => {
-    for (const { c, canvas } of sprites) ctx.drawImage(canvas, Math.floor(((c.x + t * c.speed) % (W + c.w)) - c.w), c.y);
-  };
-}
+export const createClouds = () => createCumulus(CLOUDS, CLOUD, W);
 
 const WINGS = [
   [[-3, -1], [-2, -1], [-1, 0], [0, 0], [1, 0], [2, -1], [3, -1]],

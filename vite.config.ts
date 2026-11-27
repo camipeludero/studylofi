@@ -31,6 +31,11 @@ export default defineConfig({
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         runtimeCaching: [
           {
+            // accounts + sync (Neon Auth, Data API): always live, never cached
+            urlPattern: /^https:\/\/[^/]+\.neon\.tech\/.*/,
+            handler: "NetworkOnly",
+          },
+          {
             urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/,
             handler: "CacheFirst",
             options: { cacheName: "google-fonts", expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 * 365 } },

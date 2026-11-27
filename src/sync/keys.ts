@@ -23,6 +23,9 @@ export const SYNCED_KEYS = [
   "studylofi.radio.favorites",
   "studylofi.radio.mood",
   "studylofi.radio.spotify",
+  "studylofi.radio.station",
+  "studylofi.radio.volume",
+  "studylofi.videoWallpaper",
   "studylofi.scene",
   "studylofi.weather.unit",
   // games
@@ -41,11 +44,9 @@ export const DEVICE_KEYS = [
   "studylofi.windows", // layout depends on screen size
   "studylofi.settings.open",
   "studylofi.pet.roam",
-  "studylofi.radio.volume",
-  "studylofi.radio.station",
-  "studylofi.videoWallpaper",
   "studylofi.weather.place", // where this device is
   "studylofi.pet", // legacy single pet, migrated into studylofi.pets
+  "studylofi.sync.meta", // which account this device syncs with + when each key changed
 ] as const;
 
 export type SyncedKey = (typeof SYNCED_KEYS)[number];

@@ -1,6 +1,7 @@
 import bitGardenThumb from "@/assets/scenes/bit-garden-thumb.png";
 import chalkCliffsThumb from "@/assets/scenes/chalk-cliffs-thumb.png";
 import duskWiresThumb from "@/assets/scenes/dusk-wires-thumb.png";
+import hillTowerThumb from "@/assets/scenes/hill-tower-thumb.png";
 import pinkSunsetThumb from "@/assets/scenes/pink-sunset-thumb.png";
 import neonCityThumb from "@/assets/scenes/neon-city-thumb.png";
 import nightHarborThumb from "@/assets/scenes/night-harbor-thumb.png";
@@ -9,6 +10,7 @@ import vaporWaveThumb from "@/assets/scenes/vapor-wave-thumb.png";
 import { bitGarden } from "@/components/Scenes/bitGarden";
 import { chalkCliffs } from "@/components/Scenes/chalkCliffs";
 import { duskWires } from "@/components/Scenes/duskWires";
+import { hillTower } from "@/components/Scenes/hillTower";
 import { neonCity } from "@/components/Scenes/neonCity";
 import { nightHarbor } from "@/components/Scenes/nightHarbor";
 import { pinkSunset } from "@/components/Scenes/pinkSunset";
@@ -38,6 +40,7 @@ export type Background = {
 
 export const BACKGROUNDS: Background[] = [
   { id: "pattern", label: "pattern" },
+  { id: "hill-tower", label: "hill tower", scene: hillTower, thumb: hillTowerThumb },
   { id: "chalk-cliffs", label: "chalk cliffs", scene: chalkCliffs, thumb: chalkCliffsThumb },
   { id: "rainy-arches", label: "rainy arches", scene: rainyWindow, thumb: rainyArchesThumb },
   { id: "night-harbor", label: "night harbor", scene: nightHarbor, thumb: nightHarborThumb },

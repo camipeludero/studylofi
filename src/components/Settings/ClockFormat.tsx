@@ -2,6 +2,7 @@ import { DATE_FORMATS, formatDate, type DateFormat } from "@/lib/time";
 import { useAppearance } from "@/settings/AppearanceContext";
 import { useClockDate } from "@/settings/clockDate";
 import Checkbox from "../Basic/Checkbox";
+import Select from "../Basic/Select";
 
 const RADIO = "accent-[var(--color-primary)]";
 // a fixed sample date so every option reads clearly
@@ -35,20 +36,12 @@ export default function ClockFormat() {
       </Checkbox>
 
       {date.show && (
-        <div className="flex flex-col gap-1" role="radiogroup" aria-label="Date format">
-          {DATE_FORMATS.map((f: DateFormat) => (
-            <label key={f} className="flex cursor-pointer items-center gap-2">
-              <input
-                type="radio"
-                name="date-format"
-                className={RADIO}
-                checked={date.format === f}
-                onChange={() => setDate({ format: f })}
-              />
-              {formatDate(SAMPLE, f)}
-            </label>
-          ))}
-        </div>
+        <Select
+          label="Date format"
+          value={date.format}
+          onChange={(format) => setDate({ format: format as DateFormat })}
+          options={DATE_FORMATS.map((f) => ({ value: f, label: formatDate(SAMPLE, f) }))}
+        />
       )}
     </div>
   );

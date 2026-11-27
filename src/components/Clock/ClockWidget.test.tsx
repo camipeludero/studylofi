@@ -46,12 +46,13 @@ describe("clock", () => {
     const pad = (n: number) => String(n).padStart(2, "0");
 
     await openFromStart("Settings", true);
-    await userEvent.click(screen.getByRole("radio", { name: "2026-11-26" }));
+    await userEvent.click(screen.getByRole("button", { name: "Date format" }));
+    await userEvent.click(screen.getByRole("option", { name: "2026-11-26" }));
     expect(clock).toHaveTextContent(`${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`);
 
     await userEvent.click(screen.getByRole("checkbox", { name: "show date" }));
     expect(clock).not.toHaveTextContent(String(today.getFullYear()));
-    expect(screen.queryByRole("radiogroup", { name: "Date format" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Date format" })).not.toBeInTheDocument();
     expect(JSON.parse(localStorage.getItem(CLOCK_DATE_KEY)!)).toEqual({ format: "iso", show: false });
   });
 });

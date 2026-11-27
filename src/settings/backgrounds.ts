@@ -1,8 +1,10 @@
+import bitGardenThumb from "@/assets/scenes/bit-garden-thumb.png";
 import duskWiresThumb from "@/assets/scenes/dusk-wires-thumb.png";
 import pinkSunsetThumb from "@/assets/scenes/pink-sunset-thumb.png";
 import neonCityThumb from "@/assets/scenes/neon-city-thumb.png";
 import nightHarborThumb from "@/assets/scenes/night-harbor-thumb.png";
 import rainyArchesThumb from "@/assets/scenes/rainy-arches-thumb.png";
+import { bitGarden } from "@/components/Scenes/bitGarden";
 import { duskWires } from "@/components/Scenes/duskWires";
 import { neonCity } from "@/components/Scenes/neonCity";
 import { nightHarbor } from "@/components/Scenes/nightHarbor";
@@ -37,6 +39,7 @@ export const BACKGROUNDS: Background[] = [
   { id: "neon-city", label: "neon city", scene: neonCity, thumb: neonCityThumb },
   { id: "dusk-wires", label: "dusk wires", scene: duskWires, thumb: duskWiresThumb },
   { id: "pink-sunset", label: "pink sunset", scene: pinkSunset, thumb: pinkSunsetThumb },
+  { id: "bit-garden", label: "1-bit garden", scene: bitGarden, thumb: bitGardenThumb },
 ];
 
 export type BackgroundId = string;
@@ -49,7 +52,7 @@ export const BACKGROUND_KEY = "studylofi.background";
 export const THEME_BACKGROUND: Record<ThemeId, BackgroundId> = {
   moss: "rainy-arches",
   pink: "pink-sunset",
-  classic: "pattern",
+  classic: "bit-garden",
   beige: "dusk-wires",
   midnight: "night-harbor",
   vaporwave: "neon-city",

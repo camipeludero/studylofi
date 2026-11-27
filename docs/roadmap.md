@@ -131,7 +131,7 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 - [x] vaporwave: neon city, original procedural canvas scene (searchlights, glyph neon signs + ticker, flickering windows, flying cars)
 - [x] beige: dusk wires, original procedural canvas scene (towering clouds, birds hopping between power lines, passing train, town lights)
 - [x] pink: pink sunset, original procedural canvas scene (streak clouds, sun glitter path, gulls, steaming mug, fairy lights)
-- [ ] classic: keep 1-bit dither pattern (or CC0 Rooftops 1-bit)
+- [x] classic: 1-bit garden, original procedural canvas scene (dithered rainbow, smiling clouds, windmill, chimney smoke, bees, worm)
 
 ## Decisions (2026-11-26)
 

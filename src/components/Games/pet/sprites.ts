@@ -8,10 +8,10 @@ export type PetSprite = { palette: Record<string, string>; frames: [string[], st
 /** a pet's standing frame as a plain sprite */
 export const still = (pet: PetSprite, frame = 0): Sprite => ({ palette: pet.palette, rows: pet.frames[frame]! });
 
-export const SPECIES = ["frog", "bunny", "dog", "cat"] as const;
+export const SPECIES = ["frog", "bunny", "dog", "cat", "capybara"] as const;
 export type Species = (typeof SPECIES)[number];
 
-export const DEFAULT_NAMES: Record<Species, string> = { frog: "pickle", bunny: "mochi", dog: "bean", cat: "pumpkin" };
+export const DEFAULT_NAMES: Record<Species, string> = { frog: "pickle", bunny: "mochi", dog: "bean", cat: "pumpkin", capybara: "churro" };
 
 export const PET_SPRITES: Record<Species, PetSprite> = {
   frog: {
@@ -182,6 +182,49 @@ export const PET_SPRITES: Record<Species, PetSprite> = {
         "...ocoocccccoooco.......",
         "...owo.owoowo.owo.......",
         "....o...o..o...o........",
+        "........................",
+      ],
+    ],
+  },
+  capybara: {
+    palette: { o: "#2e1d14", c: "#c08552", d: "#8a5233", n: "#4a2c1c", e: "#120c08", h: "#ffffff" },
+    frames: [
+      [
+        "........................",
+        "........................",
+        "..............oo..oo....",
+        ".............oddooddo...",
+        ".......ooooooccccccccoo.",
+        ".....oocccccccccccccccco",
+        "....occcccccccccccecccdo",
+        "...occcccccccccccceccddo",
+        "...occcccccccccccccccdno",
+        "...occcccccccccccccccddo",
+        "...occcccccccccccccddoo.",
+        "...occcccccccccccccco...",
+        "....occcccccccccccco....",
+        "....ocdcoccccccocdco....",
+        "....odo.ooooooo.odo.....",
+        "....oo..........oo......",
+        "........................",
+      ],
+      [
+        "........................",
+        "..............oo..oo....",
+        ".............oddooddo...",
+        ".......ooooooccccccccoo.",
+        ".....oocccccccccccccccco",
+        "....occcccccccccccecccdo",
+        "...occcccccccccccceccddo",
+        "...occcccccccccccccccdno",
+        "...occcccccccccccccccddo",
+        "...occcccccccccccccddoo.",
+        "...occcccccccccccccco...",
+        "....occcccccccccccco....",
+        "...ocdcoocccccoocdco....",
+        "..odo..odo..odo..odo....",
+        "..oo...oo....oo..oo.....",
+        "........................",
         "........................",
       ],
     ],

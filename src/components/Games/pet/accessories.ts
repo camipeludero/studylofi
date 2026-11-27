@@ -58,6 +58,10 @@ const HEAD: Record<Species, { x: number; y: number }[]> = {
     { x: 16, y: 4 },
     { x: 16, y: 4 },
   ],
+  capybara: [
+    { x: 17, y: 4 },
+    { x: 17, y: 3 },
+  ],
 };
 
 /** Room added above every dressed sprite (the tallest accessory), so all frames stay the same size. */

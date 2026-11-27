@@ -25,7 +25,7 @@ export default function Adopt({ onAdopt, price, coins = 0, onCancel }: Props) {
       }}
     >
       <p className="text-center text-sm">{price === undefined ? "choose your pixel pet" : "adopt another pet"}</p>
-      <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label="Pet">
+      <div className="grid grid-cols-5 gap-1.5" role="radiogroup" aria-label="Pet">
         {SPECIES.map((s) => (
           <button
             key={s}
@@ -33,11 +33,11 @@ export default function Adopt({ onAdopt, price, coins = 0, onCancel }: Props) {
             role="radio"
             aria-checked={s === species}
             aria-label={s}
-            className={`bevel-btn flex flex-col items-center justify-end gap-1 border-2 border-primary p-1.5 ${s === species ? "bg-highlight" : "bg-surface"}`}
+            className={`bevel-btn flex min-w-0 flex-col items-center justify-end gap-1 border-2 border-primary p-1 text-[0.625rem] ${s === species ? "bg-highlight" : "bg-surface"}`}
             onClick={() => setSpecies(s)}
           >
             <PixelArt sprite={still(PET_SPRITES[s])} className="w-full" />
-            <span>{s}</span>
+            <span className="w-full truncate text-center">{s}</span>
           </button>
         ))}
       </div>

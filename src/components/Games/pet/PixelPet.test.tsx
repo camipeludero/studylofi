@@ -19,7 +19,7 @@ describe("<PixelPet />", () => {
   it("first visit: choose a pet and name it", async () => {
     const user = userEvent.setup();
     render(<PixelPet />);
-    expect(screen.getAllByRole("radio")).toHaveLength(4);
+    expect(screen.getAllByRole("radio")).toHaveLength(5);
     await user.click(screen.getByRole("radio", { name: "bunny" }));
     expect(screen.getByLabelText("Pet name")).toHaveAttribute("placeholder", "mochi");
     await user.type(screen.getByLabelText("Pet name"), "clover");

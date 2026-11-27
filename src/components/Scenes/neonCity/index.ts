@@ -1,9 +1,9 @@
 import { layer, px, type Ctx, type Rng } from "../pixel";
 import type { SceneRenderer } from "../SceneCanvas";
-import { createTraffic, paintForeground } from "./foreground";
-import { C, H, W } from "./layout";
+import { createTraffic, drawCat, paintForeground } from "./foreground";
+import { H, INK, PAPER, W } from "./layout";
 import { createSigns } from "./signs";
-import { createClouds, createStars, drawBeams, paintHaze, paintSky } from "./sky";
+import { createClouds, createStars, drawBeams, paintSky } from "./sky";
 import { cityPlan, paintRow, type Tower } from "./towers";
 
 /** A tower row on its own layer, with windows that switch on/off and blinking roof beacons. */
@@ -17,27 +17,25 @@ function createRow(r: Rng, towers: readonly Tower[]) {
       if (l) l.on = !l.on;
     }
     for (const l of lights) if (l.on) px(out, l.x, l.y, l.color);
-    // beacons: off, on, on with a small halo
+    // beacons: off, dot, dot with a cross
     for (const [i, b] of blinkers.entries()) {
       const f = Math.floor(t * 2 + i * 0.7) % 4;
       if (f === 0) continue;
-      px(out, b.x, b.y, b.color);
-      if (f === 2) for (const [dx, dy] of [[1, 0], [-1, 0], [0, -1]] as const) px(out, b.x + dx, b.y + dy, C.redDim);
+      px(out, b.x, b.y, PAPER);
+      if (f === 2) for (const [dx, dy] of [[1, 0], [-1, 0], [0, -1], [0, 1]] as const) px(out, b.x + dx, b.y + dy, PAPER);
     }
   };
 }
 
 /**
- * Original procedural neon city at night: searchlights, drifting clouds, layered towers,
- * flickering glyph signs, a scrolling ticker and flying cars.
+ * Original procedural neon city, drawn as a two-tone 1-bit scene: dithered city glow and
+ * searchlights, outlined clouds, layered towers, glyph signs, flying cars and a rooftop cat.
  */
 export function startNeonCity(canvas: HTMLCanvasElement, { animate = true } = {}) {
   const ctx = canvas.getContext("2d")!;
   const sky = layer(W, H);
   const fg = layer(W, H);
-  const haze = layer(W, H);
   paintSky(sky.ctx);
-  paintHaze(haze.ctx);
   paintForeground(fg.ctx);
   const plan = cityPlan();
   const [far, mid, near] = [plan.far, plan.mid, plan.near].map((row) => createRow(plan.r, row));
@@ -47,17 +45,19 @@ export function startNeonCity(canvas: HTMLCanvasElement, { animate = true } = {}
   const traffic = createTraffic();
 
   const frame = (t: number, dt: number) => {
+    ctx.fillStyle = INK;
+    ctx.fillRect(0, 0, W, H);
     ctx.drawImage(sky.canvas, 0, 0);
     stars(ctx, t);
     clouds(ctx, t);
     drawBeams(ctx, t);
     far!(ctx, t, dt);
-    ctx.drawImage(haze.canvas, 0, 0);
     mid!(ctx, t, dt);
     traffic(ctx, dt);
     near!(ctx, t, dt);
     ctx.drawImage(fg.canvas, 0, 0);
     signs(ctx, t, dt);
+    drawCat(ctx, t);
   };
 
   frame(2, 0);

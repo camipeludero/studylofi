@@ -56,11 +56,11 @@ export const BACKGROUND_KEY = "studylofi.background";
 
 /** Each theme's matching scene; falls back to its pattern until an image exists. */
 export const THEME_BACKGROUND: Record<ThemeId, BackgroundId> = {
-  moss: "chalk-cliffs",
+  moss: "rainy-arches",
   pink: "pink-sunset",
   classic: "bit-garden",
   beige: "dusk-wires",
-  midnight: "neon-city",
+  midnight: "night-harbor",
   vaporwave: "vapor-wave",
 };
 

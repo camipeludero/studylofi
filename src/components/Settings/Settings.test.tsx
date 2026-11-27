@@ -130,10 +130,10 @@ describe("<Settings />", () => {
   describe("background scenes", () => {
     const scene = () => document.querySelector("[data-scene]");
 
-    it("moss shows the original chalk cliffs scene by default", () => {
+    it("moss shows the rainy arches scene by default", () => {
       render(<App />);
       expect(scene()?.tagName).toBe("CANVAS");
-      expect(scene()).toHaveAttribute("data-scene", "chalk-cliffs");
+      expect(scene()).toHaveAttribute("data-scene", "rainy-arches");
     });
 
     it("has no third-party (copyrighted) scenes", async () => {

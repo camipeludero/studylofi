@@ -1,5 +1,5 @@
 import { useEffect, useReducer, useRef } from "react";
-import { earn, REWARDS } from "@/components/Games/pet/wallet";
+import { earn, FOCUS_DONE_EVENT, REWARDS } from "@/components/Games/pet/wallet";
 import { readStorage, SYNC_EVENT, writeStorage } from "@/hooks/useLocalStorage";
 import { formatCountdown } from "@/lib/time";
 import bellSound from "@/sounds/bell.wav";
@@ -48,7 +48,10 @@ export function usePomodoro() {
   useEffect(() => {
     if (state.completed === 0) return;
     // a finished focus session (now on break) pays the pet a few coins
-    if (state.phase === "break") earn(REWARDS.focus);
+    if (state.phase === "break") {
+      earn(REWARDS.focus);
+      window.dispatchEvent(new Event(FOCUS_DONE_EVENT));
+    }
     bell.current ??= new Audio(bellSound);
     bell.current.currentTime = 0;
     bell.current.play().catch(() => {

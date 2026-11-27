@@ -108,7 +108,7 @@ export default function PixelPet() {
         </div>
 
         {tab === "shop" ? (
-          <Shop />
+          <Shop pet={pet} onWear={(wear) => update(active.id!, (p) => ({ ...p, wear }))} />
         ) : (
           <CarePanel
             key={active.id}

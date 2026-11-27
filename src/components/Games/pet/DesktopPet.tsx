@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { petSprite } from "./accessories";
 import { useWindowManager } from "@/desktop/WindowManager";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useNow } from "@/hooks/useNow";
@@ -8,8 +9,8 @@ import { catchUp, cuddle, feed, moodOf, play, rest, stageOf, type Pet } from "./
 import { usePets } from "./pets";
 import PetSprite, { PixelArt } from "./PetSprite";
 import { clickToy, startWorld, stepWorld, type Floor, type Goal, type World } from "./roam";
-import { BUBBLES, PET_SPRITES } from "./sprites";
-import { cleanWallet, earn, REWARDS, today, WALLET_KEY } from "./wallet";
+import { BUBBLES } from "./sprites";
+import { cleanWallet, earn, FOCUS_DONE_EVENT, REWARDS, today, WALLET_KEY } from "./wallet";
 
 export const ROAM_KEY = "studylofi.pet.roam";
 /** screen px per sprite pixel (pets) */
@@ -21,6 +22,7 @@ const TOY_HINT: Partial<Record<ItemId, string>> = {
   ball: "kick the ball",
   cushion: "call a pet to the cushion",
   plant: "water the plant",
+  lamp: "turn the lamp on or off",
 };
 
 /** Your pets walking along the top of the taskbar, with the things you bought them. */
@@ -42,6 +44,19 @@ function Floor() {
   const [world, setWorld] = useState<World | null>(null);
   const [hearts, setHearts] = useState<{ id: string; t: number } | null>(null);
   const [wiggle, setWiggle] = useState(0);
+  const [lampOn, setLampOn] = useState(false);
+  // a finished focus session: every awake pet hops with a heart
+  const [cheer, setCheer] = useState<number | null>(null);
+  useEffect(() => {
+    const onDone = () => setCheer(Date.now());
+    window.addEventListener(FOCUS_DONE_EVENT, onDone);
+    return () => window.removeEventListener(FOCUS_DONE_EVENT, onDone);
+  }, []);
+  useEffect(() => {
+    if (cheer === null) return;
+    const t = setTimeout(() => setCheer(null), 2000);
+    return () => clearTimeout(t);
+  }, [cheer]);
 
   const live = pets.list.map((p) => catchUp(p, now.getTime()));
   const petW = (p: Pet) => Math.round(24 * CELL * stageOf(p).scale);
@@ -86,12 +101,16 @@ function Floor() {
   const toy = (id: ItemId) => {
     if (!world) return;
     if (id === "plant") return setWiggle((n) => n + 1);
+    if (id === "lamp") return setLampOn((on) => !on);
     if (id === "bowl" || id === "ball" || id === "cushion") setWorld(clickToy(world, floor, id as Goal));
   };
 
   const item = (id: ItemId, x: number | undefined, front = false) => {
     if (x === undefined) return null;
-    const sprite = id === "bowl" && !world?.bowlFull ? { ...ITEMS.bowl.sprite, rows: ITEMS.bowl.sprite.rows.map((r, i) => (i === 0 ? r.replace(/f/g, ".") : r)) } : ITEMS[id].sprite;
+    const sprite =
+      id === "bowl" && !world?.bowlFull
+        ? { ...ITEMS.bowl.sprite, rows: ITEMS.bowl.sprite.rows.map((r, i) => (i === 0 ? r.replace(/f/g, ".") : r)) }
+        : ITEMS[id].sprite;
     const hint = TOY_HINT[id];
     const style = { left: x, width: widthOf(id) };
     const art = <PixelArt sprite={sprite} className="block w-full" />;
@@ -100,12 +119,16 @@ function Floor() {
         key={id}
         type="button"
         data-item={id}
-        aria-label={hint}
+        aria-label={id === "lamp" ? (lampOn ? "turn the lamp off" : "turn the lamp on") : hint}
+        aria-pressed={id === "lamp" ? lampOn : undefined}
         title={hint}
         className={`pointer-events-auto absolute bottom-0 cursor-pointer ${front ? "z-10" : ""}`}
         style={style}
         onClick={() => toy(id)}
       >
+        {id === "lamp" && lampOn && (
+          <span aria-hidden="true" className="pet-lamp-glow absolute -top-1/2 left-1/2 size-[200%] -translate-x-1/2" />
+        )}
         <div key={id === "plant" ? wiggle : undefined} className={id === "plant" && wiggle ? "pet-wiggle" : ""}>
           {art}
         </div>
@@ -118,9 +141,16 @@ function Floor() {
   };
 
   return (
-    <div ref={layer} className="pointer-events-none absolute inset-x-0 bottom-0 z-[900] h-32" aria-label="Desktop pets" role="group">
+    <div
+      ref={layer}
+      className="pointer-events-none absolute inset-x-0 bottom-0 z-[900] h-32"
+      aria-label="Desktop pets"
+      role="group"
+    >
       {width > 0 && world && (
         <>
+          {item("rug", at("rug")?.x)}
+          {item("lamp", at("lamp")?.x)}
           {item("plant", at("plant")?.x)}
           {item("cushion", at("cushion")?.x)}
           {item("bowl", at("bowl")?.x)}
@@ -128,7 +158,10 @@ function Floor() {
           {/* the house is drawn in front, so a pet at home is inside it */}
           {item("house", at("house")?.x, true)}
           {live.some((p) => world.pets[p.id!]?.action === "home") && at("house") && (
-            <span className="absolute z-10 text-xs text-ink" style={{ left: at("house")!.x + widthOf("house") * 0.75, bottom: widthOf("house") * 0.9 }}>
+            <span
+              className="absolute z-10 text-xs text-ink"
+              style={{ left: at("house")!.x + widthOf("house") * 0.75, bottom: widthOf("house") * 0.9 }}
+            >
               z Z
             </span>
           )}
@@ -136,7 +169,8 @@ function Floor() {
             const r = world.pets[pet.id!];
             if (!r || r.action === "home") return null;
             const mood = moodOf(pet);
-            const loved = hearts?.id === pet.id;
+            const cheering = cheer !== null && !pet.asleep;
+            const loved = hearts?.id === pet.id || cheering;
             const bubble = loved ? "heart" : mood === "hungry" ? "apple" : mood === "sad" ? "cloud" : null;
             const w = petW(pet);
             return (
@@ -155,13 +189,26 @@ function Floor() {
                 onDoubleClick={() => dispatch({ type: "open", id: "pet" })}
               >
                 {bubble && (
-                  <div key={loved ? hearts!.t : bubble} className={`absolute -top-5 left-1/2 w-5 ${loved ? "pet-rise" : ""}`}>
+                  <div
+                    key={loved ? (hearts?.t ?? cheer) : bubble}
+                    className={`absolute -top-5 left-1/2 w-5 ${loved ? "pet-rise" : ""}`}
+                  >
                     <PixelArt sprite={BUBBLES[bubble]} className="block w-full" />
                   </div>
                 )}
                 {pet.asleep && <span className="absolute -top-4 right-0 text-xs text-ink">z</span>}
-                <div style={{ transform: r.dir < 0 ? "scaleX(-1)" : undefined }}>
-                  <PetSprite sprite={PET_SPRITES[pet.species]} asleep={pet.asleep} walking={r.action === "walk" || r.action === "chase"} />
+                <div
+                  key={cheering ? cheer : undefined}
+                  className={cheering ? "pet-hop" : ""}
+                  data-cheering={cheering || undefined}
+                >
+                  <div style={{ transform: r.dir < 0 ? "scaleX(-1)" : undefined }}>
+                    <PetSprite
+                      sprite={petSprite(pet)}
+                      asleep={pet.asleep}
+                      walking={r.action === "walk" || r.action === "chase"}
+                    />
+                  </div>
                 </div>
               </button>
             );
@@ -171,4 +218,3 @@ function Floor() {
     </div>
   );
 }
-

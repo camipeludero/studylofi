@@ -1,9 +1,22 @@
+import type { AccessoryId } from "./accessories";
 import { SPECIES, type Species } from "./sprites";
 
 /** 0–100 each. Needs drift with real time, also while the app is closed. */
 export type Stats = { full: number; happy: number; energy: number };
 /** `xp` grows with care (older saves have none); `id` tells pets apart */
-export type Pet = { id?: string; species: Species; name: string; born: number; at: number; stats: Stats; asleep: boolean; xp?: number; fedAt?: number };
+export type Pet = {
+  id?: string;
+  species: Species;
+  name: string;
+  born: number;
+  at: number;
+  stats: Stats;
+  asleep: boolean;
+  xp?: number;
+  fedAt?: number;
+  /** accessory worn (from the wallet's wardrobe) */
+  wear?: AccessoryId;
+};
 export type Mood = "sleeping" | "hungry" | "sleepy" | "sad" | "happy" | "ok";
 
 export const PET_KEY = "studylofi.pet";

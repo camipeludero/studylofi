@@ -133,4 +133,18 @@ describe("<PixelPet />", () => {
     await userEvent.click(screen.getByRole("checkbox", { name: /live on the desktop/ }));
     expect(localStorage.getItem(ROAM_KEY)).toBe("false");
   });
+
+  it("buys a hat and the pet wears it, then takes it off", async () => {
+    localStorage.setItem(PET_KEY, JSON.stringify(adopt("cat", "pumpkin", Date.now())));
+    localStorage.setItem(WALLET_KEY, JSON.stringify({ coins: 30, owned: [], wardrobe: [], paid: [] }));
+    const user = userEvent.setup();
+    render(<PixelPet />);
+    await user.click(screen.getByRole("tab", { name: "shop" }));
+    await user.click(screen.getByRole("button", { name: "Buy party hat for 20 coins" }));
+    expect(JSON.parse(localStorage.getItem(WALLET_KEY)!).wardrobe).toEqual(["party"]);
+    await user.click(screen.getByRole("button", { name: "pumpkin wears the party hat" }));
+    expect(stored().wear).toBe("party");
+    await user.click(screen.getByRole("button", { name: "Take off party hat" }));
+    expect(stored().wear).toBeUndefined();
+  });
 });

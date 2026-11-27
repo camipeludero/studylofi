@@ -204,6 +204,15 @@
 .pet-wiggle { animation: pet-wiggle 0.5s steps(2) 2; transform-origin: bottom center; }
 .pet-blink { animation: pet-blink 4.5s steps(1) infinite; opacity: 0; }
 .pet-rise { animation: pet-rise 1.4s ease-out forwards; }
+.pet-lamp-glow { background: radial-gradient(circle, rgb(255 236 160 / 0.55), transparent 65%); pointer-events: none; }
+@keyframes pet-hop {
+  0%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-14px); }
+  60% { transform: translateY(0); }
+  80% { transform: translateY(-6px); }
+}
+.pet-hop { animation: pet-hop 0.9s steps(6) 2; }
+@media (prefers-reduced-motion: reduce) { .pet-hop { animation: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   *,

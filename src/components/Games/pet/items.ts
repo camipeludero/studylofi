@@ -44,7 +44,30 @@ const CUSHION: Sprite = {
   rows: [".oooooooooooo.", "occllllllllcco", "occcccccccccco", ".oooooooooooo."],
 };
 
-export type ItemId = "bowl" | "ball" | "cushion" | "plant" | "house";
+const RUG: Sprite = {
+  palette: { o: "#5a3b4f", r: "#c86a7a", y: "#f2c66d" },
+  rows: [".oooooooooooooooooo.", "orryrryrryrryrryrro", ".oooooooooooooooooo."],
+};
+
+const LAMP: Sprite = {
+  palette: { o: "#3b2f2f", s: "#f6e7a4", d: "#d9b85c", p: "#8d5a44" },
+  rows: [
+    "..oooo..",
+    ".osssso.",
+    "osssssso",
+    "oddddddo",
+    ".oooooo.",
+    "...op...",
+    "...op...",
+    "...op...",
+    "...op...",
+    "...op...",
+    "..oooo..",
+    ".oppppo.",
+  ],
+};
+
+export type ItemId = "bowl" | "ball" | "cushion" | "plant" | "house" | "rug" | "lamp";
 export type Item = {
   label: string;
   price: number;
@@ -62,5 +85,7 @@ export const ITEMS: Record<ItemId, Item> = {
   cushion: { label: "cushion", price: 20, sprite: CUSHION, spot: 0.62, blurb: "a comfy spot to sit", cell: 5 },
   plant: { label: "plant", price: 25, sprite: fromPattern("plant"), spot: 0.9, blurb: "a bit of green", cell: 5 },
   house: { label: "little house", price: 50, sprite: HOUSE, spot: 0.12, blurb: "sleeps inside at night", cell: 8 },
+  rug: { label: "rug", price: 30, sprite: RUG, spot: 0.44, blurb: "cozy under your pets' paws", cell: 5 },
+  lamp: { label: "lamp", price: 35, sprite: LAMP, spot: 0.76, blurb: "click to turn it on and off", cell: 5 },
 };
 export const ITEM_IDS = Object.keys(ITEMS) as ItemId[];

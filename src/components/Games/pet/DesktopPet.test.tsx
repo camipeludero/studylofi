@@ -5,7 +5,7 @@ import { WindowManagerProvider } from "@/desktop/WindowManager";
 import DesktopPet, { ROAM_KEY } from "./DesktopPet";
 import { adopt, PET_KEY } from "./petLogic";
 import { PETS_KEY } from "./pets";
-import { WALLET_KEY } from "./wallet";
+import { FOCUS_DONE_EVENT, WALLET_KEY } from "./wallet";
 
 // happy-dom has no layout: give the floor a width
 class FakeResizeObserver {
@@ -96,5 +96,27 @@ describe("<DesktopPet />", () => {
     act(() => vi.advanceTimersByTime(200));
     expect(screen.getByRole("button", { name: /^pickle:/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^pumpkin:/ })).toBeInTheDocument();
+  });
+
+  it("the lamp turns on and off", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    localStorage.setItem(PET_KEY, JSON.stringify(adopt("frog", "pickle", Date.now())));
+    localStorage.setItem(WALLET_KEY, JSON.stringify({ coins: 0, owned: ["lamp", "rug"], paid: [] }));
+    renderPet();
+    act(() => vi.advanceTimersByTime(200));
+    expect(document.querySelector('[data-item="rug"]')).not.toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "turn the lamp on" }));
+    expect(screen.getByRole("button", { name: "turn the lamp off" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("pets hop when a focus session ends", () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    localStorage.setItem(PET_KEY, JSON.stringify(adopt("frog", "pickle", Date.now())));
+    renderPet();
+    act(() => vi.advanceTimersByTime(200));
+    act(() => void window.dispatchEvent(new Event(FOCUS_DONE_EVENT)));
+    expect(pet().querySelector("[data-cheering]")).not.toBeNull();
+    act(() => vi.advanceTimersByTime(2100));
+    expect(pet().querySelector("[data-cheering]")).toBeNull();
   });
 });

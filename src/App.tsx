@@ -1,3 +1,4 @@
+import { AccountProvider } from "./account/AccountContext";
 import { VideoProvider } from "./components/Player/VideoContext";
 import { RadioProvider } from "./components/Radio/RadioContext";
 import { WeatherProvider } from "./components/Weather/WeatherContext";
@@ -7,16 +8,18 @@ import { AppearanceProvider } from "./settings/AppearanceContext";
 
 export default function App() {
   return (
-    <AppearanceProvider>
-      <WindowManagerProvider>
-        <VideoProvider>
-          <RadioProvider>
-            <WeatherProvider>
-              <Desktop />
-            </WeatherProvider>
-          </RadioProvider>
-        </VideoProvider>
-      </WindowManagerProvider>
-    </AppearanceProvider>
+    <AccountProvider>
+      <AppearanceProvider>
+        <WindowManagerProvider>
+          <VideoProvider>
+            <RadioProvider>
+              <WeatherProvider>
+                <Desktop />
+              </WeatherProvider>
+            </RadioProvider>
+          </VideoProvider>
+        </WindowManagerProvider>
+      </AppearanceProvider>
+    </AccountProvider>
   );
 }

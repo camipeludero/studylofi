@@ -1,10 +1,13 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { META_KEY, readMeta } from "@/sync/localDoc";
+import type { Remote, Snapshot } from "@/sync/remote";
+import { AccountProvider } from "./AccountContext";
 import AccountWindow from "./AccountWindow";
 import type { AuthApi, User } from "./authApi";
 
-const ANA: User = { name: "Ana", email: "ana@example.com" };
+const ANA: User = { id: "u-ana", name: "Ana", email: "ana@example.com" };
 
 /** In-memory stand-in for Neon Auth (the network boundary). */
 function fakeAuth(start: User | null = null) {
@@ -14,7 +17,7 @@ function fakeAuth(start: User | null = null) {
     signInGoogle: vi.fn(async () => null),
     signInEmail: vi.fn(async (email: string, password: string) => {
       if (password !== "correct-horse") return "Invalid email or password";
-      user = { name: "Ana", email };
+      user = { ...ANA, email };
       return null;
     }),
     signUpEmail: vi.fn(async () => null),
@@ -27,21 +30,49 @@ function fakeAuth(start: User | null = null) {
   return api;
 }
 
-afterEach(() => window.history.replaceState(null, "", "/"));
+/** In-memory desk_state row. */
+function memoryRemote(start: Snapshot | null = null) {
+  let row = start;
+  const remote: Remote = {
+    pull: async () => row,
+    create: async (doc) => (row ? null : ((row = { doc, version: 1 }), 1)),
+    push: async (doc, version) => (row?.version === version ? ((row = { doc, version: version + 1 }), row.version) : null),
+  };
+  return { remote, row: () => row };
+}
+
+function renderWindow(api: AuthApi, remote = memoryRemote().remote, onReplaced = vi.fn()) {
+  render(
+    <AccountProvider api={api} makeRemote={async () => remote} onReplaced={onReplaced}>
+      <AccountWindow />
+    </AccountProvider>,
+  );
+  return { onReplaced };
+}
+
+const signedInBefore = (userId = ANA.id) => localStorage.setItem(META_KEY, JSON.stringify({ userId, times: {} }));
+
+afterEach(() => {
+  localStorage.clear();
+  window.history.replaceState(null, "", "/");
+});
 
 describe("<AccountWindow />", () => {
-  it("signs in with email and shows who is signed in", async () => {
-    const api = fakeAuth();
-    render(<AccountWindow api={api} />);
+  it("signs in with email, shows who is signed in, and uploads the desk", async () => {
+    localStorage.setItem("studylofi.theme", JSON.stringify("pink"));
+    const r = memoryRemote();
+    renderWindow(fakeAuth(), r.remote);
     await userEvent.type(await screen.findByLabelText("Email"), "ana@example.com");
     await userEvent.type(screen.getByLabelText("Password"), "correct-horse");
     await userEvent.click(screen.getByRole("button", { name: "sign in" }));
     expect(await screen.findByText("Ana")).toBeInTheDocument();
-    expect(screen.getByText("ana@example.com")).toBeInTheDocument();
+    expect(await screen.findByText(/desk saved to your account/)).toBeInTheDocument();
+    expect(r.row()?.doc["studylofi.theme"]?.v).toBe("pink");
+    expect(readMeta().userId).toBe(ANA.id);
   });
 
   it("shows the error when the password is wrong", async () => {
-    render(<AccountWindow api={fakeAuth()} />);
+    renderWindow(fakeAuth());
     await userEvent.type(await screen.findByLabelText("Email"), "ana@example.com");
     await userEvent.type(screen.getByLabelText("Password"), "wrong-password");
     await userEvent.click(screen.getByRole("button", { name: "sign in" }));
@@ -50,7 +81,7 @@ describe("<AccountWindow />", () => {
 
   it("creating an account asks you to confirm your email", async () => {
     const api = fakeAuth();
-    render(<AccountWindow api={api} />);
+    renderWindow(api);
     await userEvent.click(await screen.findByRole("button", { name: "create an account" }));
     await userEvent.type(screen.getByLabelText("Name"), "Ana");
     await userEvent.type(screen.getByLabelText("Email"), "ana@example.com");
@@ -62,7 +93,7 @@ describe("<AccountWindow />", () => {
 
   it("forgot password sends a reset link", async () => {
     const api = fakeAuth();
-    render(<AccountWindow api={api} />);
+    renderWindow(api);
     await userEvent.click(await screen.findByRole("button", { name: "forgot password?" }));
     expect(screen.queryByLabelText("Password")).not.toBeInTheDocument();
     await userEvent.type(screen.getByLabelText("Email"), "ana@example.com");
@@ -74,7 +105,7 @@ describe("<AccountWindow />", () => {
   it("the reset link from the email lets you choose a new password", async () => {
     window.history.replaceState(null, "", "/?token=abc123");
     const api = fakeAuth();
-    render(<AccountWindow api={api} />);
+    renderWindow(api);
     await userEvent.type(await screen.findByLabelText("New password"), "new-password-1");
     await userEvent.click(screen.getByRole("button", { name: "save password" }));
     expect(api.resetPassword).toHaveBeenCalledWith("abc123", "new-password-1");
@@ -82,25 +113,58 @@ describe("<AccountWindow />", () => {
     expect(window.location.search).toBe("");
   });
 
-  it("Google button starts Google sign-in", async () => {
+  it("Google button remembers a sign-in is on its way, then starts Google sign-in", async () => {
     const api = fakeAuth();
-    render(<AccountWindow api={api} />);
+    renderWindow(api);
     await userEvent.click(await screen.findByRole("button", { name: "sign in with Google" }));
     expect(api.signInGoogle).toHaveBeenCalled();
+    expect(readMeta().pending).toBe(true);
   });
 
-  it("signs out", async () => {
-    render(<AccountWindow api={fakeAuth(ANA)} />);
+  it("a device that never signed in doesn't contact the account service", () => {
+    const api = fakeAuth(ANA);
+    renderWindow(api);
+    expect(api.getUser).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "sign in with Google" })).toBeInTheDocument();
+  });
+
+  it("first sign-in on a device with its own desk asks which desk to keep", async () => {
+    localStorage.setItem("studylofi.theme", JSON.stringify("pink"));
+    localStorage.setItem(META_KEY, JSON.stringify({ userId: null, pending: true, times: {} }));
+    const r = memoryRemote({ doc: { "studylofi.theme": { v: "midnight", t: 5 } }, version: 1 });
+    const { onReplaced } = renderWindow(fakeAuth(ANA), r.remote);
+    await userEvent.click(await screen.findByRole("button", { name: "use my account's desk" }));
+    expect(JSON.parse(localStorage.getItem("studylofi.theme")!)).toBe("midnight");
+    expect(onReplaced).toHaveBeenCalled();
+  });
+
+  it("sign out and clear removes the synced desk from this device", async () => {
+    signedInBefore();
+    localStorage.setItem("studylofi.theme", JSON.stringify("pink"));
+    localStorage.setItem("studylofi.windows", JSON.stringify({}));
+    const { onReplaced } = renderWindow(fakeAuth(ANA));
+    await userEvent.click(await screen.findByRole("button", { name: "sign out and clear this device" }));
+    expect(await screen.findByRole("button", { name: "sign in with Google" })).toBeInTheDocument();
+    expect(localStorage.getItem("studylofi.theme")).toBeNull();
+    expect(localStorage.getItem("studylofi.windows")).not.toBeNull();
+    expect(readMeta().userId).toBeNull();
+    expect(onReplaced).toHaveBeenCalled();
+  });
+
+  it("plain sign out keeps the desk here", async () => {
+    signedInBefore();
+    localStorage.setItem("studylofi.theme", JSON.stringify("pink"));
+    renderWindow(fakeAuth(ANA));
     await userEvent.click(await screen.findByRole("button", { name: "sign out" }));
     expect(await screen.findByRole("button", { name: "sign in with Google" })).toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem("studylofi.theme")!)).toBe("pink");
   });
 
-  it("says so when the account service can't be reached", async () => {
-    const api = fakeAuth();
-    api.getUser = vi.fn(async () => {
-      throw new Error("offline");
-    });
-    render(<AccountWindow api={api} />);
-    expect(await screen.findByRole("alert")).toHaveTextContent("Can't reach");
+  it("says so when the account can't be reached", async () => {
+    signedInBefore();
+    const r = memoryRemote();
+    r.remote.pull = () => Promise.reject(new Error("offline"));
+    renderWindow(fakeAuth(ANA), r.remote);
+    expect(await screen.findByText(/can't reach your account/)).toBeInTheDocument();
   });
 });

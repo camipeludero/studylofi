@@ -1,6 +1,6 @@
 import { getClient } from "@/sync/neon";
 
-export type User = { name: string; email: string; image?: string | null };
+export type User = { id: string; name: string; email: string; image?: string | null };
 
 /** What the account window needs from sign-in; errors come back as a message. */
 export type AuthApi = {
@@ -21,7 +21,7 @@ export const neonAuth: AuthApi = {
   async getUser() {
     const { data } = await (await getClient()).auth.getSession();
     const u = data?.user;
-    return u ? { name: u.name, email: u.email, image: u.image } : null;
+    return u ? { id: u.id, name: u.name, email: u.email, image: u.image } : null;
   },
   async signInGoogle() {
     return message(await (await getClient()).auth.signIn.social({ provider: "google", callbackURL: home() }));

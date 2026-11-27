@@ -239,13 +239,16 @@ Decided (2026-11-27): Neon Auth + Data API (Supabase provisioning failed); sign-
 - [ ] Tests — `src/account/AccountWindow.test.tsx`, `src/desktop/Desktop.test.tsx`
 
 ### Phase 4: Sync
-- [ ] Per-key merge — `src/sync/merge.ts` (+ test)
-- [ ] Remote pull/push/delete with versioned update — `src/sync/remote.ts` (+ test)
-- [ ] Engine + light schedule + status — `src/sync/syncEngine.ts` (+ test)
-- [ ] First sign-in — `src/sync/firstSignIn.ts` (+ test), dialog in `src/account/AccountWindow.tsx`
-- [ ] Mount — `src/sync/useSync.ts`, `src/App.tsx` (lines 8-20)
+- [x] Per-key merge — `src/sync/merge.ts` (+ test)
+- [x] Local side (read, apply without echo, change times in `studylofi.sync.meta`) — `src/sync/localDoc.ts` (+ test)
+- [x] Remote pull/create/push with versioned update — `src/sync/remote.ts` (tested through the engine with an in-memory row)
+- [x] Engine + light schedule + status + first-sign-in choice — `src/sync/syncEngine.ts` (+ test)
+- [x] Provider: session check only on devices that signed in before, sync wiring, sign out (keep / clear) — `src/account/AccountContext.tsx`, mounted in `src/App.tsx`; UI in `src/account/SignedIn.tsx`
+- [x] Radio station, volume and video wallpaper sync too (user asked for everything on the device); still device-only: window layout, open Settings sections, pet position, weather location, images
+- [ ] Two-device check against the real database
 - [ ] Taskbar status — `src/desktop/Taskbar.tsx` (line 48)
-- [ ] Sign out (keep / clear), delete my account (confirm twice)
+- [ ] Delete my account (confirm twice) after testing `0002` on a branch
+- [ ] Pomodoro lengths only update on reload when changed on another device (init-only reader)
 
 ### Phase 5: Production + polish
 - [ ] Own Google OAuth client + consent screen (name, support email, privacy policy URL, `studylofi.vercel.app`); submit for verification

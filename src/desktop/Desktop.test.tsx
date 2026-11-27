@@ -179,4 +179,14 @@ describe("<Desktop />", () => {
       expect(surface()).toBe("wallpaper");
     });
   });
+
+  it("a maximized window stays above the other windows and the desktop pets", async () => {
+    render(<App />);
+    const z = (title: string) => Number(screen.getByRole("region", { name: title }).style.zIndex);
+    await userEvent.click(screen.getByLabelText("Maximize todo_list.exe"));
+    await userEvent.click(screen.getByRole("region", { name: "pomodoro.exe" }));
+    expect(z("todo_list.exe")).toBeGreaterThan(z("pomodoro.exe"));
+    expect(z("todo_list.exe")).toBeGreaterThan(900);
+    expect(z("todo_list.exe")).toBeLessThan(1000);
+  });
 });

@@ -26,7 +26,7 @@ You can sign in with Google to back up your desk and use it on more than one dev
 
 **What we don't store, even with an account:** your weather location, the images you add, your window layout, volume, and other settings that only make sense on one device. Those stay in your browser.
 
-**Where it's stored:** with Supabase, our database and sign-in provider, in [region]. It's kept until you delete your account.
+**Where it's stored:** with Neon, our database and sign-in provider (through Vercel), in [region]. It's kept until you delete your account.
 
 **Deleting your account:** open account.exe and choose "delete my account". Your account and everything stored with it are deleted right away. This can't be undone. You can also choose to clear the data on the device you're using.
 
@@ -37,7 +37,7 @@ Some features load content from other services. They see what any website you vi
 | Service | Used for | What it receives |
 | --- | --- | --- |
 | Vercel | hosting the app | standard web request data (IP address, browser) |
-| Supabase | accounts and sync (only when signed in) | your account and synced data |
+| Neon | accounts and sync (only when signed in) | your account and synced data |
 | Google | signing in (only if you use it) | the sign-in itself |
 | YouTube | the video player and its thumbnails | the videos you play |
 | radio-browser.info and radio stations | finding and playing radio streams | the station you tune in to |

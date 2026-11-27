@@ -6,236 +6,252 @@ Everything lives in one browser: ~30 `studylofi.*` localStorage keys (todos, pet
 
 - switch laptop (work vs personal) or clear site data → todos, pets and coins are gone
 - no way to use the same desk on two devices
-- roadmap decision "no login" (2026-11-26) is being revisited now that the app targets working too
+- roadmap decision "no login" (2026-11-26) is revisited now that the app targets working too
+
+Constraint: **the app stays free**, for users and to run (free tiers only).
 
 ## Proposed Solution
 
 Optional accounts. The app stays local-first and fully usable signed out; signing in adds cloud backup + sync across devices.
 
-- Auth + DB: Supabase (Auth with Google sign-in only, Postgres with row-level security), `@supabase/supabase-js` in the SPA, no own API code
-- DB: one key-value table per user; RLS lets each user read/write only their own rows
-- Client sync engine listens to the existing storage write event, pushes changed synced keys (debounced), pulls on sign-in / focus / reconnect, last-write-wins per key
-- Must stay free: free tiers only, no paid features for users, graceful degradation if a limit is hit (see "Cost: keep it free")
-- First sign-in on a device with existing data asks: keep this device's desk or use the account's desk
+- **Neon** (Postgres), added through the Vercel Marketplace, free plan
+- **Neon Auth** (Managed Better Auth): Google sign-in only
+- **Neon Data API** (PostgREST-compatible HTTP API, row-level security): the SPA reads/writes its own row directly, no server code of ours
+- one client: `@neon/neon-js` `createClient(VITE_NEON_DATABASE_URL)` → `client.auth` (sign-in) + `client.from()` (data)
+- **one row per user** holding all synced keys with per-key timestamps; merges per key on the client; only documented operations (select, insert, update)
+- **light sync**: few requests, because every Data API request wakes the database and spends free compute hours
 
-Key advantage: no widget rewrites. State already flows through `useLocalStorage` / `writeStorage`, which fire `studylofi:storage`; the sync engine hooks there.
+Key advantage: no widget rewrites. State already flows through `useLocalStorage` / `writeStorage`, which fire `studylofi:storage` (Phase 1, done); the sync engine listens there.
 
 ## Goals and Non-Goals
 
 ### Goals
 
-- Sign in / out from inside the desk (account window + Start menu entry)
-- Same todos, pets, coins, settings, game progress on every signed-in device
-- Works offline; queued changes upload on reconnect
+- Sign in / out with Google from inside the desk (`account.exe`)
+- Same todos, pets, coins, settings and game progress on every signed-in device
+- Offline keeps working; changes upload later
 - No data loss on first sign-in (explicit choice when both sides have data)
-- Delete your account and all its data yourself, instantly (no email to the developer)
-- Signed-out experience unchanged
+- Delete your account and its data yourself
+- Signed-out experience unchanged; $0 to run
 
 ### Non-Goals
 
-- Image sync (blobs need object storage, e.g. Vercel Blob; later phase)
-- Real-time multi-tab/multi-device collaboration (pull on focus is enough for one person)
-- Social features (sharing pets, leaderboards)
-- Anti-cheat for coins (single-player; cheating only affects yourself)
-- Per-field merging of complex values (whole key = unit of sync)
+- Image sync (needs object storage; device-only)
+- Real-time sync between open devices (pull on open/focus is enough for one person)
+- Email/password sign-in, GitHub sign-in (Google only, decided)
+- Anti-cheat for coins (single player)
+- Social features
 
 ## Design
 
 ```
- browser                                   cloud
-┌─────────────────────────────┐   HTTPS   ┌───────────────────────────┐
-│ widgets ─ useLocalStorage   │           │ Supabase (free tier)      │
-│        └ writeStorage ──┐   │           │  Auth: Google             │
-│  "studylofi:storage" ev │   │ supabase- │  Postgres: user_state     │
-│ sync engine ◄───────────┘   │──js──────►│   RLS: user_id = auth.uid │
-│  queue (localStorage)       │  user JWT │   select / upsert / delete│
-│  pull on login/focus/online │◄──────────│                           │
-│ account.exe                 │           └───────────────────────────┘
-└─────────────────────────────┘
+ browser (Vercel, static)                         Neon (free plan, via Vercel Marketplace)
+┌──────────────────────────────┐                 ┌────────────────────────────────────┐
+│ widgets ─ useLocalStorage    │                 │ Neon Auth (Better Auth)            │
+│        └ writeStorage ──┐    │  client.auth    │  Google sign-in → JWT (role:       │
+│ "studylofi:storage" ev  │    │ ──────────────► │  authenticated, sub = user id)     │
+│ sync engine ◄───────────┘    │                 │                                    │
+│  dirty keys + meta (local)   │  client.from()  │ Data API (PostgREST) + RLS         │
+│  push: tab hidden / ≤1/min   │ ──────────────► │  desk_state: 1 row per user        │
+│  pull: open / focus / online │ ◄────────────── │  user_id = auth.user_id()          │
+│ account.exe                  │                 │ neon_auth.* (users, sessions)      │
+└──────────────────────────────┘                 └────────────────────────────────────┘
 ```
 
 ### Key Components
 
-**Sync key registry** (`src/sync/keys.ts`): which keys travel with the account.
+**Sync key registry** (`src/sync/keys.ts`, done in Phase 1): which keys travel with the account (todos, pets, coins, look, tools, games) vs stay on the device (window layout, settings sections, pet roam toggle, radio volume/station, video wallpaper, weather location, legacy single pet). A test fails if any `studylofi.*` key in the code isn't classified.
 
-| Synced (account) | Device-only |
-| --- | --- |
-| `todo.lists`, `todo.activeList`, `todo.hideProgress` | `windows` (layout depends on screen) |
-| `pets`, `pet.wallet` | `settings.open`, `pet.roam` |
-| `theme`, `font`, `customFont`, `background`, `hour12` | `radio.volume`, `radio.station`, `videoWallpaper` |
-| `pomodoro.lengths` | `weather.place` (where this device is) |
-| `radio.favorites`, `radio.mood`, `radio.spotify` | legacy `studylofi.pet`, `todoTodo.todos` |
-| `paint.picture`, `paint.progress`, `games.*`, `snake.*`, `blocks.*` | `sync.*` (engine bookkeeping) |
-| `weather.unit` | |
-
-**Data model** (one row per user per key):
+**Data model** (one row per user):
 
 ```sql
-create table user_state (
-  user_id    uuid        not null references auth.users on delete cascade,
-  key        text        not null,  -- e.g. 'studylofi.todo.lists'
-  value      jsonb       not null,
+create table desk_state (
+  user_id    text        primary key default (auth.user_id()),
+  -- { "studylofi.todo.lists": { "v": <value>, "t": <client ms> }, ... }
+  data       jsonb       not null default '{}',
+  version    integer     not null default 1,      -- optimistic concurrency
   updated_at timestamptz not null default now(),
-  primary key (user_id, key)
+  constraint small_doc check (pg_column_size(data) < 1048576)  -- 1 MB cap
 );
-alter table user_state enable row level security;
-create policy "own rows" on user_state for all
-  using (user_id = auth.uid()) with check (user_id = auth.uid());
--- keep payloads small: whitelisted keys, value under 256 KB
-alter table user_state add constraint small_value check (pg_column_size(value) < 262144);
-create trigger set_updated_at before insert or update on user_state
-  for each row execute function moddatetime(updated_at); -- or a tiny plpgsql trigger
-
--- self-service account deletion: a signed-in user deletes only themselves;
--- the cascade on user_state.user_id removes their data
-create function public.delete_my_account() returns void
-  language sql security definer set search_path = ''
-  as $$ delete from auth.users where id = auth.uid(); $$;
-revoke all on function public.delete_my_account() from public, anon;
-grant execute on function public.delete_my_account() to authenticated;
+alter table desk_state enable row level security;
+create policy "own row" on desk_state for all to authenticated
+  using (user_id = auth.user_id()) with check (user_id = auth.user_id());
 ```
 
-**Data access** (no own API; `supabase-js` with the signed-in user's session, RLS enforces ownership):
+`auth.user_id()` returns the JWT `sub` as text (Neon docs). The Data API runs as role `authenticated` for signed-in users; enabling it with "Grant public schema access" applies the grants.
 
-- pull: `select key, value, updated_at from user_state`
-- push: `upsert` changed keys (server trigger sets `updated_at = now()`)
-- delete account (automatic, self-service): `supabase.rpc("delete_my_account")` → removes the auth user; `on delete cascade` removes all their `user_state` rows; then sign out + optionally clear this device
-- key whitelist enforced client-side (registry) and by a `check (key in (...))` constraint or a lookup table
+**Sync without upsert** (upsert isn't documented in the Neon SDK, so only select / insert / update):
 
-**Cost: keep it free** (free tiers as of Nov 2026; recheck before launch, plans change):
+1. **pull**: `select data, version` for my row. No row → `insert` an empty one (default `user_id`), ignore a duplicate-key error (another device won the race), select again.
+2. **merge**: per key, keep whichever side has the newer `t`. Remote-newer keys are written locally via `writeStorage` (live hooks update). Local-newer keys stay dirty.
+3. **push**: `update desk_state set data = merged, version = version + 1 where version = <seen>`. Zero rows updated → someone else wrote first → pull, merge again, retry (max 3).
 
-| Service | Free tier | Our use |
-| --- | --- | --- |
-| Supabase | 50,000 MAU, 500 MB database, 1 GB file storage, pauses after 7 days of no activity | auth + `user_state`; small JSON per user |
-| Vercel Hobby | personal / non-commercial; features pause instead of billing when a cap is hit | static app only (no functions needed) |
+Per-key timestamps (`t`) come from the device clock when the key changed. Clock skew between a person's own devices only matters if the same key changes on two devices within the skew; acceptable for a one-person desk.
 
-Rules to stay inside it:
-- push at most every ~10 s per device (debounce), and only changed keys
-- cap value size (256 KB) and key count (registry only)
-- images stay on the device (1 GB storage total would not cover many users)
-- Google sign-in only: no emails sent by us, so Supabase's rate-limited built-in email sender is never needed
-- if Supabase is unreachable or a limit hits, sync shows "offline" and the desk keeps working locally
-- the app stays free for users: no paid tiers, no ads (Vercel Hobby is non-commercial)
+**Light sync (stay inside free compute)**: each request wakes the database for ~5 minutes of compute.
 
-**Sync engine** (`src/sync/syncEngine.ts`, pure-ish, testable):
-
-- on `studylofi:storage` for a synced key → add to queue `studylofi.sync.queue`, debounce 2 s → PUT
-- pull: on sign-in, window focus, `online`; apply remote values newer than local `studylofi.sync.meta` timestamps via `writeStorage` (live hooks update)
-- failures keep the queue; retry with backoff; status: `signedOut | syncing | synced | offline | error`
-- applying a pull must not re-queue the same values (flag while applying)
+- push when the tab is hidden/closed (`visibilitychange`, `pagehide` + `keepalive`), and at most once a minute while visible with pending changes
+- pull on sign-in, page open, tab focus after > 5 min away, and `online`
+- one request per pull/push (whole row), never per key
+- if the database is unreachable or out of free compute: status "offline", keep changes queued, desk works locally
 
 **First sign-in** (`src/sync/firstSignIn.ts`):
 
-| local data | cloud data | action |
+| this device | account | action |
 | --- | --- | --- |
-| empty/default | any | take cloud |
-| has data | empty | upload local |
-| has data | has data | dialog: "keep this device's desk" / "use my account's desk" |
+| empty/default | any | take account |
+| has data | empty | upload this device |
+| has data | has data | ask: "keep this device's desk" / "use my account's desk" |
 
-After applying cloud data on first sign-in: reload once, so the two init-only readers (window layout, pomodoro lengths) pick it up.
+After applying account data on first sign-in, reload once so the two init-only readers (window layout, pomodoro lengths) pick it up.
 
-**Sign out**: two choices, "sign out (keep this desk here)" and "sign out and clear this device" (shared computers).
+**Sign out**: "sign out (keep this desk here)" or "sign out and clear this device" (shared computers).
 
-**Account UI**: `account.exe` window (Start menu top-level entry) with our own themed "sign in with Google" button calling `supabase.auth.signInWithOAuth({ provider: "google" })`, sync status, sign-out options, and "delete my account" (two-step confirm, then permanent). Small cloud icon in the taskbar next to the clock shows sync status.
+**Delete my account** (decided: automatic, self-service). The Neon SDK has no documented client-side delete-user method, so:
 
-**Config**: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (both public by design; RLS protects data). Without them the app runs exactly as today (no account entry), so forks and local dev without secrets still work.
+1. delete my row through the Data API (RLS allows only my row): documented, always works
+2. remove the sign-in record with a SQL function exposed to the Data API, run as its owner, deleting only the caller's `neon_auth` rows:
+
+   ```sql
+   create function public.delete_my_account() returns void
+     language plpgsql security definer set search_path = '' as $$
+   declare uid text := auth.user_id();
+   begin
+     if uid is null then raise exception 'not signed in'; end if;
+     delete from public.desk_state where user_id = uid;
+     delete from neon_auth.session where "userId" = uid;
+     delete from neon_auth.account where "userId" = uid;
+     delete from neon_auth."user" where id = uid;
+   end $$;
+   revoke all on function public.delete_my_account() from public;
+   grant execute on function public.delete_my_account() to authenticated;
+   ```
+
+   Deleting from `neon_auth` tables isn't documented by Neon, so this must be verified on a test branch first (column names, whether Better Auth tolerates it, Data API RPC support). Fallback if it doesn't work: step 1 runs immediately, and the leftover sign-in record (email/name only) is removed by a scheduled cleanup or on request; the privacy policy must then say so.
+
+3. sign out, offer to clear this device
+
+**Account UI**: `account.exe` (Start menu top-level, next to Settings/About; hidden when Neon isn't configured): themed "sign in with Google" button (`client.auth.signIn.social({ provider: "google", callbackURL: window.location.origin })`), who's signed in, sync status + "sync now", sign-out options, "delete my account" (confirm twice). Small cloud icon in the taskbar shows sync status.
+
+**Config**: `VITE_NEON_DATABASE_URL`: the HTTPS database URL **without credentials** (e.g. `https://ep-….aws.neon.tech/neondb`); the SDK derives the Auth and Data API URLs. Public by design (RLS protects data). The integration's secret `DATABASE_URL` (with password) must never get a `VITE_` prefix. Without `VITE_NEON_DATABASE_URL` the app runs exactly as today (no account entry).
+
+**Cost: keep it free** (Neon free plan, Nov 2026; recheck before launch):
+
+| | Free plan | Our use |
+| --- | --- | --- |
+| Neon Auth | 60,000 MAU per project | Google sign-in |
+| Compute | 100 CU-hours per project per month, scales to zero after 5 min idle; Data API queries count | light sync above |
+| Storage | 1 GB per project | one small JSON row per user, 1 MB cap |
+| Vercel Hobby | personal / non-commercial | static app only |
+
+If compute runs out late in a month, sync pauses until the next month; nothing is charged and the desk keeps working.
+
+### Production checklist (from Neon docs)
+
+- own Google OAuth client (shared Neon credentials are for development; Google's consent-screen verification can take a few business days)
+- trusted domains: `https://studylofi.vercel.app` + previews (`https://*-<team>.vercel.app` style wildcard); localhost is pre-approved for development
+- turn off "Allow Localhost" on the production branch (develop on a separate Neon branch)
+- set the application name ("lofi desk")
+- email sign-in is unused (Google only): no custom SMTP needed; check whether email sign-up can be disabled so the endpoint isn't open
 
 ### File Map
 
-Phase 1 (prep, no behaviour change):
-- `src/hooks/useLocalStorage.ts` (lines 3-26) -- export `SYNC_EVENT`; keep `writeStorage` as the single write path
-- `src/components/Pomodoro/usePomodoro.ts` (lines 33-38) -- save lengths with `writeStorage` instead of `localStorage.setItem`, so changes fire the event
-- `src/desktop/WindowManager.tsx` (lines 24-30) -- no change (device-only key); note in registry
-- `src/sync/keys.ts` (new directory `src/sync/`) -- synced key list + `isSynced(key)`
+Phase 1 (done):
+- `src/hooks/useLocalStorage.ts` -- `SYNC_EVENT` exported
+- `src/components/Pomodoro/usePomodoro.ts` -- lengths saved via `writeStorage`
+- `src/sync/keys.ts`, `src/sync/keys.test.ts` -- registry + scan test
 
-Phase 2 (backend, Supabase):
-- `supabase/migrations/0001_user_state.sql` (new directory `supabase/`) -- table, RLS policy, size check, updated_at trigger, `delete_my_account()`
-- `vite.config.ts` (lines 28-39) -- workbox: don't cache Supabase API calls (runtimeCaching `NetworkOnly` for the Supabase URL)
-- `.env.example` -- the two public env vars
-- `package.json` (lines 18-22) -- add `@supabase/supabase-js` (check current version before install)
+Phase 2 (Neon setup + schema):
+- `db/migrations/0001_desk_state.sql` (new directory `db/`) -- table, RLS policy, size check, `delete_my_account()`
+- `db/README.md` -- how to apply (Neon SQL editor or `psql`), branch setup
+- `vite.config.ts` (lines 28-39) -- workbox: `NetworkOnly` for Neon hosts so auth/data calls are never cached
+- `.env.example` -- `VITE_NEON_DATABASE_URL=` (no secrets)
+- `package.json` (lines 18-22) -- `@neon/neon-js` (check current version and exact package name before install)
 
 Phase 3 (client auth):
-- `src/sync/supabase.ts` -- client created only when env vars exist
-- `src/account/AccountWindow.tsx` (new directory `src/account/`) -- sign in/out, status, delete data
+- `src/sync/neon.ts` -- `createClient` only when the env var exists; exports `client | null`
+- `src/account/AccountWindow.tsx` (new directory `src/account/`) -- sign in/out, status, delete account
 - `src/desktop/windowsReducer.ts` (line 1) -- add `"account"` to `WIDGET_IDS`
-- `src/desktop/widgets.ts` (lines 199-221) -- `account.exe` widget, `menu: "top"`, next to Settings/About; hidden when Supabase isn't configured
-- `src/desktop/Taskbar.tsx` (line 48) -- sync status icon before `<Clock />`
-- `src/assets/icons/weather/cloud.svg` -- reuse for the status icon
+- `src/desktop/widgets.ts` (lines 199-221) -- `account.exe`, `menu: "top"`, only when configured
+- `src/desktop/Taskbar.tsx` (line 48) -- status icon before `<Clock />`
 
 Phase 4 (sync):
-- `src/sync/syncEngine.ts` -- queue, debounce, push/pull, status
-- `src/sync/remote.ts` -- pull / push / delete via supabase-js
-- `src/sync/firstSignIn.ts` -- decision table above
-- `src/sync/useSync.ts` -- mounts the engine for the signed-in user, exposes status
-- `src/App.tsx` (lines 8-20) -- mount `useSync` (via a small `SyncProvider`)
-- `src/components/About/About.tsx` (lines 6-19) -- one line on what's stored when signed in
+- `src/sync/merge.ts` -- pure per-key merge of local/remote docs
+- `src/sync/remote.ts` -- pull (select/insert), push (versioned update), delete
+- `src/sync/syncEngine.ts` -- dirty keys, schedule (hidden / ≤1 per min / focus / online), status
+- `src/sync/firstSignIn.ts` -- decision table
+- `src/sync/useSync.ts` + small provider mounted in `src/App.tsx` (lines 8-20)
+- `src/components/About/About.tsx` (lines 6-19) -- link to the privacy policy
 
 Tests:
-- `src/sync/keys.test.ts`, `src/sync/syncEngine.test.ts`, `src/sync/firstSignIn.test.ts` -- pure logic
-- `supabase/tests/user_state.sql` -- RLS check (user A can't read user B) via pgTAP / `supabase test db`
-- `src/sync/remote.test.ts` -- remote calls against a stubbed supabase client (boundary only)
-- `src/account/AccountWindow.test.tsx` -- signed in/out states with the auth session stubbed
-- `src/desktop/Desktop.test.tsx` (lines 21-28, 71-79) -- account entry only shows when Supabase is configured
-- `src/components/Pomodoro/Pomodoro.test.tsx` -- lengths still persist after the `writeStorage` switch
+- `src/sync/merge.test.ts`, `src/sync/syncEngine.test.ts`, `src/sync/firstSignIn.test.ts` -- pure logic, fake timers for the schedule
+- `src/sync/remote.test.ts` -- versioned update/retry against a stubbed client (boundary only)
+- `db/test/rls.sql` -- on a Neon test branch: user A can't read/update B; delete removes only the caller
+- `src/account/AccountWindow.test.tsx` -- signed in/out, confirm-twice delete
+- `src/desktop/Desktop.test.tsx` (lines 21-28, 71-79) -- account entry only when configured
 
 ## Alternatives Considered
 
 | Alternative | Pros | Cons | Why Not Chosen |
 | --- | --- | --- | --- |
-| Clerk + Neon + Vercel Functions | polished auth UI, matches usual stack | Neon free compute is capped (100 CU-hours/month, frequent syncs keep it awake); own `api/` code adds Vercel usage | free-tier risk; more moving parts |
-| Clerk + Convex | realtime sync built in, typed | new data model + vendor; overkill for key-value blobs | more than needed |
-| Firebase | mature offline sync | heavy SDK, Google lock-in | bundle size, preference for Postgres |
-| Sync whole state as one blob | simplest API | every change uploads everything; one device overwrites another's unrelated changes | per-key LWW avoids most clobbering |
-| CRDT / field merging | true merges | complexity way beyond a one-person desk | not needed |
-| Required login | simpler mental model | breaks today's zero-friction desk | local-first stays |
+| Supabase | no compute-hour cap, upsert, documented self-delete pattern | provisioning failed for this account | not usable here |
+| Firebase | native Google sign-in, dependable free tier | daily write cap, outside Vercel | Neon keeps everything in Vercel |
+| InstantDB | unlimited requests, offline built in | young company, outside Vercel | vendor risk |
+| Neon + Auth.js + own `api/` | full control (upsert, deletion) | server code to maintain, Vercel function usage | Neon Auth + Data API needs no server |
+| One row per key | finer-grained writes | needs upsert (undocumented) and more requests (more compute) | one row per user = fewer requests |
+| Required login | simpler model | breaks zero-friction desk | local-first stays |
 
 ## Open Questions
 
-- [ ] Privacy policy: review the draft in `docs/privacy_policy_DRAFT.md`, then publish it at a public URL (Google sign-in needs one)
-- [ ] Recheck Supabase/Vercel free limits right before launch
+- [ ] Does `delete_my_account()` work against `neon_auth` tables (column names, Better Auth tolerance, Data API RPC)? Verify on a test branch; else use the fallback
+- [ ] Can email sign-up be disabled in Neon Auth (Google only)?
+- [ ] Exact env var names the Vercel integration creates; confirm the credential-free HTTPS URL
+- [ ] Privacy policy: fill placeholders and publish (Google consent screen needs the URL)
+- [ ] Recheck Neon free limits right before launch
 
-Decided (2026-11-27): Google is the only sign-in method (no GitHub, no email); account deletion is automatic and self-service; weather location stays device-only.
+Decided (2026-11-27): Neon Auth + Data API (Supabase provisioning failed); Google is the only sign-in method; account deletion is self-service; weather location stays device-only.
 
 ## Implementation Plan
 
 ### Phase 1: Foundation
-- [x] Export `SYNC_EVENT` from `src/hooks/useLocalStorage.ts` (lines 3-26)
-- [x] Switch pomodoro lengths to `writeStorage` — `src/components/Pomodoro/usePomodoro.ts` (lines 33-38)
-- [x] Create synced key registry — `src/sync/keys.ts`
-- [x] Tests for the registry — `src/sync/keys.test.ts` (scans the code: every `studylofi.*` key must be classified)
+- [x] Export `SYNC_EVENT` — `src/hooks/useLocalStorage.ts`
+- [x] Pomodoro lengths via `writeStorage` — `src/components/Pomodoro/usePomodoro.ts`
+- [x] Synced key registry — `src/sync/keys.ts`
+- [x] Registry scan test — `src/sync/keys.test.ts`
 
-### Phase 2: Backend
-- [ ] Create a free Supabase project; enable the Google provider (Google Cloud OAuth client; needs your accounts)
-- [ ] Add `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` in Vercel + `.env.example`
-- [ ] Migration: table, RLS, size check, trigger, `delete_my_account()` — `supabase/migrations/0001_user_state.sql`
-- [ ] RLS + deletion tests (user A can't touch B; deleting removes the user and their rows) — `supabase/tests/user_state.sql`
-- [ ] Don't cache Supabase calls in the service worker — `vite.config.ts` (lines 28-39)
+### Phase 2: Neon setup + schema
+- [ ] Create a **new** Neon project for lofi desk from Vercel (Storage → Create → Neon, free) and connect it to the studylofi project (needs your account; don't reuse `nextjs-dashboard-…`)
+- [ ] Neon Console: enable Auth (Managed Better Auth) and the Data API ("Use Neon Auth", grant public schema access)
+- [ ] Add `VITE_NEON_DATABASE_URL` (credential-free HTTPS URL) in Vercel + `.env.example`
+- [ ] Migration — `db/migrations/0001_desk_state.sql`; apply on a test branch first
+- [ ] RLS + deletion checks on the test branch — `db/test/rls.sql`
+- [ ] Never cache Neon calls in the service worker — `vite.config.ts` (lines 28-39)
 
 ### Phase 3: Client auth
-- [ ] Install supabase-js (current version) — `package.json`
-- [ ] Optional client — `src/sync/supabase.ts`
-- [ ] `account.exe` window — `src/account/AccountWindow.tsx`; register in `src/desktop/windowsReducer.ts` (line 1) and `src/desktop/widgets.ts` (lines 199-221)
+- [ ] Install `@neon/neon-js` (verify name/version) — `package.json`
+- [ ] Optional client — `src/sync/neon.ts`
+- [ ] `account.exe` — `src/account/AccountWindow.tsx`; register in `src/desktop/windowsReducer.ts` (line 1), `src/desktop/widgets.ts` (lines 199-221)
 - [ ] Tests — `src/account/AccountWindow.test.tsx`, `src/desktop/Desktop.test.tsx`
 
 ### Phase 4: Sync
-- [ ] Remote pull/push/delete — `src/sync/remote.ts` (+ `src/sync/remote.test.ts`)
-- [ ] Queue + debounce + push/pull + status — `src/sync/syncEngine.ts`
-- [ ] First sign-in decision + dialog — `src/sync/firstSignIn.ts`, `src/account/AccountWindow.tsx`
-- [ ] Mount for signed-in users — `src/sync/useSync.ts`, `src/App.tsx` (lines 8-20)
-- [ ] Taskbar status icon — `src/desktop/Taskbar.tsx` (line 48)
-- [ ] Sign out (keep / clear device); delete my account (confirm twice, RPC, sign out, offer to clear this device)
-- [ ] Tests — `src/sync/syncEngine.test.ts`, `src/sync/firstSignIn.test.ts`
+- [ ] Per-key merge — `src/sync/merge.ts` (+ test)
+- [ ] Remote pull/push/delete with versioned update — `src/sync/remote.ts` (+ test)
+- [ ] Engine + light schedule + status — `src/sync/syncEngine.ts` (+ test)
+- [ ] First sign-in — `src/sync/firstSignIn.ts` (+ test), dialog in `src/account/AccountWindow.tsx`
+- [ ] Mount — `src/sync/useSync.ts`, `src/App.tsx` (lines 8-20)
+- [ ] Taskbar status — `src/desktop/Taskbar.tsx` (line 48)
+- [ ] Sign out (keep / clear), delete my account (confirm twice)
 
-### Phase 5: Polish & Testing
+### Phase 5: Production + polish
+- [ ] Own Google OAuth client + consent screen (name, support email, privacy policy URL, `studylofi.vercel.app`); submit for verification
+- [ ] Trusted domains (production + preview wildcard); turn off "Allow Localhost" on production
+- [ ] Publish the privacy policy page; link it from About and the account window — `src/components/About/About.tsx`
 - [ ] Offline: queue survives reload, uploads on `online`
-- [ ] Two-device manual check on a Vercel preview (sign in on both, edit todos, feed pet)
-- [ ] About line on stored data — `src/components/About/About.tsx` (lines 6-19)
-- [ ] Update `docs/roadmap.md` (replace the "No login (dropped)" decision)
-- [ ] README: env vars + creating your own Supabase project for local work
+- [ ] Two-device check on a Vercel preview (todos, pets, coins)
+- [ ] Update `docs/roadmap.md` (replace "No login (dropped)"); README env setup
 
 ## Appendix
 
-- The client never sends data for keys outside the registry; the server whitelists too.
+- Neon docs used: auth flow, React quick start, OAuth setup, configure domains, production checklist, Data API overview/get-started/access control, JS SDK reference, Vercel integration overview (neon.com/docs, read 2026-11-27).
 - Coins/pets are client-authoritative by design (single player).
-- Free tier sources (Nov 2026, third-party summaries; verify on official pricing pages): Supabase https://dev.to/nayankyada/supabase-pricing-2026-free-tier-limits-compute-costs-when-to-upgrade-52af · Neon https://neon.com/docs/introduction/plans · Clerk https://isuptime.com/blog/clerk-pricing-2026 · Vercel Hobby https://www.natecue.com/en/learn/tech/serverless-functions-explained/
-- Storage keys keep the `studylofi.` prefix (see rename decision in `docs/roadmap.md`).
+- Storage keys keep the `studylofi.` prefix (rename decision in `docs/roadmap.md`).

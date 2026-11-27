@@ -119,9 +119,10 @@ After applying account data on first sign-in, reload once so the two init-only r
    begin
      if uid is null then raise exception 'not signed in'; end if;
      delete from public.desk_state where user_id = uid;
-     delete from neon_auth.session where "userId" = uid;
-     delete from neon_auth.account where "userId" = uid;
-     delete from neon_auth."user" where id = uid;
+     delete from neon_auth.member where "userId" = uid::uuid;
+     delete from neon_auth.session where "userId" = uid::uuid;
+     delete from neon_auth.account where "userId" = uid::uuid;
+     delete from neon_auth."user" where id = uid::uuid;
    end $$;
    revoke all on function public.delete_my_account() from public;
    grant execute on function public.delete_my_account() to authenticated;
@@ -226,7 +227,8 @@ Decided (2026-11-27): Neon Auth + Data API (Supabase provisioning failed); sign-
 - [ ] Neon Console: enable Auth (Managed Better Auth) and the Data API ("Use Neon Auth", grant public schema access)
 - [x] `.env.example` + local `.env.local` with `VITE_NEON_AUTH_URL`, `VITE_NEON_DATA_API_URL`
 - [ ] Same two vars in Vercel (Production, Preview, Development)
-- [ ] Migration — `db/migrations/0001_desk_state.sql`; apply on a test branch first
+- [x] Migration — `db/migrations/0001_desk_state.sql` applied on main, confirmed with `db/checks/0001_check.sql` (RLS on, policy "own row", grants only authenticated + owner)
+- [x] `db/migrations/0002_delete_my_account.sql` written (neon_auth ids are uuid, columns "userId"); not applied yet: test end to end on a branch once the account window exists
 - [ ] RLS + deletion checks on the test branch — `db/test/rls.sql`
 - [ ] Never cache Neon calls in the service worker — `vite.config.ts` (lines 28-39)
 

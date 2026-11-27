@@ -26,9 +26,9 @@ We use these details only to sign you in and to show who is signed in.
 - your to-do lists and sticky notes
 - your pets, coins and the items you bought for them
 - your settings: theme, font (including a custom font link if you added one), background scene, clock format, pomodoro lengths, temperature unit, radio mood, station, volume and favorite stations, your Spotify link if you added one, your video set and video wallpaper choice
-- game progress and best scores
+- game progress and best scores (including saved sudoku and Double Up games)
 
-**What we don't store, even with an account:** your weather location, the images you add, your window layout and where your pet is walking on screen. Those stay in your browser.
+**What we don't store, even with an account:** your weather location, the images you add, your Sketch drawing, your window layout and where your pet is walking on screen. Those stay in your browser.
 
 **Where it's stored:** with Neon, our database and sign-in provider (through Vercel), in the United States (AWS us-east-1). It's kept until you delete your account.
 

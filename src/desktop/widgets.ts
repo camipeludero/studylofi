@@ -13,6 +13,7 @@ import imagesIcon from "@/assets/icons/images.svg";
 import musicIcon from "@/assets/icons/music.svg";
 import pomodoroIcon from "@/assets/icons/pomodoro.svg";
 import quotesIcon from "@/assets/icons/quotes.svg";
+import sketchIcon from "@/assets/icons/sketch/pencil.svg";
 import settingsIcon from "@/assets/icons/settings.png";
 import todoIcon from "@/assets/icons/todo.svg";
 import videoIcon from "@/assets/icons/video.svg";
@@ -27,6 +28,7 @@ import Snake from "@/components/Games/snake/Snake";
 import Sudoku from "@/components/Games/sudoku/Sudoku";
 import Images from "@/components/Images/Images";
 import Quotes from "@/components/Quotes/Quotes";
+import Sketch from "@/components/Sketch/Sketch";
 import Weather from "@/components/Weather/Weather";
 import About from "@/components/About/About";
 import AccountWindow from "@/account/AccountWindow";
@@ -93,6 +95,17 @@ export const WIDGETS: Widget[] = [
     minSize: { width: 240, height: 200 },
     defaultPosition: (a) => ({ x: a.width * 0.5, y: a.height * 0.35 }),
     Component: Todo,
+  },
+  {
+    id: "sketch",
+    title: "sketch.exe",
+    label: "Sketch",
+    icon: sketchIcon,
+    menu: "widgets",
+    width: 460,
+    minSize: { width: 320, height: 300 },
+    defaultPosition: (a) => ({ x: a.width / 2 - 230, y: 40 }),
+    Component: Sketch,
   },
   {
     id: "pomodoro",

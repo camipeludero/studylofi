@@ -35,6 +35,6 @@ Six features, built one at a time (tests + commit each). All art and names origi
 - [x] Board with arrow keys, swipe and a touch pad; score, best tile, best score; game saved; own palette, no target tile — `DoubleUp.tsx` (+ test)
 
 ### Free-hand paint (`sketch.exe`, classic paint-program layout, original look)
-- [ ] Canvas with pencil, brush, eraser, fill, line, rectangle, ellipse, picker; color palette; brush sizes; undo
-- [ ] Save as PNG (download); drawing kept on this device (device-only key)
-- [ ] Tests for tool logic (flood fill, shapes)
+- [x] 256×192 pixel canvas with pencil, brush, eraser, fill, line, rectangle, ellipse, color picker; 24-color palette; 4 brush sizes; undo/redo (buttons + ctrl+z) — `src/components/Sketch/`
+- [x] Save as PNG (download); drawing kept on this device, run-length encoded (device-only `studylofi.sketch`)
+- [x] Tests for tool logic (flood fill, lines, shapes, storage) and the window

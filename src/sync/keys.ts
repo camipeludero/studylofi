@@ -56,6 +56,7 @@ export const DEVICE_KEYS = [
   "studylofi.pet.roam",
   "studylofi.weather.place", // where this device is
   "studylofi.pet", // legacy single pet, migrated into studylofi.pets
+  "studylofi.sketch", // drawings stay on the device, like images
   "studylofi.sync.meta", // which account this device syncs with + when each key changed
 ] as const;
 

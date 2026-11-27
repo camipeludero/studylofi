@@ -13,7 +13,7 @@ export default defineConfig({
       manifest: {
         name: "studylofi",
         short_name: "studylofi",
-        description: "A cozy retro desktop for studying: pomodoro, to-dos, lofi music and widgets.",
+        description: "A cozy retro desktop for studying and working: pomodoro, to-dos, lofi music and widgets.",
         theme_color: "#5b6a37",
         background_color: "#a9aa7c",
         display: "standalone",

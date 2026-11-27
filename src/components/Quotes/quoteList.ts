@@ -30,6 +30,12 @@ export const QUOTES = [
   "Quiet mind, steady hands.",
   "You're doing better than you think.",
   "Enthusiasm can change the whole day.",
+  "One email at a time.",
+  "Close a tab. Open your focus.",
+  "Ship the small thing first.",
+  "Clear desk, clear head.",
+  "Log off on time. The work will wait.",
+  "Good work is a lot of ordinary days.",
 ] as const;
 
 const DAY_MS = 86_400_000;

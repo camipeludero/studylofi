@@ -3,7 +3,7 @@ import { ITEM_IDS, ITEMS } from "./items";
 import { PixelArt } from "./PetSprite";
 import { buy, cleanWallet, EMPTY_WALLET, REWARDS, WALLET_KEY, type Wallet } from "./wallet";
 
-/** Things for the desktop, paid for with study coins. */
+/** Things for the desktop, paid for with focus coins. */
 export default function Shop() {
   const [raw, setWallet] = useLocalStorage<Wallet>(WALLET_KEY, EMPTY_WALLET);
   const wallet = cleanWallet(raw);
@@ -38,7 +38,7 @@ export default function Shop() {
         })}
       </ul>
       <p className="opacity-70">
-        earn coins by studying: {REWARDS.focus} per finished focus session, {REWARDS.todo} per task done, {REWARDS.daily} for visiting each day.
+        earn coins by focusing: {REWARDS.focus} per finished focus session, {REWARDS.todo} per task done, {REWARDS.daily} for visiting each day.
         things you buy appear on the desktop.
       </p>
     </div>

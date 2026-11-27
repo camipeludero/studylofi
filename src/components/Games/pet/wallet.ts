@@ -1,7 +1,7 @@
 import { readStorage, writeStorage } from "@/hooks/useLocalStorage";
 import { ITEMS, type ItemId } from "./items";
 
-/** Coins for the pet shop, earned by studying. */
+/** Coins for the pet shop, earned by focusing (studying or working). */
 export type Wallet = {
   coins: number;
   owned: ItemId[];

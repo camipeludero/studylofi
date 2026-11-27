@@ -5,7 +5,7 @@ export default function About() {
     <>
       <div className="min-h-0 flex-auto space-y-3 overflow-y-auto p-4 text-sm">
         <p className="text-base font-bold">studylofi</p>
-        <p>Pomodoro, to-dos and lofi ambience in one study/coding buddy.</p>
+        <p>Pomodoro, to-dos and lofi ambience in one cozy desktop, for studying and working.</p>
         <p>
           <a
             className="underline underline-offset-2"

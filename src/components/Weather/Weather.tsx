@@ -42,7 +42,7 @@ export default function Weather() {
   if (!place) {
     return (
       <div className="p-4">
-        <PlaceForm onPlace={setPlace} autoLocate prompt="Where are you studying today?" />
+        <PlaceForm onPlace={setPlace} autoLocate prompt="Where are you working from today?" />
       </div>
     );
   }

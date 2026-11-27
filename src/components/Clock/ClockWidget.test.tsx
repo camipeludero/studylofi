@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import App from "@/App";
 import { HOUR12_KEY } from "@/settings/AppearanceContext";
+import { CLOCK_DATE_KEY } from "@/settings/clockDate";
 
 vi.mock("@/components/Player/youtube", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/components/Player/youtube")>()),
@@ -35,5 +36,22 @@ describe("clock", () => {
     expect(screen.getByLabelText("Current time").textContent).not.toMatch(/AM|PM/);
     expect(document.querySelector("footer time")!.textContent).not.toMatch(/AM|PM/);
     expect(localStorage.getItem(HOUR12_KEY)).toBe("false");
+  });
+
+  it("date format and hiding the date apply to the clock widget", async () => {
+    render(<App />);
+    await openFromStart("Clock");
+    const clock = screen.getByRole("region", { name: "clock.exe" });
+    const today = new Date();
+    const pad = (n: number) => String(n).padStart(2, "0");
+
+    await openFromStart("Settings", true);
+    await userEvent.click(screen.getByRole("radio", { name: "2026-11-26" }));
+    expect(clock).toHaveTextContent(`${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`);
+
+    await userEvent.click(screen.getByRole("checkbox", { name: "show date" }));
+    expect(clock).not.toHaveTextContent(String(today.getFullYear()));
+    expect(screen.queryByRole("radiogroup", { name: "Date format" })).not.toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem(CLOCK_DATE_KEY)!)).toEqual({ format: "iso", show: false });
   });
 });

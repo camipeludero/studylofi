@@ -18,6 +18,7 @@ export const SYNCED_KEYS = [
   "studylofi.customFont",
   "studylofi.background",
   "studylofi.hour12",
+  "studylofi.clock.date",
   // tools
   "studylofi.pomodoro.lengths",
   "studylofi.radio.favorites",

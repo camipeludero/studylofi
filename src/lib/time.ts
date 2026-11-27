@@ -17,9 +17,22 @@ export const formatClock = (date: Date, { hour12, seconds, locale }: ClockOption
     ...(hour12 !== undefined && { hour12 }),
   });
 
-/** e.g. "Thu, Nov 26" */
-export const formatDate = (date: Date, locale?: string) =>
-  date.toLocaleDateString(locale, { weekday: "short", month: "short", day: "numeric" });
+export const DATE_FORMATS = ["short", "long", "mdy", "dmy", "iso"] as const;
+export type DateFormat = (typeof DATE_FORMATS)[number];
+
+/** "Thu, Nov 26" · "Thursday, November 26" · "11/26/2026" · "26/11/2026" · "2026-11-26" */
+export function formatDate(date: Date, format: DateFormat = "short", locale?: string) {
+  const [y, m, d] = [date.getFullYear(), pad(date.getMonth() + 1), pad(date.getDate())];
+  if (format === "mdy") return `${m}/${d}/${y}`;
+  if (format === "dmy") return `${d}/${m}/${y}`;
+  if (format === "iso") return `${y}-${m}-${d}`;
+  const long = format === "long";
+  return date.toLocaleDateString(locale, {
+    weekday: long ? "long" : "short",
+    month: long ? "long" : "short",
+    day: "numeric",
+  });
+}
 
 /** Media time: "4:05", or "1:02:03" past an hour. */
 export function formatDuration(totalSeconds: number) {

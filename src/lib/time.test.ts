@@ -32,7 +32,12 @@ describe("formatClock", () => {
   });
 
   it("formats the date", () => {
-    expect(formatDate(new Date(2026, 10, 26), "en-US")).toBe("Thu, Nov 26");
+    const d = new Date(2026, 10, 26);
+    expect(formatDate(d, "short", "en-US")).toBe("Thu, Nov 26");
+    expect(formatDate(d, "long", "en-US")).toBe("Thursday, November 26");
+    expect(formatDate(d, "mdy")).toBe("11/26/2026");
+    expect(formatDate(d, "dmy")).toBe("26/11/2026");
+    expect(formatDate(new Date(2026, 0, 5), "iso")).toBe("2026-01-05");
   });
 });
 

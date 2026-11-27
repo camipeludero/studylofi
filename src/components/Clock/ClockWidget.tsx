@@ -1,12 +1,14 @@
 import { useNow } from "@/hooks/useNow";
 import { formatClock, formatDate } from "@/lib/time";
 import { useAppearance } from "@/settings/AppearanceContext";
+import { useClockDate } from "@/settings/clockDate";
 import { WindowFooter } from "../Basic/Window";
 
 /** Big clock; sizes use cqi so it scales with the window (and fills focus mode). */
 export default function ClockWidget() {
   const now = useNow(1000);
   const { hour12 } = useAppearance();
+  const [date] = useClockDate();
 
   return (
     <>
@@ -18,7 +20,7 @@ export default function ClockWidget() {
         >
           {formatClock(now, { hour12 })}
         </time>
-        <p className="text-[clamp(0.875rem,4cqi,2.5rem)] text-ink">{formatDate(now)}</p>
+        {date.show && <p className="text-[clamp(0.875rem,4cqi,2.5rem)] text-ink">{formatDate(now, date.format)}</p>}
       </div>
       <WindowFooter />
     </>

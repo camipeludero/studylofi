@@ -87,7 +87,8 @@ export default function Todo() {
         />
         <div role="tabpanel" aria-label={active.name} className="flex min-h-0 flex-auto flex-col">
           {todos.length === 0 ? (
-            <div className="flex flex-col items-center gap-1 px-4 pt-6 pb-4 text-center">
+            // fills the space, so the new-task box sits at the bottom (also when maximized)
+            <div className="flex flex-auto flex-col items-center justify-center gap-1 px-4 pt-6 pb-4 text-center">
               <p className="font-bold">Nothing to do yet</p>
               <p className="text-xs opacity-70">Add your first task below</p>
             </div>

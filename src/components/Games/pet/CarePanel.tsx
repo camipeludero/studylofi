@@ -42,7 +42,7 @@ export default function CarePanel({ pet, effect, onAct, onGoodbye }: Props) {
 
   return (
     <>
-      <div className={`sunken relative mx-auto aspect-[5/4] w-full max-w-64 border-2 border-primary ${pet.asleep ? "bg-ink/80" : "bg-surface"}`}>
+      <div className={`sunken relative mx-auto aspect-[5/4] w-full max-w-[max(16rem,45cqmin)] border-2 border-primary ${pet.asleep ? "bg-ink/80" : "bg-surface"}`}>
         {bubble && (
           <div key={effect?.bubble ? effect.id : mood} data-bubble={bubble} className={`absolute top-[6%] right-[14%] w-[16%] ${effect?.bubble ? "pet-rise" : ""}`}>
             <PixelArt sprite={BUBBLES[bubble]} className="w-full" />

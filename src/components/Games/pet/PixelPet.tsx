@@ -69,7 +69,9 @@ export default function PixelPet() {
 
   return (
     <>
-      <div className="flex min-h-0 flex-auto flex-col gap-2 overflow-auto p-3 text-ink">
+      <div className="flex min-h-0 flex-auto flex-col overflow-auto p-3 text-ink">
+        {/* a centered column: maximized, it doesn't stretch across the whole screen */}
+        <div className="mx-auto my-auto flex w-full max-w-lg flex-col gap-2">
         <div className="flex items-center gap-1">
           <div className="flex min-w-0 flex-1 gap-1" role="tablist" aria-label="Your pets">
             {pets.list.map((p) => (
@@ -123,6 +125,7 @@ export default function PixelPet() {
           <input type="checkbox" className="accent-[var(--color-primary)]" checked={roamOn} onChange={(e) => setRoamOn(e.target.checked)} />
           pets live on the desktop (click toys to play)
         </label>
+        </div>
       </div>
       <WindowFooter>
         <span className="truncate" role="status">

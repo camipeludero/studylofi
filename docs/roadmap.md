@@ -1,4 +1,4 @@
-# studylofi roadmap
+# lofi desk roadmap (formerly studylofi)
 
 Source: Figma moodboard `studylofi` (moodboard, icons, themes, widgets, scenes, settings, wireframe pages).
 
@@ -172,6 +172,7 @@ Target experience (wireframe): a retro desktop. Themed wallpaper or original ani
 ## Decisions (2026-11-26)
 
 - Music = internet radio (`radio.exe`); video = YouTube (`video_player.exe`), independent; optional video wallpaper
+- (2026-11-27) For studying and working, not only studying; visible name is now "lofi desk". Storage keys keep the `studylofi.` prefix so saved data survives
 - Moss is the default theme
 - No login (dropped)
 - Use free lofi music + ambient sounds (CC0 / free license)

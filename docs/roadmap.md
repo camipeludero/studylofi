@@ -16,12 +16,12 @@ Target experience (wireframe): a retro desktop. Themed wallpaper or original ani
 | Settings window | tool toggles, themes, scenes | done: collapsible themes, scene, music, fonts, clock, weather, games, video |
 | Music player window | URL bar, video, progress + time, like, prev/play-pause/next, shuffle, fullscreen | done, split: `radio.exe` (internet radio, moods, favorites) + `video_player.exe` (YouTube, wallpaper) |
 | Pomodoro | pixel clock, play/reset, session/break steppers | done, scales into focus mode; pixel fonts via font picker |
-| Todo | checklist, add/clear, footer; ref: progress bar, multiple lists | done + empty state + progress bar; multiple lists deferred |
+| Todo | checklist, add/clear, footer; ref: progress bar, multiple lists | done: empty state, progress bar, multiple lists |
 | Images widget | `image.jpg` window (affirmation poster) | done |
 | Quotes widget | "Daily Fortune" quote card | done |
 | Weather widget | Start menu + settings | done |
 | Clock | taskbar clock + tool toggle | done (widget + 12/24h) |
-| Soundboard (ref) | ambient mixer with per-sound volume | next (Phase 5) |
+| Soundboard (ref) | ambient mixer with per-sound volume | dropped |
 | Spotify playlist (ref) | paste playlist URL, track list | done as an optional Spotify link (official embed) |
 | Games | minesweeper-style reference | done: Bee Sweeper, Pixel Paint, Snake, Block Drop |
 | Pixel icons + mascots | pixel icon set, frog mascots | icons done (Figma + pixelarticons + own); frog mascot dropped |
@@ -49,7 +49,9 @@ Target experience (wireframe): a retro desktop. Themed wallpaper or original ani
 - [x] Background scenes: default scene per theme, overridable; all original procedural canvas scenes (Phase 7)
 - [x] About credit links to GitHub
 - [x] Internet radio + optional Spotify link; YouTube in its own player
-- [x] Phase 6 games: Bee Sweeper, Pixel Paint, Snake, Block Drop, in Start > Games
+- [x] Phase 6 games: Bee Sweeper, Pixel Paint, Snake, Block Drop, in Start > Games, with options in Settings > games
+- [x] Original pixel snowflake favicon restored; app icons traced from it
+- [x] Todo: multiple lists
 
 ## Phase 1: desktop foundation ✅
 
@@ -103,14 +105,14 @@ Target experience (wireframe): a retro desktop. Themed wallpaper or original ani
 - [x] All four in Start > Widgets with Figma/pixelarticons icons
 - [x] Tests: daily quote picker, weather code → icon mapping, image store, widget flows with stubbed network/geolocation
 
-## Phase 5: upgrades to existing tools (next: soundboard)
+## Phase 5: upgrades to existing tools ✅
 
 - [x] Pomodoro: notifications on phase end, remaining time in tab title, Space to start/stop, persist lengths
 - [x] Todo: progress bar (n / total), hide progress, delete all (confirm click)
-- [ ] Todo: multiple lists (optional, deferred)
-- [ ] Soundboard window: ambient mixer (rain, fireplace, ocean, cafe, forest, wind) with per-sound volume; CC0 recordings found on BigSoundBank (to trim into ~1 min loops and preview)
+- [x] Todo: multiple lists (tabs, + to add, double-click or menu to rename, delete with confirm; old todos migrate into "today")
+- [~] Soundboard window: dropped (decided against)
 - [x] PWA: vite-plugin-pwa (auto-update), pixel app icon + generated sizes, offline app shell, cached fonts (verify with a production build)
-- [x] Tests for pomodoro, todo and radio upgrades (soundboard tests come with it)
+- [x] Tests for pomodoro, todo, lists and radio upgrades
 
 ## Music → internet radio (2026-11-26)
 
@@ -134,6 +136,8 @@ Target experience (wireframe): a retro desktop. Themed wallpaper or original ani
 - [x] Snake (`snake.exe`): eat hearts, speeds up, best score; arrows / WASD or on-screen pad, pauses when unfocused
 - [x] Block Drop (`block_drop.exe`): original falling-blocks puzzle (next piece, ghost, levels, best score, touch buttons)
 - [x] Start menu: games in their own Games ▸ submenu; each widget declares its menu group
+- [x] Pixel Paint: 4 more original pictures (mushroom, cassette, sleepy cat, rain cloud) and progress thumbnails in the picker
+- [x] Settings > games: Snake board size / speed / wrapping walls; Block Drop speed / landing outline
 - [x] Spotify link embed in the music window (done with the radio work)
 - [~] Pixel frog desktop pet: dropped (decided against)
 
@@ -156,9 +160,7 @@ Target experience (wireframe): a retro desktop. Themed wallpaper or original ani
 
 ## What's next
 
-- [ ] Phase 5 soundboard: ambient mixer with CC0 BigSoundBank recordings (rain, fireplace, ocean, cafe, forest, wind), trimmed into loops, previewed before adding
-- [ ] Todo: multiple lists (optional)
-- [ ] Ideas: more Pixel Paint pictures (or 32×32), Block Drop / Snake options in Settings > games (speed, board size)
+- Nothing planned; open for new ideas (e.g. bigger 32×32 Pixel Paint pictures, more games)
 
 ## Decisions (2026-11-26)
 

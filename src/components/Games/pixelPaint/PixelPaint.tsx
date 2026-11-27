@@ -56,8 +56,8 @@ export default function PixelPaint() {
   return (
     <>
       <div className="flex min-h-0 flex-auto flex-col gap-2 overflow-auto p-3 text-ink">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap gap-1" role="radiogroup" aria-label="Picture">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 flex-1 gap-1" role="radiogroup" aria-label="Picture">
             {PATTERNS.map((p) => (
               <button
                 key={p.id}
@@ -66,7 +66,7 @@ export default function PixelPaint() {
                 aria-checked={p.id === pattern.id}
                 aria-label={p.label}
                 title={p.label}
-                className={`bevel-btn size-9 border-2 border-primary p-0.5 text-ink ${p.id === pattern.id ? "bg-highlight" : "bg-surface"}`}
+                className={`bevel-btn aspect-square max-w-9 min-w-0 flex-1 border-2 border-primary p-0.5 text-ink ${p.id === pattern.id ? "bg-highlight" : "bg-surface"}`}
                 onClick={() => {
                   setPictureId(p.id);
                   setCode(1);
@@ -78,7 +78,7 @@ export default function PixelPaint() {
           </div>
           <button
             type="button"
-            className={SMALL_BTN}
+            className={`${SMALL_BTN} shrink-0`}
             aria-label="Clear picture"
             title="Start this picture over"
             onClick={() => setProgress((all) => ({ ...all, [pattern.id]: [] }))}

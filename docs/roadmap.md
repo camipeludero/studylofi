@@ -148,6 +148,7 @@ Target experience (wireframe): a retro desktop. Themed wallpaper or original ani
 
 - [x] Infrastructure: registry, theme defaults ("auto"), image + looping video layer, reduced-motion still, picker with credits
 - [x] moss: rainy arches (original, procedural); the third-party rainy window video was removed
+- [x] moss: chalk cliffs, original procedural coastal scene at 320x180 (white cliffs along a turquoise bay, downs with a footpath, meadow and gorse; surf, sea glints, gulls, wind in the grass); now the moss default, rainy arches stays in the picker
 - [x] rainy arches: original procedural canvas scene (rain, glass drops, lantern, fireflies); permission-free alternative to moss
 - [x] midnight: night harbor, original procedural canvas scene (stars, shooting star, drifting clouds, city lights, boat, pier lamps, water reflection)
 - [x] vaporwave: neon city, original procedural canvas scene (searchlights, glyph neon signs + ticker, flickering windows, flying cars); now the midnight default

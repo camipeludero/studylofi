@@ -1,10 +1,12 @@
 import duskWiresThumb from "@/assets/scenes/dusk-wires-thumb.png";
+import pinkSunsetThumb from "@/assets/scenes/pink-sunset-thumb.png";
 import neonCityThumb from "@/assets/scenes/neon-city-thumb.png";
 import nightHarborThumb from "@/assets/scenes/night-harbor-thumb.png";
 import rainyArchesThumb from "@/assets/scenes/rainy-arches-thumb.png";
 import { duskWires } from "@/components/Scenes/duskWires";
 import { neonCity } from "@/components/Scenes/neonCity";
 import { nightHarbor } from "@/components/Scenes/nightHarbor";
+import { pinkSunset } from "@/components/Scenes/pinkSunset";
 import { rainyWindow } from "@/components/Scenes/rainyWindow";
 import type { SceneRenderer } from "@/components/Scenes/SceneCanvas";
 import type { ThemeId } from "./themes";
@@ -34,6 +36,7 @@ export const BACKGROUNDS: Background[] = [
   { id: "night-harbor", label: "night harbor", scene: nightHarbor, thumb: nightHarborThumb },
   { id: "neon-city", label: "neon city", scene: neonCity, thumb: neonCityThumb },
   { id: "dusk-wires", label: "dusk wires", scene: duskWires, thumb: duskWiresThumb },
+  { id: "pink-sunset", label: "pink sunset", scene: pinkSunset, thumb: pinkSunsetThumb },
 ];
 
 export type BackgroundId = string;
@@ -45,7 +48,7 @@ export const BACKGROUND_KEY = "studylofi.background";
 /** Each theme's matching scene; falls back to its pattern until an image exists. */
 export const THEME_BACKGROUND: Record<ThemeId, BackgroundId> = {
   moss: "rainy-arches",
-  pink: "pattern",
+  pink: "pink-sunset",
   classic: "pattern",
   beige: "dusk-wires",
   midnight: "night-harbor",

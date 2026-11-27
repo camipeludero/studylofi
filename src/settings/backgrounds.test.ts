@@ -14,6 +14,10 @@ describe("backgrounds", () => {
     expect(resolveBackground("pattern", "moss").id).toBe("pattern");
   });
 
+  it("every canvas scene has a picker thumbnail", () => {
+    for (const b of BACKGROUNDS.filter((b) => b.scene)) expect(b.thumb, b.id).toBeTruthy();
+  });
+
   it("unknown ids fall back to the pattern", () => {
     expect(resolveBackground("deleted-scene", "midnight").id).toBe("pattern");
   });

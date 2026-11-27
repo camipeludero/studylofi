@@ -6,3 +6,4 @@
 | night-harbor-thumb.png (+ `src/components/Scenes/nightHarbor`) | night harbor | original, procedural (this project) | Drawn in code; no external assets. |
 | neon-city-thumb.png (+ `src/components/Scenes/neonCity`) | neon city | original, procedural (this project) | Drawn in code; no external assets. |
 | dusk-wires-thumb.png (+ `src/components/Scenes/duskWires`) | dusk wires | original, procedural (this project) | Drawn in code; no external assets. |
+| pink-sunset-thumb.png (+ `src/components/Scenes/pinkSunset`) | pink sunset | original, procedural (this project) | Drawn in code; no external assets. |

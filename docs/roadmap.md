@@ -51,7 +51,12 @@ Target experience (wireframe): a retro desktop. Themed wallpaper or original ani
 - [x] Internet radio + optional Spotify link; YouTube in its own player
 - [x] Phase 6 games: Bee Sweeper, Pixel Paint, Snake, Block Drop, in Start > Games, with options in Settings > games
 - [x] Original pixel snowflake favicon restored; app icons traced from it
-- [x] Todo: multiple lists
+- [x] Todo: multiple lists, edit tasks
+- [x] Pixel pets: adopt up to 4, care, coins from focus/todos, shop, pets live on the taskbar
+- [x] Optional accounts (Neon Auth + Data API): Google or email sign-in, desk syncs across devices; see `docs/accounts_PLAN.md`
+- [x] Clock: date format dropdown + show date toggle
+- [x] Settings: options with more than 2 choices use dropdowns (shared `Select`)
+- [x] Scene thumbnails show one image; minimal video set removed
 
 ## Phase 1: desktop foundation ✅
 
@@ -150,11 +155,11 @@ Target experience (wireframe): a retro desktop. Themed wallpaper or original ani
 ## Phase 7: more scenes (background art) ✅
 
 - [x] Infrastructure: registry, theme defaults ("auto"), image + looping video layer, reduced-motion still, picker with credits
-- [x] moss: rainy arches (original, procedural); the third-party rainy window video was removed
-- [x] moss: chalk cliffs, original procedural coastal scene at 320x180 (a row of white chalk cliffs seen side-on across a turquoise bay, grassy headland with gorse in front; cumulus, surf, sea glints, gulls, wind in the grass tufts); now the moss default, rainy arches stays in the picker
+- [x] moss: rainy arches (original, procedural), the moss default; the third-party rainy window video was removed
+- [x] moss: chalk cliffs, original procedural coastal scene at 320x180 (a row of white chalk cliffs seen side-on across a turquoise bay, grassy headland with gorse in front; cumulus, surf, sea glints, gulls, wind in the grass tufts); in the picker (moss default moved to rainy arches on 2026-11-27)
 - [x] rainy arches: original procedural canvas scene (rain, glass drops, lantern, fireflies); permission-free alternative to moss
-- [x] midnight: night harbor, original procedural canvas scene (stars, shooting star, drifting clouds, city lights, boat, pier lamps, water reflection)
-- [x] vaporwave: neon city, original procedural canvas scene (searchlights, glyph neon signs + ticker, flickering windows, flying cars); now the midnight default
+- [x] midnight: night harbor, original procedural canvas scene (stars, shooting star, drifting clouds, city lights, boat, pier lamps, water reflection); the midnight default
+- [x] vaporwave: neon city, original procedural canvas scene (searchlights, glyph neon signs + ticker, flickering windows, flying cars)
 - [x] vaporwave: vapor wave, original procedural great-wave scene at 320x180 (traced wave silhouette, outlined foam with curling claws + spray, sun reflection, scrolling striped sun, Mt Fuji, bobbing swells)
 - [x] beige: dusk wires, original procedural canvas scene (towering clouds, birds hopping between power lines, passing train, town lights)
 - [x] pink: pink sunset, original procedural canvas scene (streak clouds, sun glitter path, gulls, steaming mug, fairy lights)
@@ -167,14 +172,15 @@ Target experience (wireframe): a retro desktop. Themed wallpaper or original ani
 
 ## What's next
 
-- Nothing planned; open for new ideas (e.g. bigger 32×32 Pixel Paint pictures, more games)
+- Accounts: two-device sync check, delete my account (test `db/migrations/0002` on a branch), taskbar sync icon, production setup (own Google OAuth client, trusted domains, publish privacy policy)
+- Open for new ideas (e.g. bigger 32×32 Pixel Paint pictures, more games)
 
 ## Decisions (2026-11-26)
 
 - Music = internet radio (`radio.exe`); video = YouTube (`video_player.exe`), independent; optional video wallpaper
-- (2026-11-27) For studying and working, not only studying; visible name is now "studylofi". Storage keys keep the `studylofi.` prefix so saved data survives
+- (2026-11-27) For studying and working, not only studying. Name stays "studylofi" ("lofi desk" was tried and reverted: lofidesk.vercel.app is taken). Storage keys keep the `studylofi.` prefix so saved data survives
 - Moss is the default theme
-- No login (dropped)
+- (2026-11-27) Optional accounts, free tiers only: Neon Auth (Google + email) + Data API; the app stays fully usable without signing in
 - Use free lofi music + ambient sounds (CC0 / free license)
 - Scenes curated to match the app vibe
 - Games are in (Phase 6); all original names and art (no trademarked names or copied looks)

@@ -236,7 +236,9 @@ Decided (2026-11-27): Neon Auth + Data API (Supabase provisioning failed); sign-
 - [x] Install `@neon/neon-js` 0.10.2 — `package.json`
 - [x] Optional client, lazy-loaded — `src/sync/neon.ts`; sign-in wrapper `src/account/authApi.ts`
 - [x] `account.exe` (Google, email sign in / sign up / forgot / reset link) — `src/account/AccountWindow.tsx`; register in `src/desktop/windowsReducer.ts` (line 1), `src/desktop/widgets.ts` (lines 199-221)
-- [ ] Tests — `src/account/AccountWindow.test.tsx`, `src/desktop/Desktop.test.tsx`
+- [x] Tests — `src/account/AccountWindow.test.tsx` (sign in/up, reset, Google, first-sign-in choice, sign out keep/clear, offline)
+- [ ] Desktop test: Account entry only when configured — `src/desktop/Desktop.test.tsx`
+- [x] Sign-in verified live (Google, 2026-11-27)
 
 ### Phase 4: Sync
 - [x] Per-key merge — `src/sync/merge.ts` (+ test)

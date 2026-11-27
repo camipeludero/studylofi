@@ -5,10 +5,10 @@ Six features, built one at a time (tests + commit each). All art and names origi
 ## Batch 1
 
 ### Sticky notes (`notes.exe`, Start > Widgets)
-- [ ] Notes model: add / edit / recolor / delete, newest first — `src/components/Notes/notes.ts` (+ test)
-- [ ] Window: grid of colored notes, textarea each, color dots, delete — `src/components/Notes/Notes.tsx` (+ test)
-- [ ] Register widget + icon — `src/desktop/windowsReducer.ts`, `src/desktop/widgets.ts`, `src/assets/icons/notes.svg`
-- [ ] Synced key `studylofi.notes`
+- [x] Notes model: add / edit / recolor / delete, newest first — `src/components/Notes/noteLogic.ts` (+ test)
+- [x] Window: grid of colored notes, textarea each, color dots, delete — `src/components/Notes/Notes.tsx` (+ test)
+- [x] Register widget + icon — `src/desktop/windowsReducer.ts`, `src/desktop/widgets.ts`, `src/assets/icons/notes.svg`
+- [x] Synced key `studylofi.notes`
 
 ### To-do upgrades
 - [ ] Reorder tasks: drag, plus move up/down buttons for keyboard — `src/components/TodoList/todos.ts`, `TodoItem.tsx`

@@ -9,6 +9,7 @@ import pawIcon from "@/assets/icons/game/paw.svg";
 import snakeIcon from "@/assets/icons/game/snake.svg";
 import imagesIcon from "@/assets/icons/images.svg";
 import musicIcon from "@/assets/icons/music.svg";
+import notesIcon from "@/assets/icons/notes.svg";
 import pomodoroIcon from "@/assets/icons/pomodoro.svg";
 import quotesIcon from "@/assets/icons/quotes.svg";
 import settingsIcon from "@/assets/icons/settings.png";
@@ -22,6 +23,7 @@ import PixelPet from "@/components/Games/pet/PixelPet";
 import PixelPaint from "@/components/Games/pixelPaint/PixelPaint";
 import Snake from "@/components/Games/snake/Snake";
 import Images from "@/components/Images/Images";
+import Notes from "@/components/Notes/Notes";
 import Quotes from "@/components/Quotes/Quotes";
 import Weather from "@/components/Weather/Weather";
 import About from "@/components/About/About";
@@ -89,6 +91,17 @@ export const WIDGETS: Widget[] = [
     minSize: { width: 240, height: 200 },
     defaultPosition: (a) => ({ x: a.width * 0.5, y: a.height * 0.35 }),
     Component: Todo,
+  },
+  {
+    id: "notes",
+    title: "notes.exe",
+    label: "Sticky Notes",
+    icon: notesIcon,
+    menu: "widgets",
+    width: 340,
+    minSize: { width: 220, height: 200 },
+    defaultPosition: (a) => ({ x: a.width * 0.3, y: 48 }),
+    Component: Notes,
   },
   {
     id: "pomodoro",

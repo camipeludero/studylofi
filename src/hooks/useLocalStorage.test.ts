@@ -32,3 +32,30 @@ describe("useLocalStorage", () => {
     expect(result.current[0]).toBe(5);
   });
 });
+
+describe("useLocalStorage sync", () => {
+  it("keeps two instances with the same key in sync", () => {
+    const a = renderHook(() => useLocalStorage("shared", 1));
+    const b = renderHook(() => useLocalStorage("shared", 1));
+    act(() => a.result.current[1](5));
+    expect(b.result.current[0]).toBe(5);
+    act(() => b.result.current[1](7));
+    expect(a.result.current[0]).toBe(7);
+  });
+
+  it("ignores other keys", () => {
+    const a = renderHook(() => useLocalStorage("one", "x"));
+    const b = renderHook(() => useLocalStorage("two", "y"));
+    act(() => a.result.current[1]("z"));
+    expect(b.result.current[0]).toBe("y");
+  });
+
+  it("follows changes from other tabs", () => {
+    const a = renderHook(() => useLocalStorage("tabbed", 1));
+    act(() => {
+      localStorage.setItem("tabbed", "9");
+      window.dispatchEvent(new StorageEvent("storage", { key: "tabbed" }));
+    });
+    expect(a.result.current[0]).toBe(9);
+  });
+});

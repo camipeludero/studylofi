@@ -26,9 +26,9 @@ Six features, built one at a time (tests + commit each). All art and names origi
 ## Batch 2
 
 ### Sudoku (Start > Games)
-- [ ] Generator with a unique solution, 3 difficulties — `src/components/Games/sudoku/sudoku.ts` (+ test)
-- [ ] Board: select cell, number pad + keyboard, pencil notes, mistakes check, best times — `Sudoku.tsx` (+ test)
-- [ ] Difficulty dropdown in Settings > games
+- [x] Generator with a unique solution, 3 difficulties — `src/components/Games/sudoku/sudokuLogic.ts` (+ test)
+- [x] Board: select cell, number pad + keyboard, pencil notes, clashes marked, timer, best times, game saved — `Sudoku.tsx`, `sudokuGame.ts` (+ tests)
+- [x] Level dropdown in Settings > games
 
 ### Merge-tiles game (original name, the 2048 mechanic)
 - [ ] Slide + merge logic, spawn, win/lose — `src/components/Games/merge/` (+ test)

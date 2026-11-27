@@ -15,6 +15,8 @@ import {
 import { DIFFICULTY_KEY, isDifficulty } from "../Games/gameStorage";
 import { DIFFICULTIES, type Difficulty } from "../Games/sweeper";
 import Select from "../Basic/Select";
+import { LEVELS, type Level } from "../Games/sudoku/sudokuLogic";
+import { SUDOKU_LEVEL_KEY } from "../Games/sudoku/Sudoku";
 
 const HEADING = "tracking-wider text-primary uppercase";
 const CHECK = "accent-[var(--color-primary)]";
@@ -56,6 +58,8 @@ export default function GameSettings() {
   const snake = cleanSnake(snakeStored);
   const [blocksStored, setBlocks] = useLocalStorage<BlocksOptions>(BLOCKS_OPTIONS_KEY, BLOCKS_DEFAULTS);
   const blocks = cleanBlocks(blocksStored);
+  const [sudokuStored, setSudokuLevel] = useLocalStorage<Level>(SUDOKU_LEVEL_KEY, "easy");
+  const sudokuLevel: Level = LEVELS.includes(sudokuStored) ? sudokuStored : "easy";
 
   return (
     <div className="flex flex-col gap-3 text-xs">
@@ -119,6 +123,18 @@ export default function GameSettings() {
           />
           show where pieces land
         </label>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <p className={HEADING}>sudoku</p>
+        <Choice
+          title="level"
+          label="Sudoku level"
+          options={LEVELS}
+          value={sudokuLevel}
+          onChange={setSudokuLevel}
+          text={(l) => l}
+        />
       </div>
     </div>
   );

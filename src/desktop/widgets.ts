@@ -7,6 +7,7 @@ import bugIcon from "@/assets/icons/game/bug.svg";
 import brushIcon from "@/assets/icons/game/brush.svg";
 import pawIcon from "@/assets/icons/game/paw.svg";
 import snakeIcon from "@/assets/icons/game/snake.svg";
+import sudokuIcon from "@/assets/icons/game/sudoku.svg";
 import imagesIcon from "@/assets/icons/images.svg";
 import musicIcon from "@/assets/icons/music.svg";
 import pomodoroIcon from "@/assets/icons/pomodoro.svg";
@@ -21,6 +22,7 @@ import BlockDrop from "@/components/Games/blocks/BlockDrop";
 import PixelPet from "@/components/Games/pet/PixelPet";
 import PixelPaint from "@/components/Games/pixelPaint/PixelPaint";
 import Snake from "@/components/Games/snake/Snake";
+import Sudoku from "@/components/Games/sudoku/Sudoku";
 import Images from "@/components/Images/Images";
 import Quotes from "@/components/Quotes/Quotes";
 import Weather from "@/components/Weather/Weather";
@@ -188,6 +190,17 @@ export const WIDGETS: Widget[] = [
     minSize: { width: 240, height: 420 },
     defaultPosition: (a) => ({ x: a.width / 2 - 150, y: 32 }),
     Component: BlockDrop,
+  },
+  {
+    id: "sudoku",
+    title: "sudoku.exe",
+    label: "Sudoku",
+    icon: sudokuIcon,
+    menu: "games",
+    width: 340,
+    minSize: { width: 260, height: 420 },
+    defaultPosition: (a) => ({ x: a.width / 2 - 170, y: 24 }),
+    Component: Sudoku,
   },
   {
     id: "pet",

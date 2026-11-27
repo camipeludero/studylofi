@@ -42,6 +42,9 @@ export const SYNCED_KEYS = [
   "studylofi.snake.options",
   "studylofi.blocks.best",
   "studylofi.blocks.options",
+  "studylofi.sudoku.level",
+  "studylofi.sudoku.game",
+  "studylofi.sudoku.best",
 ] as const;
 
 /** Stay on this device: tied to the screen, the room or the moment. */

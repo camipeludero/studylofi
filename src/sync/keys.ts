@@ -1,0 +1,54 @@
+/**
+ * Which saved keys travel with an account (see docs/accounts_PLAN.md).
+ * Every `studylofi.*` key must be listed in exactly one of these; a test enforces it.
+ */
+
+/** Synced across signed-in devices: your stuff and your preferences. */
+export const SYNCED_KEYS = [
+  // todos
+  "studylofi.todo.lists",
+  "studylofi.todo.activeList",
+  "studylofi.todo.hideProgress",
+  // pets
+  "studylofi.pets",
+  "studylofi.pet.wallet",
+  // look
+  "studylofi.theme",
+  "studylofi.font",
+  "studylofi.customFont",
+  "studylofi.background",
+  "studylofi.hour12",
+  // tools
+  "studylofi.pomodoro.lengths",
+  "studylofi.radio.favorites",
+  "studylofi.radio.mood",
+  "studylofi.radio.spotify",
+  "studylofi.scene",
+  "studylofi.weather.unit",
+  // games
+  "studylofi.paint.picture",
+  "studylofi.paint.progress",
+  "studylofi.games.best",
+  "studylofi.games.difficulty",
+  "studylofi.snake.best",
+  "studylofi.snake.options",
+  "studylofi.blocks.best",
+  "studylofi.blocks.options",
+] as const;
+
+/** Stay on this device: tied to the screen, the room or the moment. */
+export const DEVICE_KEYS = [
+  "studylofi.windows", // layout depends on screen size
+  "studylofi.settings.open",
+  "studylofi.pet.roam",
+  "studylofi.radio.volume",
+  "studylofi.radio.station",
+  "studylofi.videoWallpaper",
+  "studylofi.weather.place", // where this device is
+  "studylofi.pet", // legacy single pet, migrated into studylofi.pets
+] as const;
+
+export type SyncedKey = (typeof SYNCED_KEYS)[number];
+
+const synced = new Set<string>(SYNCED_KEYS);
+export const isSynced = (key: string): key is SyncedKey => synced.has(key);

@@ -191,19 +191,18 @@ Tests:
 
 ## Open Questions
 
-- [ ] Weather place: device-only (current plan) or synced?
-- [ ] Privacy policy page needed once accounts exist; draft one?
+- [ ] Privacy policy: review the draft in `docs/privacy_policy_DRAFT.md`, then publish it at a public URL (Google sign-in needs one)
 - [ ] Recheck Supabase/Vercel free limits right before launch
 
-Decided (2026-11-27): Google is the only sign-in method (no GitHub, no email); account deletion is automatic and self-service.
+Decided (2026-11-27): Google is the only sign-in method (no GitHub, no email); account deletion is automatic and self-service; weather location stays device-only.
 
 ## Implementation Plan
 
 ### Phase 1: Foundation
-- [ ] Export `SYNC_EVENT` from `src/hooks/useLocalStorage.ts` (lines 3-26)
-- [ ] Switch pomodoro lengths to `writeStorage` — `src/components/Pomodoro/usePomodoro.ts` (lines 33-38)
-- [ ] Create synced key registry — `src/sync/keys.ts`
-- [ ] Tests for the registry — `src/sync/keys.test.ts`
+- [x] Export `SYNC_EVENT` from `src/hooks/useLocalStorage.ts` (lines 3-26)
+- [x] Switch pomodoro lengths to `writeStorage` — `src/components/Pomodoro/usePomodoro.ts` (lines 33-38)
+- [x] Create synced key registry — `src/sync/keys.ts`
+- [x] Tests for the registry — `src/sync/keys.test.ts` (scans the code: every `studylofi.*` key must be classified)
 
 ### Phase 2: Backend
 - [ ] Create a free Supabase project; enable the Google provider (Google Cloud OAuth client; needs your accounts)

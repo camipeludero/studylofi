@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
-/** Fired after a write so every hook instance using the same key stays in sync. */
-const SYNC_EVENT = "studylofi:storage";
+/** Fired after a write (detail = key) so hook instances, and account sync, see every change. */
+export const SYNC_EVENT = "studylofi:storage";
 
 function read<T>(key: string, fallback: T): T {
   try {

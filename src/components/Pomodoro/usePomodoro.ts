@@ -1,5 +1,6 @@
 import { useEffect, useReducer, useRef } from "react";
 import { earn, REWARDS } from "@/components/Games/pet/wallet";
+import { writeStorage } from "@/hooks/useLocalStorage";
 import { formatCountdown } from "@/lib/time";
 import bellSound from "@/sounds/bell.wav";
 import { createInitialState, getTimeLeft, pomodoroReducer, restoreLengths, type Phase } from "./pomodoroReducer";
@@ -30,13 +31,8 @@ export function usePomodoro() {
     return () => clearInterval(id);
   }, [isRunning]);
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(LENGTHS_KEY, JSON.stringify(state.lengths));
-    } catch {
-      // storage unavailable
-    }
-  }, [state.lengths]);
+  // through writeStorage so the change is announced (account sync listens)
+  useEffect(() => writeStorage(LENGTHS_KEY, state.lengths), [state.lengths]);
 
   // phase ended: bell + system notification
   useEffect(() => {

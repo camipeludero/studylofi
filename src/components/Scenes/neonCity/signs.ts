@@ -24,9 +24,7 @@ export function createSigns(seed = 71) {
   const signs: Sign[] = [
     { x: 6, y: 64, glyphs: word(7), vertical: false, marquee: 32, flicker: 0 },
     { x: 222, y: 70, glyphs: word(6), vertical: true, flicker: 0 },
-    { x: 92, y: 128, glyphs: word(4), vertical: false, flicker: 0 },
-    { x: 158, y: 130, glyphs: word(3), vertical: false, flicker: 0 },
-    { x: 26, y: 100, glyphs: word(3), vertical: true, flicker: 0 },
+    { x: 96, y: 132, glyphs: word(4), vertical: false, flicker: 0 },
   ];
   return (ctx: Ctx, t: number, dt: number) => {
     for (const s of signs) {

@@ -49,8 +49,8 @@ export function startNeonCity(canvas: HTMLCanvasElement, { animate = true } = {}
     ctx.fillRect(0, 0, W, H);
     ctx.drawImage(sky.canvas, 0, 0);
     stars(ctx, t);
-    clouds(ctx, t);
     drawBeams(ctx, t);
+    clouds(ctx, t);
     far!(ctx, t, dt);
     mid!(ctx, t, dt);
     traffic(ctx, dt);

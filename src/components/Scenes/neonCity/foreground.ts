@@ -1,6 +1,17 @@
 import { between, px, rng, type Ctx } from "../pixel";
 import { H, INK, PAPER, W, frame, lit } from "./layout";
 
+/** Lit window: paper with an ink cross mullion. Dark window: ink with a paper sill. */
+function pane(ctx: Ctx, x: number, y: number, w: number, h: number, on: boolean) {
+  if (!on) {
+    px(ctx, x - 1, y + h, PAPER, w + 2, 1);
+    return;
+  }
+  px(ctx, x, y, PAPER, w, h);
+  px(ctx, x + Math.floor(w / 2), y, INK, 1, h);
+  px(ctx, x, y + Math.floor(h / 2), INK, w, 1);
+}
+
 const ROOF = 50;
 
 /** Ink building with a paper outline on its exposed edges and a grid of framed windows. */
@@ -18,11 +29,7 @@ export function paintForeground(ctx: Ctx) {
   block(ctx, 0, ROOF + 2, 44, { right: true });
   px(ctx, 0, ROOF, PAPER, 46, 2);
   px(ctx, 0, ROOF + 1, INK, 45, 1);
-  for (let y = 78; y < H - 4; y += 9)
-    for (let x = 4; x < 38; x += 8) {
-      frame(ctx, x, y, 5, 6);
-      if (r() < 0.4) px(ctx, x + 1, y + 1, PAPER, 3, 2);
-    }
+  for (let y = 60; y < H - 4; y += 10) for (let x = 5; x < 38; x += 8) pane(ctx, x, y, 5, 6, r() < 0.55);
   frame(ctx, 8, ROOF - 7, 11, 7);
   for (let x = 10; x < 17; x += 2) px(ctx, x, ROOF - 5, PAPER, 1, 3);
   for (const x of [4, 40]) {
@@ -36,24 +43,15 @@ export function paintForeground(ctx: Ctx) {
     px(ctx, 205, y + 1, INK, 11, 1);
     px(ctx, 205, y - 6, PAPER, 12, 1);
     for (let x = 205; x < 217; x += 3) px(ctx, x, y - 6, PAPER, 1, 6);
-    for (let x = 220; x < W - 4; x += 7) frame(ctx, x, y - 10, 4, 6);
+    for (let x = 222; x < W - 4; x += 8) pane(ctx, x, y - 11, 5, 6, r() < 0.55);
   }
   frame(ctx, 228, 44, 16, 12);
   for (const y of [47, 51]) px(ctx, 229, y, PAPER, 14, 1);
   px(ctx, 226, 42, PAPER, 20, 2);
   for (const x of [230, 241]) px(ctx, x, 56, PAPER, 1, 2);
-  // low rooftops across the bottom
-  for (let x = 44; x < 216; ) {
-    const w = Math.round(between(r, 10, 26));
-    const top = Math.round(between(r, 146, 154));
-    block(ctx, x, top, w, { left: true });
-    if (r() < 0.5) frame(ctx, x + 3, top - 4, 5, 5);
-    x += w;
-  }
   // cables: ink line with a paper highlight so they read over light and dark towers
   for (const [x0, y0, x1, y1, sag] of [
-    [44, 96, 206, 104, 10],
-    [44, 112, 206, 118, 7],
+    [44, 108, 206, 114, 9],
   ] as const)
     for (let x = x0; x <= x1; x++) {
       const t = (x - x0) / (x1 - x0);
@@ -66,28 +64,32 @@ export function paintForeground(ctx: Ctx) {
 // cat on the left roof, seen from behind, watching the city
 const CAT = [
   ".P.....P.",
-  "PIP...PIP",
-  "PIIPPPIIP",
-  "PIIIIIIIP",
-  "PIIIIIIIP",
-  "PIIIIIIIP",
-  ".PIIIIIP.",
-  "PIIIIIIIP",
-  "PIIIIIIIP",
-  "PIIIIIIIP",
+  ".PP...PP.",
+  ".PPPPPPP.",
+  ".PPPPPPP.",
+  ".PPPPPPP.",
+  "..PPPPP..",
+  ".PPPPPPP.",
+  "PPPPPPPPP",
+  "PPPPPPPPP",
+  "PPPPPPPPP",
+  "PPPPPPPPP",
+  ".PPPPPPP.",
 ];
 const TAILS = [
-  [[9, 9], [10, 8], [11, 7], [11, 6], [12, 5]],
-  [[9, 9], [10, 9], [11, 8], [12, 8], [13, 7]],
-  [[9, 9], [10, 9], [11, 9], [12, 9], [13, 8]],
+  [[9, 11], [10, 11], [11, 10], [12, 9], [12, 8]],
+  [[9, 11], [10, 11], [11, 11], [12, 10], [13, 9]],
+  [[9, 11], [10, 11], [11, 11], [12, 11], [13, 10]],
 ] as const;
 
 /** Rooftop cat: solid paper silhouette; the tail swishes through three frames. */
 export function drawCat(ctx: Ctx, t: number) {
   const [x0, y0] = [24, ROOF - CAT.length];
+  // ear tips twitch now and then
+  const twitch = Math.floor(t * 0.7) % 5 === 0 && Math.floor(t * 8) % 2 === 0;
   CAT.forEach((row, y) =>
     [...row].forEach((c, x) => {
-      if (c === ".") return;
+      if (c === "." || (twitch && y === 0 && x === 7)) return;
       px(ctx, x0 + x, y0 + y, PAPER);
     }),
   );

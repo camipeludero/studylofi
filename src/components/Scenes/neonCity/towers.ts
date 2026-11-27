@@ -1,7 +1,7 @@
 import { between, px, rng, type Ctx, type Rng } from "../pixel";
-import { H, INK, PAPER } from "./layout";
+import { H, INK, PAPER, pattern } from "./layout";
 
-/** far = ink silhouette against the glow; dark = ink with paper outline; light = paper with ink detail. */
+/** far = dithered haze mass; dark = ink silhouette with a rim light; light = paper with ink detail. */
 export type Style = "far" | "dark" | "light";
 export type Tower = { x: number; w: number; top: number; style: Style; density: number; roof?: "antenna" | "pyramid" | "step" | "dome" };
 export type Light = { x: number; y: number; color: string; on: boolean };
@@ -9,13 +9,16 @@ export type Light = { x: number; y: number; color: string; on: boolean };
 function body(ctx: Ctx, t: Tower) {
   const { x, w, top, style } = t;
   if (style === "far") {
-    px(ctx, x, top, INK, w, H - top);
+    // distance = lighter: a 25% pattern with a solid roofline
+    pattern(ctx, x, top, w, H - top, 0.25);
     px(ctx, x, top, PAPER, w, 1);
     return;
   }
   if (style === "dark") {
-    px(ctx, x, top, PAPER, w, H - top);
-    px(ctx, x + 1, top + 1, INK, w - 2, H - top - 1);
+    // rim light on the roof and the moon-facing right edge only
+    px(ctx, x, top, INK, w, H - top);
+    px(ctx, x, top, PAPER, w, 1);
+    px(ctx, x + w - 1, top, PAPER, 1, H - top);
     return;
   }
   px(ctx, x, top, INK, w, H - top);
@@ -56,13 +59,14 @@ function roof(ctx: Ctx, t: Tower, blinkers: Light[]) {
  * (a few lit), so the city reads as clean blocks instead of scattered noise.
  */
 function windows(r: Rng, t: Tower, out: Light[]) {
+  if (t.style === "far") return;
   const color = t.style === "light" ? INK : PAPER;
-  const [ww, wh, sx, sy] = t.style === "light" ? [2, 2, 4, 4] : t.style === "far" ? [1, 1, 3, 3] : r() < 0.5 ? [1, 1, 2, 3] : [2, 1, 3, 3];
+  const [ww, wh, sx, sy] = t.style === "light" ? [2, 2, 4, 4] : r() < 0.5 ? [1, 2, 3, 4] : [2, 1, 4, 3];
   const busy = r() < t.density * 2;
-  const right = t.x + t.w - (t.style === "light" ? 5 : 2);
+  const right = t.x + t.w - (t.style === "light" ? 5 : 3);
   for (let y = t.top + 3; y + wh <= H - 2; y += sy)
     for (let x = t.x + 2; x + ww <= right; x += sx) {
-      if (r() > (busy ? 0.9 : 0.12)) continue;
+      if (r() > (busy ? 0.85 : 0.1)) continue;
       for (let j = 0; j < wh; j++) for (let i = 0; i < ww; i++) out.push({ x: x + i, y: y + j, color, on: true });
     }
 }
@@ -71,25 +75,24 @@ function row(r: Rng, from: number, to: number, w: [number, number], top: [number
   const out: Tower[] = [];
   for (let x = from; x < to; ) {
     const tw = Math.round(between(r, ...w));
-    const roofs = ["antenna", "step", "dome", undefined, undefined] as const;
+    const roofs = tw > 20 ? (["antenna", "step", undefined] as const) : (["antenna", "step", "dome", undefined, undefined] as const);
     out.push({ x, w: tw, top: Math.round(between(r, ...top)), style: r() < lightShare ? "light" : style, density, roof: roofs[Math.floor(r() * roofs.length)] });
     x += tw + Math.round(between(r, 0, 3));
   }
   return out;
 }
 
-/** Three depth rows plus landmarks under the searchlights. */
+/** Hazy far row, a mid row of silhouettes with two paper landmarks, and a near row. */
 export function cityPlan(seed = 61) {
   const r = rng(seed);
-  const far = row(r, -4, 260, [8, 18], [72, 106], "far", 0.18);
+  const far = row(r, -4, 260, [10, 20], [78, 100], "far", 0);
   const mid: Tower[] = [
-    ...row(r, -6, 262, [14, 26], [96, 122], "dark", 0.3, 0.3),
-    { x: 112, w: 12, top: 92, style: "dark", density: 0.4, roof: "step" },
-    { x: 140, w: 22, top: 84, style: "light", density: 0.35, roof: "pyramid" },
-    { x: 190, w: 14, top: 86, style: "dark", density: 0.3, roof: "antenna" },
-    { x: 54, w: 14, top: 72, style: "light", density: 0.3, roof: "dome" },
+    ...row(r, -6, 262, [16, 28], [100, 120], "dark", 0.3),
+    { x: 120, w: 22, top: 84, style: "light", density: 0.5, roof: "pyramid" },
+    { x: 62, w: 14, top: 90, style: "dark", density: 0.4, roof: "antenna" },
+    { x: 178, w: 16, top: 92, style: "light", density: 0.5, roof: "dome" },
   ];
-  const near = row(r, 40, 220, [18, 32], [122, 140], "dark", 0.25, 0.25);
+  const near = row(r, 40, 220, [26, 40], [126, 140], "dark", 0.3);
   return { far, mid, near, r };
 }
 

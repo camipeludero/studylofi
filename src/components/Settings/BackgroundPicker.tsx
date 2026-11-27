@@ -2,7 +2,7 @@ import { useAppearance } from "@/settings/AppearanceContext";
 import { BACKGROUNDS, THEME_BACKGROUND, findBackground, type BackgroundChoice } from "@/settings/backgrounds";
 
 const TILE =
-  "wallpaper grid size-12 place-items-center overflow-hidden border-2 border-border bg-cover bg-center [image-rendering:pixelated] outline-offset-2 group-hover:outline-2 group-hover:outline-highlight peer-checked:outline-3 peer-checked:outline-primary peer-focus-visible:outline-3 peer-focus-visible:outline-border";
+  "grid size-12 place-items-center overflow-hidden border-2 border-border bg-cover bg-center [image-rendering:pixelated] outline-offset-2 group-hover:outline-2 group-hover:outline-highlight peer-checked:outline-3 peer-checked:outline-primary peer-focus-visible:outline-3 peer-focus-visible:outline-border";
 
 /** Desktop background: follow the theme's scene, or pick one. */
 export default function BackgroundPicker() {
@@ -26,7 +26,11 @@ export default function BackgroundPicker() {
               checked={backgroundChoice === o.id}
               onChange={() => setBackgroundChoice(o.id)}
             />
-            <span aria-hidden="true" className={TILE} style={o.image ? { backgroundImage: `url(${o.image})` } : undefined} />
+            <span
+              aria-hidden="true"
+              className={`${TILE} ${o.image ? "" : "wallpaper"}`}
+              style={o.image ? { backgroundImage: `url(${o.image})` } : undefined}
+            />
             <span className="text-center text-xs">{o.label}</span>
           </label>
         ))}

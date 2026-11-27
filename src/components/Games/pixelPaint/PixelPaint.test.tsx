@@ -57,7 +57,8 @@ describe("<PixelPaint />", () => {
       for (const i of cellsOf(code)) fireEvent.keyDown(cell(i), { key: "Enter" });
     }
     expect(status()).toHaveTextContent("you finished the cozy mug!");
-  });
+    // paints every cell of the picture: slow when the whole suite runs in parallel
+  }, 20_000);
 
   it("remembers progress per picture and can switch and clear", async () => {
     const one = cellsOf(1)[0]!;

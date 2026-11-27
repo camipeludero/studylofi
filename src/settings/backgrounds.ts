@@ -1,18 +1,14 @@
-import bitGardenThumb from "@/assets/scenes/bit-garden-thumb.png";
 import chalkCliffsThumb from "@/assets/scenes/chalk-cliffs-thumb.png";
 import duskWiresThumb from "@/assets/scenes/dusk-wires-thumb.png";
 import hillTowerThumb from "@/assets/scenes/hill-tower-thumb.png";
 import pinkSunsetThumb from "@/assets/scenes/pink-sunset-thumb.png";
-import neonCityThumb from "@/assets/scenes/neon-city-thumb.png";
 import nightHarborThumb from "@/assets/scenes/night-harbor-thumb.png";
 import rainyArchesThumb from "@/assets/scenes/rainy-arches-thumb.png";
 import synthCityThumb from "@/assets/scenes/synth-city-thumb.png";
 import vaporWaveThumb from "@/assets/scenes/vapor-wave-thumb.png";
-import { bitGarden } from "@/components/Scenes/bitGarden";
 import { chalkCliffs } from "@/components/Scenes/chalkCliffs";
 import { duskWires } from "@/components/Scenes/duskWires";
 import { hillTower } from "@/components/Scenes/hillTower";
-import { neonCity } from "@/components/Scenes/neonCity";
 import { nightHarbor } from "@/components/Scenes/nightHarbor";
 import { pinkSunset } from "@/components/Scenes/pinkSunset";
 import { rainyWindow } from "@/components/Scenes/rainyWindow";
@@ -47,11 +43,9 @@ export const BACKGROUNDS: Background[] = [
   { id: "chalk-cliffs", label: "chalk cliffs", scene: chalkCliffs, thumb: chalkCliffsThumb },
   { id: "rainy-arches", label: "rainy arches", scene: rainyWindow, thumb: rainyArchesThumb },
   { id: "night-harbor", label: "night harbor", scene: nightHarbor, thumb: nightHarborThumb },
-  { id: "neon-city", label: "neon city", scene: neonCity, thumb: neonCityThumb },
   { id: "vapor-wave", label: "vapor wave", scene: vaporWave, thumb: vaporWaveThumb },
   { id: "dusk-wires", label: "dusk wires", scene: duskWires, thumb: duskWiresThumb },
   { id: "pink-sunset", label: "pink sunset", scene: pinkSunset, thumb: pinkSunsetThumb },
-  { id: "bit-garden", label: "1-bit garden", scene: bitGarden, thumb: bitGardenThumb },
 ];
 
 export type BackgroundId = string;
@@ -64,10 +58,10 @@ export const BACKGROUND_KEY = "studylofi.background";
 export const THEME_BACKGROUND: Record<ThemeId, BackgroundId> = {
   moss: "rainy-arches",
   pink: "pink-sunset",
-  classic: "bit-garden",
+  classic: "pattern",
   beige: "dusk-wires",
   midnight: "night-harbor",
-  vaporwave: "vapor-wave",
+  vaporwave: "synth-city",
 };
 
 export const findBackground = (id: BackgroundId) => BACKGROUNDS.find((b) => b.id === id);

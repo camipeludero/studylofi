@@ -1,29 +1,37 @@
 /** Scene size (art pixels), 16:9 like vapor wave. */
 export const W = 320;
 export const H = 180;
-export const HORIZON = 80;
+export const HORIZON = 78;
+/** Where the line of cliffs vanishes into the distance. */
+export const X0 = 118;
 
-/** Grass edge along the cliff top: land lies right of it. Swings toward the viewer. */
-export const edge = (y: number) => 204 - (y - HORIZON) * 0.3 + 2 * Math.sin(y * 0.2);
-/** Width of the white cliff face: grows toward the viewer, with sharp peaks between the dips. */
-export const faceW = (y: number) => (4 + (y - HORIZON) * 0.78) * (0.62 + 0.38 * Math.abs(Math.sin(y * 0.11)));
-/** Where the cliff face meets the shingle. */
-export const beach = (y: number) => edge(y) - faceW(y);
-/** Skyline of the downs above the cliffs, rising to the right. */
-export const downs = (x: number) => HORIZON - 2 - (x - 204) * 0.1 - 2 * Math.sin(x * 0.04);
-/** Top of the foreground meadow. */
-export const meadow = (x: number) => 150 + 0.05 * (x - 160) + 4 * Math.sin(x * 0.025 + 1);
+const far = (x: number) => Math.max(0, x - X0);
+/** Sister phase: each whole number is one hump; humps get narrower with distance. */
+const phase = (x: number) => 4 * Math.log(1 + far(x) / 40);
+/** 0 in a dip between two cliffs, 1 on top of a hump (rounded tops, sharp V dips). */
+export const hump = (x: number) => Math.sin(Math.PI * (phase(x) % 1)) ** 0.5;
+/** 0..1 across one sister, left to right. */
+export const across = (x: number) => phase(x) % 1;
+
+/** Top of the white face (where the grass cap ends). */
+export const top = (x: number) => 77 - far(x) * 0.07 + (1 + far(x) * 0.07) * (1 - hump(x));
+/** Foot of the face (where it meets the shingle). */
+export const bottom = (x: number) => 79 + far(x) * 0.22;
+/** Skyline of the downs behind the cliffs: follows the humps, rising toward the viewer. */
+export const skyline = (x: number) => top(x) - (2 + far(x) * 0.05 * (0.4 + 0.6 * hump(x))) - far(x) * 0.02;
+/** Top of the foreground headland the viewer stands on. */
+export const meadow = (x: number) => 146 + (x / W) * 22 + 3 * Math.sin(x * 0.03);
 
 /** Sky ramp, zenith to horizon. */
 export const SKY = ["#1d55c8", "#2a66d0", "#3a78d6", "#4f8bdc", "#67a0e2", "#86b6e8", "#a6c9ee"] as const;
-/** Sea ramp: deep far water to turquoise shallows. */
+/** Sea ramp: deep far water to turquoise chalky shallows. */
 export const SEA = ["#1a3f8f", "#1d55a8", "#2070b8", "#2590b8", "#30aab0", "#58c2a6"] as const;
-/** Grass ramp, sunlit and far to shaded and near. */
-export const GRASS = ["#c9c77a", "#a9aa5c", "#8a9a44", "#6d7f36", "#56682c", "#435224", "#344019"] as const;
+/** Grass ramp, sunlit to shaded. */
+export const GRASS = ["#d2cf86", "#b3b562", "#93a24a", "#76883a", "#5c6e2e", "#465624", "#33401a"] as const;
 /** Cloud ramp [shadow, body, lit, rim]. */
-export const CLOUD = ["#9db4dc", "#d4e0f2", "#eef3fb", "#ffffff"] as const;
-/** Haze bank on the horizon, top to bottom. */
-export const HAZE = ["#d3e0f3", "#b9cdea", "#9fb8e0"] as const;
+export const CLOUD = ["#a9bde2", "#d6e2f3", "#eef3fb", "#ffffff"] as const;
+/** Distant haze puffs on the horizon [shadow, body, lit]. */
+export const HAZE = ["#9fb8e0", "#b9cdea", "#d3e0f3"] as const;
 
 export const C = {
   horizon: "#86aee0",
@@ -34,13 +42,13 @@ export const C = {
   pebble: "#a39784",
   foam: "#ffffff",
   glint: "#ffffff",
-  path: "#a8936a",
-  pathShade: "#86744f",
   bush: "#2e3a1c",
-  bushLit: "#435224",
+  bushMid: "#3e4d22",
+  bushLit: "#5c6e2e",
   gorse: "#e8c84a",
   flower: "#f3e3a3",
-  windGrass: "#e6d98a",
+  tuft: "#a9b25a",
+  tuftLit: "#d2cf86",
   gull: "#f4f6fb",
   gullShade: "#8a97ad",
 } as const;

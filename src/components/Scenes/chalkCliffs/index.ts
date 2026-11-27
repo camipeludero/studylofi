@@ -1,14 +1,14 @@
 import { layer } from "../pixel";
 import type { SceneRenderer } from "../SceneCanvas";
-import { createWind, paintLand } from "./land";
+import { createTufts, paintLand } from "./land";
 import { H, W } from "./layout";
 import { createGlints, drawSurf, paintSea } from "./sea";
 import { createClouds, createGulls, paintSky } from "./sky";
 
 /**
- * Original procedural coastal scene: white chalk cliffs curving away along a turquoise bay,
- * grassy downs with a footpath, a meadow and gorse in front; drifting clouds, lapping surf,
- * sea glints, gulls and wind in the grass.
+ * Original procedural coastal scene: a row of white chalk cliffs seen side-on across a bay,
+ * shrinking into the distance, with downs and a footpath on top; a grassy headland with
+ * gorse in front. Drifting cumulus, lapping surf, sea glints, gulls and wind in the tufts.
  */
 export function startChalkCliffs(canvas: HTMLCanvasElement, { animate = true } = {}) {
   const ctx = canvas.getContext("2d")!;
@@ -21,7 +21,7 @@ export function startChalkCliffs(canvas: HTMLCanvasElement, { animate = true } =
   const clouds = createClouds();
   const glints = createGlints();
   const gulls = createGulls();
-  const wind = createWind();
+  const tufts = createTufts();
 
   const frame = (t: number) => {
     ctx.drawImage(sky.canvas, 0, 0);
@@ -31,7 +31,7 @@ export function startChalkCliffs(canvas: HTMLCanvasElement, { animate = true } =
     drawSurf(ctx, t);
     ctx.drawImage(land.canvas, 0, 0);
     gulls(ctx, t);
-    wind(ctx, t);
+    tufts(ctx, t);
   };
 
   frame(2);

@@ -1,55 +1,62 @@
-import { between, paintPixels, px, ramp, rng, type Ctx } from "../pixel";
-import { C, H, HORIZON, SEA, W, beach } from "./layout";
+import { between, hash, paintPixels, px, ramp, rng, type Ctx } from "../pixel";
+import { C, H, HORIZON, SEA, W, X0, bottom } from "./layout";
 
-/** Shingle strip width at row y: wider toward the viewer. */
-export const shingleW = (y: number) => 1 + Math.round((y - HORIZON) * 0.04);
+/** Shingle strip height under the cliffs at x: thicker toward the viewer. */
+export const shingle = (x: number) => 1 + Math.round(Math.max(0, x - X0) * 0.012);
 
-/** Sea colour: deeper far away, turquoise in the shallows along the beach. */
+/**
+ * Sea: deep blue far away, lighter toward the viewer, turquoise where chalk clouds the water
+ * at the cliff foot; sparse lighter wave dashes spaced out by perspective.
+ */
 function seaAt(x: number, y: number) {
-  const shore = Math.max(0, 1 - (beach(y) - shingleW(y) - x) / 46);
-  return ramp(SEA, 0.12 + 0.45 * ((y - HORIZON) / (H - HORIZON)) + 0.45 * shore ** 1.5, x, y);
+  const depth = (y - HORIZON) / (H - HORIZON);
+  const below = x > X0 ? y - bottom(x) - shingle(x) : 99;
+  const chalky = below >= 0 ? Math.max(0, 1 - below / 16) : 0;
+  let t = 0.1 + 0.45 * depth + 0.42 * chalky;
+  const dash = Math.round(3 + depth * 9);
+  if (y % 2 === 0 && hash(Math.floor((x + y * 3) / dash), y) < 0.07) t += 0.18;
+  return ramp(SEA, t, x, y);
 }
 
-/** Sea, a distant headland on the horizon, and the shingle beach under the cliffs. */
+/** Sea, a far headland on the horizon, and the shingle at the cliff foot. */
 export function paintSea(ctx: Ctx) {
   paintPixels(ctx, 0, HORIZON, W, H - HORIZON, (x, y) => {
-    const b = beach(y);
-    if (x >= b) return null;
-    if (x >= b - shingleW(y)) return (x * 7 + y * 3) % 5 === 0 ? C.pebble : C.shingle;
     if (y === HORIZON) return C.horizon;
+    if (x > X0) {
+      const b = bottom(x);
+      if (y < b) return null;
+      if (y < b + shingle(x)) return hash(x, y) < 0.25 ? C.pebble : C.shingle;
+    }
     return seaAt(x, y);
   });
-  // far headland: green cap over a thin white cliff
-  for (let x = 92; x < 150; x++) {
-    const k = (x - 92) / 58;
-    const top = HORIZON - Math.round(2 + 3 * Math.sin(k * Math.PI) ** 0.6);
-    px(ctx, x, top, "#7a8f4a", 1, HORIZON - top - 1);
-    if (k > 0.15) px(ctx, x, HORIZON - 2, x % 4 ? C.chalk : C.chalkShade, 1, 2);
+  // far headland across the bay: green cap over a thin white cliff
+  for (let x = 54; x < 104; x++) {
+    const k = (x - 54) / 50;
+    const t = HORIZON - Math.round(1 + 3 * Math.sin(k * Math.PI) ** 0.6);
+    px(ctx, x, t, "#7a8f4a", 1, HORIZON - t - 1);
+    if (k > 0.2 && k < 0.9) px(ctx, x, HORIZON - 1, x % 4 ? C.chalk : C.chalkShade, 1, 1);
   }
 }
 
-/** Surf lapping the shingle: a foam line that swells and draws back, and a broken outer line. */
+/** Surf along the cliff foot: a foam line that swells and draws back, with a broken outer line. */
 export function drawSurf(ctx: Ctx, t: number) {
   const step = Math.floor(t * 3);
-  for (let y = HORIZON + 2; y < H; y++) {
-    const edgeX = Math.round(beach(y)) - shingleW(y);
-    const near = (y - HORIZON) / (H - HORIZON);
-    const swell = Math.round((Math.sin(step * 0.7 - y * 0.12) + 1) * (0.5 + near));
-    px(ctx, edgeX - 1 - swell, y, C.foam, 1 + swell, 1);
-    const out = edgeX - 4 - Math.round(near * 4) - ((step + y) % 3);
-    if ((y + step) % 4 < 2) px(ctx, out, y, C.foam, 1 + Math.round(near * 2), 1);
+  for (let x = X0 + 2; x < W; x++) {
+    const near = (x - X0) / (W - X0);
+    const y = Math.round(bottom(x)) + shingle(x);
+    const swell = Math.round((Math.sin(step * 0.7 - x * 0.09) + 1) * (0.4 + near));
+    px(ctx, x, y, C.foam, 1, 1 + swell);
+    if ((x + step * 2) % 7 < 3) px(ctx, x, y + 3 + Math.round(near * 3) + (step % 2), C.foam);
   }
 }
 
-/** Sun glints on the water, stepping on and off. */
+/** Sun glints on the open water, stepping on and off. */
 export function createGlints(seed = 421) {
   const r = rng(seed);
-  const glints = Array.from({ length: 40 }, () => {
-    const y = Math.round(between(r, HORIZON + 2, H - 10));
-    return { x: Math.round(between(r, 0, beach(y) - 14)), y, p: r() * 10, s: between(r, 0.6, 1.4) };
-  });
+  const glints = Array.from({ length: 40 }, () => ({ x: Math.round(between(r, 0, W)), y: Math.round(between(r, HORIZON + 2, H - 20)), p: r() * 10, s: between(r, 0.6, 1.4) }));
   return (ctx: Ctx, t: number) => {
     for (const g of glints) {
+      if (g.x > X0 && g.y < bottom(g.x) + 4) continue;
       const f = Math.floor(t * g.s * 2 + g.p) % 5;
       if (f === 0) px(ctx, g.x, g.y, C.glint, 2, 1);
       else if (f === 1) px(ctx, g.x, g.y, C.glint);

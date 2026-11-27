@@ -4,53 +4,55 @@ import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useNow } from "@/hooks/useNow";
 import { useGameLoop } from "../useGameLoop";
 import { ITEMS, type ItemId } from "./items";
-import { catchUp, cuddle, isPet, moodOf, PET_KEY, stageOf, type Pet } from "./petLogic";
+import { catchUp, cuddle, feed, moodOf, play, rest, stageOf, type Pet } from "./petLogic";
+import { usePets } from "./pets";
 import PetSprite, { PixelArt } from "./PetSprite";
-import { startRoam, stepRoam, type Floor, type Roam } from "./roam";
+import { clickToy, startWorld, stepWorld, type Floor, type Goal, type World } from "./roam";
 import { BUBBLES, PET_SPRITES } from "./sprites";
 import { cleanWallet, earn, REWARDS, today, WALLET_KEY } from "./wallet";
 
 export const ROAM_KEY = "studylofi.pet.roam";
-/** screen px per sprite pixel */
+/** screen px per sprite pixel (pets) */
 const CELL = 4;
 const TICK = 100;
 const widthOf = (id: ItemId) => ITEMS[id].sprite.rows[0]!.length * ITEMS[id].cell;
+const TOY_HINT: Partial<Record<ItemId, string>> = {
+  bowl: "fill the food bowl",
+  ball: "kick the ball",
+  cushion: "call a pet to the cushion",
+  plant: "water the plant",
+};
 
-/** The pet walking along the top of the taskbar, with the things you bought it. */
+/** Your pets walking along the top of the taskbar, with the things you bought them. */
 export default function DesktopPet() {
-  const [stored, setStored] = useLocalStorage<Pet | null>(PET_KEY, null);
+  const { pets } = usePets();
   const [roamOn] = useLocalStorage<boolean>(ROAM_KEY, true);
-  if (!roamOn || !isPet(stored)) return null;
-  return <Roamer stored={stored} setStored={setStored} />;
+  if (!roamOn || pets.list.length === 0) return null;
+  return <Floor />;
 }
 
-function Roamer({ stored, setStored }: { stored: Pet; setStored: (p: Pet) => void }) {
+function Floor() {
   const { dispatch } = useWindowManager();
+  const { pets, update } = usePets();
   const [walletRaw] = useLocalStorage<unknown>(WALLET_KEY, null);
   const owned = new Set(cleanWallet(walletRaw).owned);
   const now = useNow(30_000);
   const layer = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
-  const [roam, setRoam] = useState<Roam | null>(null);
-  const [hearts, setHearts] = useState(0);
+  const [world, setWorld] = useState<World | null>(null);
+  const [hearts, setHearts] = useState<{ id: string; t: number } | null>(null);
+  const [wiggle, setWiggle] = useState(0);
 
-  const pet = catchUp(stored, now.getTime());
-  const { scale } = stageOf(pet);
-  const petW = Math.round(20 * CELL * scale);
-  const spot = (id: ItemId) => (owned.has(id) ? Math.round(ITEMS[id].spot * width) : undefined);
-  const center = (id: ItemId) => {
-    const x = spot(id);
-    return x === undefined ? undefined : x + (widthOf(id) - petW) / 2;
-  };
+  const live = pets.list.map((p) => catchUp(p, now.getTime()));
+  const petW = (p: Pet) => Math.round(24 * CELL * stageOf(p).scale);
+  const at = (id: ItemId) => (owned.has(id) ? { x: Math.round(ITEMS[id].spot * width), w: widthOf(id) } : undefined);
   const floor: Floor = {
     width,
-    petW,
-    asleep: pet.asleep,
-    house: center("house"),
-    cushion: center("cushion"),
-    bowl: center("bowl"),
+    pets: live.map((p) => ({ id: p.id!, asleep: p.asleep, full: p.stats.full, w: petW(p), fedAt: p.fedAt })),
+    house: at("house"),
+    cushion: at("cushion"),
+    bowl: at("bowl"),
     ball: owned.has("ball"),
-    fedAt: pet.fedAt,
   };
 
   // the floor is as wide as the desktop
@@ -62,75 +64,111 @@ function Roamer({ stored, setStored }: { stored: Pet; setStored: (p: Pet) => voi
     return () => ro.disconnect();
   }, []);
 
-  // a coin for showing up each day
+  // coins for showing up each day
   const day = today(now.getTime());
   useEffect(() => earn(REWARDS.daily, `daily:${day}`), [day]);
 
-  useGameLoop(width > 0, TICK, () =>
-    setRoam((r) => stepRoam(r ?? { ...startRoam(width), ate: stored.fedAt }, floor, TICK)),
-  );
+  useGameLoop(width > 0, TICK, (t) => {
+    const { world: next, events } = stepWorld(world ?? startWorld(width), floor, TICK);
+    setWorld(next);
+    for (const e of events) {
+      const action = e.kind === "ate" ? feed : e.kind === "played" ? play : rest;
+      update(e.id, (p) => ({ ...action(catchUp(p, t)).pet, at: t }));
+    }
+  });
 
   useEffect(() => {
     if (!hearts) return;
-    const t = setTimeout(() => setHearts(0), 1400);
+    const t = setTimeout(() => setHearts(null), 1400);
     return () => clearTimeout(t);
   }, [hearts]);
 
-  const r = roam;
-  const mood = moodOf(pet);
-  const sitting = r?.action === "sit";
-  const home = r?.action === "home";
-  const bubble = hearts ? "heart" : mood === "hungry" ? "apple" : mood === "sad" ? "cloud" : null;
+  const toy = (id: ItemId) => {
+    if (!world) return;
+    if (id === "plant") return setWiggle((n) => n + 1);
+    if (id === "bowl" || id === "ball" || id === "cushion") setWorld(clickToy(world, floor, id as Goal));
+  };
 
-  const item = (id: ItemId, x: number | undefined, front = false) =>
-    x === undefined ? null : (
-      <div key={id} data-item={id} className={`absolute bottom-0 ${front ? "z-10" : ""}`} style={{ left: x, width: widthOf(id) }}>
-        <PixelArt sprite={ITEMS[id].sprite} className="block w-full" />
+  const item = (id: ItemId, x: number | undefined, front = false) => {
+    if (x === undefined) return null;
+    const sprite = id === "bowl" && !world?.bowlFull ? { ...ITEMS.bowl.sprite, rows: ITEMS.bowl.sprite.rows.map((r, i) => (i === 0 ? r.replace(/f/g, ".") : r)) } : ITEMS[id].sprite;
+    const hint = TOY_HINT[id];
+    const style = { left: x, width: widthOf(id) };
+    const art = <PixelArt sprite={sprite} className="block w-full" />;
+    return hint ? (
+      <button
+        key={id}
+        type="button"
+        data-item={id}
+        aria-label={hint}
+        title={hint}
+        className={`pointer-events-auto absolute bottom-0 cursor-pointer ${front ? "z-10" : ""}`}
+        style={style}
+        onClick={() => toy(id)}
+      >
+        <div key={id === "plant" ? wiggle : undefined} className={id === "plant" && wiggle ? "pet-wiggle" : ""}>
+          {art}
+        </div>
+      </button>
+    ) : (
+      <div key={id} data-item={id} className={`absolute bottom-0 ${front ? "z-10" : ""}`} style={style}>
+        {art}
       </div>
     );
+  };
 
   return (
-    <div ref={layer} className="pointer-events-none absolute inset-x-0 bottom-0 z-[900] h-32" aria-label="Desktop pet" role="group">
-      {width > 0 && r && (
+    <div ref={layer} className="pointer-events-none absolute inset-x-0 bottom-0 z-[900] h-32" aria-label="Desktop pets" role="group">
+      {width > 0 && world && (
         <>
-          {item("plant", spot("plant"))}
-          {item("cushion", spot("cushion"))}
-          {item("bowl", spot("bowl"))}
-          {owned.has("ball") && item("ball", r.ballX)}
+          {item("plant", at("plant")?.x)}
+          {item("cushion", at("cushion")?.x)}
+          {item("bowl", at("bowl")?.x)}
+          {owned.has("ball") && item("ball", world.ball.x)}
           {/* the house is drawn in front, so a pet at home is inside it */}
-          {item("house", spot("house"), true)}
-          {home && (
-            <span className="absolute z-10 text-xs text-ink" style={{ left: (spot("house") ?? 0) + widthOf("house") * 0.75, bottom: widthOf("house") * 0.9 }}>
+          {item("house", at("house")?.x, true)}
+          {live.some((p) => world.pets[p.id!]?.action === "home") && at("house") && (
+            <span className="absolute z-10 text-xs text-ink" style={{ left: at("house")!.x + widthOf("house") * 0.75, bottom: widthOf("house") * 0.9 }}>
               z Z
             </span>
           )}
-          {!home && (
-            <button
-              type="button"
-              className="pointer-events-auto absolute cursor-pointer"
-              style={{ left: r.x, width: petW, bottom: sitting ? 2 * ITEMS.cushion.cell : 0 }}
-              aria-label={`${pet.name}: ${pet.asleep ? "sleeping" : mood}. Click to pet, double-click to open`}
-              title={pet.name}
-              onClick={() => {
-                const t = Date.now();
-                setStored({ ...cuddle(catchUp(stored, t)).pet, at: t });
-                setHearts(t);
-              }}
-              onDoubleClick={() => dispatch({ type: "open", id: "pet" })}
-            >
-              {bubble && (
-                <div key={hearts || bubble} className={`absolute -top-5 left-1/2 w-5 ${hearts ? "pet-rise" : ""}`}>
-                  <PixelArt sprite={BUBBLES[bubble]} className="block w-full" />
+          {live.map((pet) => {
+            const r = world.pets[pet.id!];
+            if (!r || r.action === "home") return null;
+            const mood = moodOf(pet);
+            const loved = hearts?.id === pet.id;
+            const bubble = loved ? "heart" : mood === "hungry" ? "apple" : mood === "sad" ? "cloud" : null;
+            const w = petW(pet);
+            return (
+              <button
+                key={pet.id}
+                type="button"
+                className="pointer-events-auto absolute cursor-pointer"
+                style={{ left: r.x, width: w, bottom: r.action === "sit" ? 2 * ITEMS.cushion.cell : 0 }}
+                aria-label={`${pet.name}: ${pet.asleep ? "sleeping" : mood}. Click to pet, double-click to open`}
+                title={pet.name}
+                onClick={() => {
+                  const t = Date.now();
+                  update(pet.id!, (p) => ({ ...cuddle(catchUp(p, t)).pet, at: t }));
+                  setHearts({ id: pet.id!, t });
+                }}
+                onDoubleClick={() => dispatch({ type: "open", id: "pet" })}
+              >
+                {bubble && (
+                  <div key={loved ? hearts!.t : bubble} className={`absolute -top-5 left-1/2 w-5 ${loved ? "pet-rise" : ""}`}>
+                    <PixelArt sprite={BUBBLES[bubble]} className="block w-full" />
+                  </div>
+                )}
+                {pet.asleep && <span className="absolute -top-4 right-0 text-xs text-ink">z</span>}
+                <div style={{ transform: r.dir < 0 ? "scaleX(-1)" : undefined }}>
+                  <PetSprite sprite={PET_SPRITES[pet.species]} asleep={pet.asleep} walking={r.action === "walk" || r.action === "chase"} />
                 </div>
-              )}
-              {pet.asleep && <span className="absolute -top-4 right-0 text-xs text-ink">z</span>}
-              <div style={{ transform: r.dir < 0 ? "scaleX(-1)" : undefined }}>
-                <PetSprite sprite={PET_SPRITES[pet.species]} asleep={pet.asleep} walking={r.action === "walk" || r.action === "chase" || r.action === "eat"} />
-              </div>
-            </button>
-          )}
+              </button>
+            );
+          })}
         </>
       )}
     </div>
   );
 }
+

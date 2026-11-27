@@ -143,6 +143,9 @@ Target experience (wireframe): a retro desktop. Themed wallpaper or original ani
 - [x] Pet lives on the desktop: walks along the taskbar, idles, chases its ball, sits on its cushion, eats at its bowl, sleeps in its house; click to cuddle, double-click opens the window; "lives on the desktop" toggle
 - [x] Coins (10 per finished focus session, 2 per task done once, 5 per daily visit) and a shop: food bowl, ball, cushion, plant, little house
 - [x] Growing up: care earns xp; baby → kid → grown, the pet gets bigger
+- [x] New side-view sprites with two walking frames (frog, bunny, dachshund, ginger cat), drawn from shapes with an automatic outline
+- [x] Toys you can use: fill the bowl (hungriest pet eats), kick the ball (nearest pet chases, +fun), call a pet to the cushion (rest, +energy), water the plant (wiggle)
+- [x] More pets: adopt up to 4 (first free, then 100 coins each), switch between them in the window, all roam the desktop
 
 ## Phase 7: more scenes (background art) ✅
 

@@ -4,9 +4,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { adopt, PET_KEY } from "./petLogic";
 import PixelPet from "./PixelPet";
 import { ROAM_KEY } from "./DesktopPet";
+import { PETS_KEY } from "./pets";
 import { WALLET_KEY } from "./wallet";
 
-const stored = () => JSON.parse(localStorage.getItem(PET_KEY)!);
+const stored = () => JSON.parse(localStorage.getItem(PETS_KEY)!).list.at(-1);
 const meter = (name: string) => Number(screen.getByRole("meter", { name }).getAttribute("aria-valuenow"));
 
 describe("<PixelPet />", () => {
@@ -24,8 +25,8 @@ describe("<PixelPet />", () => {
     await user.type(screen.getByLabelText("Pet name"), "clover");
     await user.click(screen.getByRole("button", { name: "adopt" }));
     expect(stored()).toMatchObject({ species: "bunny", name: "clover" });
-    expect(screen.getByText("clover")).toBeInTheDocument();
-    expect(screen.getByText(/baby bunny · new today/)).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "clover" })).toBeInTheDocument();
+    expect(screen.getByText("baby bunny · new today")).toBeInTheDocument();
   });
 
   it("an empty name uses the suggested one", async () => {
@@ -70,16 +71,41 @@ describe("<PixelPet />", () => {
     localStorage.setItem(PET_KEY, JSON.stringify(adopt("dog", "bean", born)));
     render(<PixelPet />);
     expect(meter("food")).toBeLessThan(80);
-    expect(screen.getByText("bean")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "bean" })).toBeInTheDocument();
   });
 
-  it("adopting a different pet asks first", async () => {
+  it("saying goodbye asks first", async () => {
     localStorage.setItem(PET_KEY, JSON.stringify(adopt("dog", "bean", Date.now())));
     render(<PixelPet />);
-    await userEvent.click(screen.getByRole("button", { name: "adopt a different pet" }));
-    expect(screen.getByText("bean")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "say goodbye" }));
+    expect(screen.getByRole("tab", { name: "bean" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "sure? say goodbye to bean" }));
     expect(screen.getByText("choose your pixel pet")).toBeInTheDocument();
+  });
+
+  it("another pet costs coins; you can switch between them", async () => {
+    const user = userEvent.setup();
+    localStorage.setItem(PET_KEY, JSON.stringify(adopt("dog", "bean", Date.now())));
+    localStorage.setItem(WALLET_KEY, JSON.stringify({ coins: 120, owned: [], paid: [] }));
+    render(<PixelPet />);
+    await user.click(screen.getByRole("button", { name: "Adopt another pet" }));
+    expect(screen.getByText("adopt another pet")).toBeInTheDocument();
+    await user.click(screen.getByRole("radio", { name: "cat" }));
+    await user.click(screen.getByRole("button", { name: "adopt for ● 100" }));
+    expect(screen.getByLabelText("Coins")).toHaveTextContent("20");
+    expect(screen.getByRole("tab", { name: "pumpkin" })).toHaveAttribute("aria-selected", "true");
+    await user.click(screen.getByRole("tab", { name: "bean" }));
+    expect(screen.getByText("baby dog · new today")).toBeInTheDocument();
+  });
+
+  it("can't adopt another without enough coins", async () => {
+    localStorage.setItem(PET_KEY, JSON.stringify(adopt("dog", "bean", Date.now())));
+    render(<PixelPet />);
+    await userEvent.click(screen.getByRole("button", { name: "Adopt another pet" }));
+    expect(screen.getByRole("button", { name: "adopt for ● 100" })).toBeDisabled();
+    expect(screen.getByText("you need 90 more coins")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "back" }));
+    expect(screen.getByRole("tab", { name: "bean" })).toBeInTheDocument();
   });
 
   it("broken saved data shows the adoption screen", () => {
@@ -104,7 +130,7 @@ describe("<PixelPet />", () => {
   it("the desktop toggle is remembered", async () => {
     localStorage.setItem(PET_KEY, JSON.stringify(adopt("frog", "pickle", Date.now())));
     render(<PixelPet />);
-    await userEvent.click(screen.getByRole("checkbox", { name: "lives on the desktop" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: /live on the desktop/ }));
     expect(localStorage.getItem(ROAM_KEY)).toBe("false");
   });
 });

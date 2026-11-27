@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { WindowManagerProvider } from "@/desktop/WindowManager";
 import DesktopPet, { ROAM_KEY } from "./DesktopPet";
 import { adopt, PET_KEY } from "./petLogic";
+import { PETS_KEY } from "./pets";
 import { WALLET_KEY } from "./wallet";
 
 // happy-dom has no layout: give the floor a width
@@ -48,12 +49,13 @@ describe("<DesktopPet />", () => {
     renderPet();
     act(() => vi.advanceTimersByTime(200));
     expect(pet()).toBeInTheDocument();
-    expect(document.querySelector('[data-item="plant"]')).not.toBeNull();
+    expect(screen.getByRole("button", { name: "water the plant" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "fill the food bowl" })).toBeInTheDocument();
     expect(document.querySelector('[data-item="house"]')).toBeNull();
     expect(JSON.parse(localStorage.getItem(WALLET_KEY)!).coins).toBe(5);
 
     const start = pet().style.left;
-    act(() => vi.advanceTimersByTime(8000));
+    for (let i = 0; i < 80; i++) act(() => vi.advanceTimersByTime(100));
     expect(pet().style.left).not.toBe(start);
   });
 
@@ -63,7 +65,7 @@ describe("<DesktopPet />", () => {
     renderPet();
     act(() => vi.advanceTimersByTime(200));
     await userEvent.click(pet());
-    expect(JSON.parse(localStorage.getItem(PET_KEY)!).stats.happy).toBe(56);
+    expect(JSON.parse(localStorage.getItem(PETS_KEY)!).list[0].stats.happy).toBe(56);
   });
 
   it("a sleeping pet with a house goes inside", () => {
@@ -74,5 +76,25 @@ describe("<DesktopPet />", () => {
     for (let i = 0; i < 300; i++) act(() => vi.advanceTimersByTime(100));
     expect(screen.queryByRole("button", { name: /^pickle:/ })).not.toBeInTheDocument();
     expect(screen.getByText("z Z")).toBeInTheDocument();
+  });
+
+  it("clicking the filled bowl sends the pet to eat and fills its food", () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    localStorage.setItem(PET_KEY, JSON.stringify({ ...adopt("frog", "pickle", Date.now()), stats: { full: 20, happy: 80, energy: 80 } }));
+    localStorage.setItem(WALLET_KEY, JSON.stringify({ coins: 0, owned: ["bowl"], paid: [] }));
+    renderPet();
+    act(() => vi.advanceTimersByTime(200));
+    act(() => screen.getByRole("button", { name: "fill the food bowl" }).click());
+    for (let i = 0; i < 200; i++) act(() => vi.advanceTimersByTime(100));
+    expect(JSON.parse(localStorage.getItem(PETS_KEY)!).list[0].stats.full).toBeGreaterThanOrEqual(44);
+  });
+
+  it("every pet roams", () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    localStorage.setItem(PETS_KEY, JSON.stringify({ list: [adopt("frog", "pickle", 1), { ...adopt("cat", "pumpkin", 2) }], active: "pet-1" }));
+    renderPet();
+    act(() => vi.advanceTimersByTime(200));
+    expect(screen.getByRole("button", { name: /^pickle:/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^pumpkin:/ })).toBeInTheDocument();
   });
 });

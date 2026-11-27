@@ -187,7 +187,21 @@
   to { transform: translateY(-60%); opacity: 0; }
 }
 .pet-bob { animation: pet-bob 1.2s steps(1) infinite; }
-.pet-walk { animation: pet-bob 0.36s steps(1) infinite; }
+@keyframes pet-frame {
+  50% { opacity: 0; }
+}
+/* walking: frame a and b take turns */
+.pet-frame-a { animation: pet-frame 0.4s steps(1) infinite; }
+@keyframes pet-frame-b {
+  0% { opacity: 0; }
+  50% { opacity: 1; }
+}
+.pet-frame-b { animation: pet-frame-b 0.4s steps(1) infinite; opacity: 0; }
+@keyframes pet-wiggle {
+  25% { transform: rotate(-4deg); }
+  75% { transform: rotate(4deg); }
+}
+.pet-wiggle { animation: pet-wiggle 0.5s steps(2) 2; transform-origin: bottom center; }
 .pet-blink { animation: pet-blink 4.5s steps(1) infinite; opacity: 0; }
 .pet-rise { animation: pet-rise 1.4s ease-out forwards; }
 

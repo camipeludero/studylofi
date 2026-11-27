@@ -2,8 +2,8 @@ import { SPECIES, type Species } from "./sprites";
 
 /** 0–100 each. Needs drift with real time, also while the app is closed. */
 export type Stats = { full: number; happy: number; energy: number };
-/** `xp` grows with care (older saves have none) */
-export type Pet = { species: Species; name: string; born: number; at: number; stats: Stats; asleep: boolean; xp?: number; fedAt?: number };
+/** `xp` grows with care (older saves have none); `id` tells pets apart */
+export type Pet = { id?: string; species: Species; name: string; born: number; at: number; stats: Stats; asleep: boolean; xp?: number; fedAt?: number };
 export type Mood = "sleeping" | "hungry" | "sleepy" | "sad" | "happy" | "ok";
 
 export const PET_KEY = "studylofi.pet";
@@ -31,7 +31,7 @@ const MAX_HOURS = 24;
 const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n * 10) / 10));
 
 export function adopt(species: Species, name: string, now: number): Pet {
-  return { species, name: name.trim().slice(0, 16) || species, born: now, at: now, stats: { full: 80, happy: 80, energy: 80 }, asleep: false };
+  return { id: `pet-${now}`, species, name: name.trim().slice(0, 16) || species, born: now, at: now, stats: { full: 80, happy: 80, energy: 80 }, asleep: false };
 }
 
 /** Catch the pet up to `now`; sleeping pets wake up once rested. */
@@ -83,6 +83,12 @@ export function play(pet: Pet): Result {
 export function cuddle(pet: Pet): Result {
   if (pet.asleep) return { pet, say: "shh… sweet dreams" };
   return { pet: bump(pet, { happy: 6 }, pet.stats.happy < 100 ? 1 : 0), say: "♥", bubble: "heart" };
+}
+
+/** a lie-down on the cushion */
+export function rest(pet: Pet): Result {
+  if (pet.asleep) return { pet, say: "" };
+  return { pet: bump(pet, { energy: 10, happy: 2 }, 1), say: `${pet.name} had a nice rest` };
 }
 
 export function toggleSleep(pet: Pet): Result {

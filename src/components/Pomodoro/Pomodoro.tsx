@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { WindowFooter } from "../Basic/Window";
+import FocusTask from "./FocusTask";
 import LengthControl from "./LengthControl";
 import TimeLeft from "./TimeLeft";
 import { usePomodoro } from "./usePomodoro";
@@ -11,6 +12,7 @@ export default function Pomodoro() {
   return (
     <>
       <div className="flex flex-auto flex-col items-center justify-center gap-[clamp(0.75rem,4cqi,4rem)] px-4 py-3">
+        <FocusTask />
         <TimeLeft timeLeft={timeLeft} phase={phase} isRunning={isRunning} onToggle={toggle} onReset={reset} />
         <div className="flex justify-center gap-[clamp(1.5rem,12cqi,10rem)]">
           <LengthControl label="Session" minutes={lengths.session} onChange={(d) => adjust("session", d)} />

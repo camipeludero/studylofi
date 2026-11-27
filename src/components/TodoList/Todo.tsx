@@ -3,12 +3,14 @@ import CustomIcon from "../Basic/CustomIcon";
 import { WindowFooter } from "../Basic/Window";
 import { earn, REWARDS } from "@/components/Games/pet/wallet";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { useStoredRaw } from "@/hooks/useStoredValue";
+import { FOCUS_KEY, parseFocus, setFocus } from "./focus";
 import ListTabs from "./ListTabs";
 import { ACTIVE_LIST_KEY, addList, initialLists, LISTS_KEY, removeList, renameList, updateTodos, type TodoListType } from "./lists";
 import TodoMenu, { type MenuEntry } from "./TodoMenu";
 import { TodoList } from "./TodoList";
 import TodoProgress from "./TodoProgress";
-import { addTodo, clearCompleted, editTodo, removeTodo, toggleTodo, type TodoType } from "./todos";
+import { addTodo, clearCompleted, editTodo, moveTodo, removeTodo, setDue, toggleTodo, type TodoType } from "./todos";
 
 const SQUARE_BTN = "bevel-btn mr-0.5 flex size-8 items-center justify-center rounded-[2px]";
 export const HIDE_PROGRESS_KEY = "studylofi.todo.hideProgress";
@@ -22,6 +24,9 @@ export default function Todo() {
   const [hideProgress, setHideProgress] = useLocalStorage(HIDE_PROGRESS_KEY, false);
 
   const active = lists.find((l) => l.id === activeStored) ?? lists[0]!;
+  const focusRaw = useStoredRaw(FOCUS_KEY);
+  const focus = parseFocus(focusRaw);
+  const focusedId = focus?.listId === active.id ? focus.todoId : null;
   const todos = active.todos;
   const setTodos = (fn: (todos: TodoType[]) => TodoType[]) => setLists((prev) => updateTodos(prev, active.id, fn));
 
@@ -95,6 +100,10 @@ export default function Todo() {
               }}
               onRemove={(id) => setTodos((prev) => removeTodo(prev, id))}
               onEdit={(id, task) => setTodos((prev) => editTodo(prev, id, task))}
+              onMove={(id, to) => setTodos((prev) => moveTodo(prev, id, to))}
+              onDue={(id, due) => setTodos((prev) => setDue(prev, id, due))}
+              onFocus={(id) => setFocus(focusedId === id ? null : { listId: active.id, todoId: id })}
+              focusedId={focusedId}
             />
           )}
           <div className="flex items-center gap-2 px-4 pt-1 text-xs text-ink">

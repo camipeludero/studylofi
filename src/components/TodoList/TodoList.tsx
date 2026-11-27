@@ -1,19 +1,24 @@
-import { TodoItem } from "./TodoItem";
+import { TodoItem, type TodoItemProps } from "./TodoItem";
 import type { TodoType } from "./todos";
 
-type TodoListProps = {
+type TodoListProps = Omit<TodoItemProps, "todo" | "index" | "count" | "focused"> & {
   todos: TodoType[];
-  onToggle: (id: string) => void;
-  onRemove: (id: string) => void;
-  onEdit: (id: string, task: string) => void;
+  focusedId: string | null;
 };
 
-export function TodoList({ todos, onToggle, onRemove, onEdit }: TodoListProps) {
+export function TodoList({ todos, focusedId, ...handlers }: TodoListProps) {
   return (
     <div className="min-h-0 flex-auto overflow-y-auto p-4">
       <ul>
-        {todos.map((todo) => (
-          <TodoItem key={todo.id} todo={todo} onToggle={onToggle} onRemove={onRemove} onEdit={onEdit} />
+        {todos.map((todo, i) => (
+          <TodoItem
+            key={todo.id}
+            todo={todo}
+            index={i}
+            count={todos.length}
+            focused={todo.id === focusedId}
+            {...handlers}
+          />
         ))}
       </ul>
     </div>

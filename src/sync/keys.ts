@@ -9,6 +9,7 @@ export const SYNCED_KEYS = [
   "studylofi.todo.lists",
   "studylofi.todo.activeList",
   "studylofi.todo.hideProgress",
+  "studylofi.todo.focus",
   // notes
   "studylofi.notes",
   // pets

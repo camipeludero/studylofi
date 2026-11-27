@@ -11,10 +11,10 @@ Six features, built one at a time (tests + commit each). All art and names origi
 - [x] Synced key `studylofi.notes`
 
 ### To-do upgrades
-- [ ] Reorder tasks: drag, plus move up/down buttons for keyboard — `src/components/TodoList/todos.ts`, `TodoItem.tsx`
-- [ ] Due date per task, shown as "today" / "tomorrow" / "overdue" / date — `todos.ts`, `TodoItem.tsx`
-- [ ] "Focus on this": the pomodoro shows the chosen task — `src/components/Pomodoro/Pomodoro.tsx`, synced key
-- [ ] Tests — `src/components/TodoList/todos.test.ts`, `Todo.test.tsx`
+- [x] Reorder tasks: drag, plus move up/down buttons for keyboard — `src/components/TodoList/todos.ts`, `TodoItem.tsx`
+- [x] Due date per task, shown as "today" / "tomorrow" / "overdue" / date — `todos.ts`, `TodoItem.tsx`
+- [x] "Focus on this": the pomodoro shows the chosen task — `src/components/Pomodoro/Pomodoro.tsx`, synced key
+- [x] Tests — `src/components/TodoList/todos.test.ts`, `Todo.test.tsx`
 
 ### Pet extras
 - [ ] Hats / accessories in the shop, worn on the sprite (window + desktop) — `src/components/Games/pet/`

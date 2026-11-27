@@ -1,8 +1,10 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { EMPTY_WALLET, WALLET_KEY } from "@/components/Games/pet/wallet";
 import { LISTS_KEY } from "./lists";
+import Pomodoro from "@/components/Pomodoro/Pomodoro";
+import { FOCUS_KEY } from "./focus";
 import Todo, { HIDE_PROGRESS_KEY } from "./Todo";
 
 const KEY = "todoTodo.todos";
@@ -254,6 +256,83 @@ describe("<Todo />", () => {
       await user.type(screen.getByLabelText("Edit task"), "renamed");
       await user.click(document.body);
       expect(screen.getByText("renamed")).toBeInTheDocument();
+    });
+  });
+
+  describe("order, due dates and focus", () => {
+    const seed = () =>
+      localStorage.setItem(
+        KEY,
+        JSON.stringify([
+          { id: "a", task: "first", completed: false },
+          { id: "b", task: "second", completed: false },
+        ]),
+      );
+
+    it("move up / down reorders tasks and remembers it", async () => {
+      seed();
+      const user = userEvent.setup();
+      render(<Todo />);
+      await user.click(screen.getByLabelText('Edit "second"'));
+      expect(screen.getByRole("button", { name: "Move down" })).toBeDisabled();
+      await user.click(screen.getByRole("button", { name: "Move up" }));
+      expect(storedTodos().map((t: { id: string }) => t.id)).toEqual(["b", "a"]);
+      // the editor stays open on the moved task, so you can keep moving it
+      expect(within(screen.getAllByRole("listitem")[0]!).getByLabelText("Edit task")).toHaveValue("second");
+      expect(screen.getByRole("button", { name: "Move up" })).toBeDisabled();
+    });
+
+    it("dragging a task onto another moves it there", () => {
+      seed();
+      render(<Todo />);
+      const [first, second] = screen.getAllByRole("listitem");
+      const data = new Map<string, string>();
+      const dataTransfer = {
+        setData: (t: string, v: string) => data.set(t, v),
+        getData: (t: string) => data.get(t) ?? "",
+        get types() {
+          return [...data.keys()];
+        },
+        effectAllowed: "",
+      };
+      fireEvent.dragStart(second!, { dataTransfer });
+      fireEvent.dragOver(first!, { dataTransfer });
+      fireEvent.drop(first!, { dataTransfer });
+      expect(storedTodos().map((t: { id: string }) => t.id)).toEqual(["b", "a"]);
+    });
+
+    it("a due date shows next to the task", async () => {
+      seed();
+      const user = userEvent.setup();
+      render(<Todo />);
+      await user.click(screen.getByLabelText('Edit "first"'));
+      const d = new Date();
+      const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      fireEvent.change(screen.getByLabelText("Due date"), { target: { value: today } });
+      await user.keyboard("{Enter}");
+      expect(storedTodos()[0].due).toBe(today);
+      expect(within(screen.getAllByRole("listitem")[0]!).getByText("today")).toBeInTheDocument();
+    });
+
+    it("focus on this shows the task in the pomodoro; done there checks it off", async () => {
+      seed();
+      const user = userEvent.setup();
+      render(
+        <>
+          <Todo />
+          <Pomodoro />
+        </>,
+      );
+      await user.click(screen.getByLabelText('Edit "second"'));
+      await user.click(screen.getByRole("button", { name: "focus on this" }));
+      await user.keyboard("{Escape}");
+      expect(screen.getByRole("group", { name: "Focus task" })).toHaveTextContent("second");
+      expect(screen.getByLabelText("focusing on this")).toBeInTheDocument();
+
+      await user.click(screen.getByRole("button", { name: 'Mark "second" done' }));
+      expect(storedTodos()[1].completed).toBe(true);
+      expect(screen.queryByRole("group", { name: "Focus task" })).not.toBeInTheDocument();
+      expect(localStorage.getItem(FOCUS_KEY)).toBe("null");
     });
   });
 });

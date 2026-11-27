@@ -12,6 +12,8 @@ export type SnakeGame = {
   food: number;
   score: number;
   status: SnakeStatus;
+  /** walls wrap around to the other side */
+  wrap: boolean;
 };
 
 const OPPOSITE: Record<Dir, Dir> = { up: "down", down: "up", left: "right", right: "left" };
@@ -23,11 +25,11 @@ export function placeFood(width: number, height: number, snake: number[], random
   return free.length ? free[Math.floor(random() * free.length)]! : -1;
 }
 
-export function createSnake(width = 16, height = 16, random = Math.random): SnakeGame {
+export function createSnake(width = 16, height = 16, random = Math.random, wrap = false): SnakeGame {
   const row = Math.floor(height / 2);
   const col = Math.floor(width / 2);
   const snake = [row * width + col, row * width + col - 1, row * width + col - 2];
-  return { width, height, snake, dir: "right", queue: [], food: placeFood(width, height, snake, random), score: 0, status: "ready" };
+  return { width, height, snake, dir: "right", queue: [], food: placeFood(width, height, snake, random), score: 0, status: "ready", wrap };
 }
 
 /** Queue a turn; reversing into yourself is ignored. */
@@ -42,10 +44,15 @@ function nextCell(game: SnakeGame, dir: Dir): number | null {
   const head = game.snake[0]!;
   const x = head % game.width;
   const y = Math.floor(head / game.width);
-  if (dir === "left") return x === 0 ? null : head - 1;
-  if (dir === "right") return x === game.width - 1 ? null : head + 1;
-  if (dir === "up") return y === 0 ? null : head - game.width;
-  return y === game.height - 1 ? null : head + game.width;
+  const { width: w, height: h } = game;
+  const at = (nx: number, ny: number) => {
+    if (game.wrap) return ((ny + h) % h) * w + ((nx + w) % w);
+    return nx < 0 || nx >= w || ny < 0 || ny >= h ? null : ny * w + nx;
+  };
+  if (dir === "left") return at(x - 1, y);
+  if (dir === "right") return at(x + 1, y);
+  if (dir === "up") return at(x, y - 1);
+  return at(x, y + 1);
 }
 
 /** Advance one tick: move, eat, or crash into a wall or yourself. */
@@ -63,5 +70,5 @@ export function step(game: SnakeGame, random = Math.random): SnakeGame {
   return { ...game, snake, dir, queue, food, score: game.score + 1, status: food === -1 ? "over" : "playing" };
 }
 
-/** Tick length in ms: starts relaxed, speeds up as you eat. */
-export const speedFor = (score: number) => Math.max(70, 160 - score * 4);
+/** Tick length in ms: starts relaxed, speeds up as you eat; `factor` > 1 is slower. */
+export const speedFor = (score: number, factor = 1) => Math.round(Math.max(70, 160 - score * 4) * factor);

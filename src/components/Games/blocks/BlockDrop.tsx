@@ -3,6 +3,7 @@ import chevronIcon from "@/assets/icons/chevron.svg";
 import refreshIcon from "@/assets/icons/refresh.svg";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { WindowFooter } from "../../Basic/Window";
+import { BLOCKS_DEFAULTS, BLOCKS_OPTIONS_KEY, cleanBlocks, PACE_FACTOR, type BlocksOptions } from "../gameOptions";
 import { GameOverlay, PadButton } from "../GameParts";
 import { useGameLoop } from "../useGameLoop";
 import { createBlocks, drop, hardDrop, HEIGHT, landing, levelOf, move, rotate, shapeOf, speedFor, WIDTH, type BlocksGame } from "./blocks";
@@ -26,6 +27,13 @@ function Stat({ label, value }: { label: string; value: number }) {
 
 /** block_drop.exe: fit the falling pieces into full rows. ←→ move, ↑ turn, ↓ drop, space slams. */
 export default function BlockDrop({ random }: { random?: () => number }) {
+  const [stored] = useLocalStorage<BlocksOptions>(BLOCKS_OPTIONS_KEY, BLOCKS_DEFAULTS);
+  const options = cleanBlocks(stored);
+  // pace changes start a new game; the ghost toggle doesn't need one
+  return <Game key={options.pace} options={options} random={random} />;
+}
+
+function Game({ options, random }: { options: BlocksOptions; random?: () => number }) {
   const [game, setGame] = useState<BlocksGame>(() => createBlocks(random));
   const [best, setBest] = useLocalStorage<number>(BLOCKS_BEST_KEY, 0);
   const board = useRef<HTMLDivElement>(null);
@@ -35,7 +43,7 @@ export default function BlockDrop({ random }: { random?: () => number }) {
     if (next.status === "over" && next.score > best) setBest(next.score);
     setGame(next);
   };
-  useGameLoop(playing, speedFor(game.lines), () => apply(drop(game, random)));
+  useGameLoop(playing, speedFor(game.lines, PACE_FACTOR[options.pace]), () => apply(drop(game, random)));
 
   const restart = () => {
     setGame({ ...createBlocks(random), status: "playing" });
@@ -77,7 +85,7 @@ export default function BlockDrop({ random }: { random?: () => number }) {
   const ghost = new Set<number>();
   if (game.status !== "ready") {
     const land = landing(game);
-    for (const [x, y] of land.cells) ghost.add((land.y + y) * WIDTH + land.x + x);
+    if (options.ghost) for (const [x, y] of land.cells) ghost.add((land.y + y) * WIDTH + land.x + x);
     for (const [x, y] of game.piece.cells) if (game.piece.y + y >= 0) cells[(game.piece.y + y) * WIDTH + game.piece.x + x] = game.piece.kind;
   }
   const next = game.queue[0]!;

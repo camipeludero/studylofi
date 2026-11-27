@@ -4,6 +4,7 @@ import heartIcon from "@/assets/icons/heart.svg";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import MaskIcon from "../../Basic/MaskIcon";
 import { WindowFooter } from "../../Basic/Window";
+import { cleanSnake, PACE_FACTOR, SNAKE_DEFAULTS, SNAKE_OPTIONS_KEY, SNAKE_SIZES, type SnakeOptions } from "../gameOptions";
 import { GameOverlay, PadButton } from "../GameParts";
 import { useGameLoop } from "../useGameLoop";
 import { createSnake, speedFor, step, turn, type Dir, type SnakeGame } from "./snakeLogic";
@@ -17,9 +18,18 @@ const KEYS: Record<string, Dir> = {
 // chevron.svg points right
 const ROTATE: Record<Dir, string> = { up: "-rotate-90", down: "rotate-90", left: "rotate-180", right: "" };
 
-/** snake.exe: eat the hearts, don't bite yourself. Arrow keys / WASD, space pauses. */
+/** snake.exe: eat the hearts, don't bite yourself. Arrow keys / WASD, space pauses. Options in Settings > games. */
 export default function Snake({ random }: { random?: () => number }) {
-  const [game, setGame] = useState<SnakeGame>(() => createSnake(16, 16, random));
+  const [stored] = useLocalStorage<SnakeOptions>(SNAKE_OPTIONS_KEY, SNAKE_DEFAULTS);
+  const options = cleanSnake(stored);
+  // new options = a fresh game
+  return <Game key={JSON.stringify(options)} options={options} random={random} />;
+}
+
+function Game({ options, random }: { options: SnakeOptions; random?: () => number }) {
+  const n = SNAKE_SIZES[options.size];
+  const fresh = () => createSnake(n, n, random, options.wrap);
+  const [game, setGame] = useState<SnakeGame>(fresh);
   const [best, setBest] = useLocalStorage<number>(SNAKE_BEST_KEY, 0);
   const board = useRef<HTMLDivElement>(null);
 
@@ -27,11 +37,11 @@ export default function Snake({ random }: { random?: () => number }) {
     if (next.status === "over" && next.score > best) setBest(next.score);
     setGame(next);
   };
-  useGameLoop(game.status === "playing", speedFor(game.score), () => apply(step(game, random)));
+  useGameLoop(game.status === "playing", speedFor(game.score, PACE_FACTOR[options.pace]), () => apply(step(game, random)));
 
   const press = (dir: Dir) => setGame((g) => turn(g, dir));
   const restart = () => {
-    setGame({ ...createSnake(16, 16, random), status: "playing" });
+    setGame({ ...fresh(), status: "playing" });
     board.current?.focus();
   };
   const togglePause = () => setGame((g) => (g.status === "playing" ? { ...g, status: "paused" } : g.status === "paused" ? { ...g, status: "playing" } : g));

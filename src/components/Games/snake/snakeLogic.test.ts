@@ -62,4 +62,16 @@ describe("snake logic", () => {
     expect(speedFor(10)).toBeLessThan(speedFor(0));
     expect(speedFor(1000)).toBe(70);
   });
+
+  it("with wrapping walls the snake comes out the other side", () => {
+    const g = { ...playing({ snake: [39, 38, 37], food: 0 }), wrap: true };
+    expect(step(g).snake[0]).toBe(32);
+    const up = { ...playing({ snake: [3, 11, 19], dir: "up" as const, food: 63 }), wrap: true };
+    expect(step(up).snake[0]).toBe(59);
+  });
+
+  it("pace scales the tick length", () => {
+    expect(speedFor(0, 1.5)).toBe(240);
+    expect(speedFor(0, 0.65)).toBe(104);
+  });
 });

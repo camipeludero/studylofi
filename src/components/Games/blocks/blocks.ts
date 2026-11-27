@@ -62,8 +62,8 @@ export function createBlocks(random = Math.random): BlocksGame {
 }
 
 export const levelOf = (lines: number) => Math.floor(lines / 10) + 1;
-/** gravity in ms per row */
-export const speedFor = (lines: number) => Math.max(90, 700 - (levelOf(lines) - 1) * 60);
+/** gravity in ms per row; `factor` > 1 is slower */
+export const speedFor = (lines: number, factor = 1) => Math.round(Math.max(90, 700 - (levelOf(lines) - 1) * 60) * factor);
 const LINE_POINTS = [0, 100, 300, 500, 800];
 
 function moved(game: BlocksGame, piece: Piece): BlocksGame {

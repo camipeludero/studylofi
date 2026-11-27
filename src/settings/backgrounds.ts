@@ -1,9 +1,11 @@
 import mossPoster from "@/assets/scenes/moss-poster.png";
 import mossThumb from "@/assets/scenes/moss-thumb.png";
 import mossVideo from "@/assets/scenes/moss.mp4";
+import duskWiresThumb from "@/assets/scenes/dusk-wires-thumb.png";
 import neonCityThumb from "@/assets/scenes/neon-city-thumb.png";
 import nightHarborThumb from "@/assets/scenes/night-harbor-thumb.png";
 import rainyArchesThumb from "@/assets/scenes/rainy-arches-thumb.png";
+import { duskWires } from "@/components/Scenes/duskWires";
 import { neonCity } from "@/components/Scenes/neonCity";
 import { nightHarbor } from "@/components/Scenes/nightHarbor";
 import { rainyWindow } from "@/components/Scenes/rainyWindow";
@@ -35,6 +37,7 @@ export const BACKGROUNDS: Background[] = [
   { id: "rainy-arches", label: "rainy arches", scene: rainyWindow, thumb: rainyArchesThumb },
   { id: "night-harbor", label: "night harbor", scene: nightHarbor, thumb: nightHarborThumb },
   { id: "neon-city", label: "neon city", scene: neonCity, thumb: neonCityThumb },
+  { id: "dusk-wires", label: "dusk wires", scene: duskWires, thumb: duskWiresThumb },
 ];
 
 export type BackgroundId = string;
@@ -48,7 +51,7 @@ export const THEME_BACKGROUND: Record<ThemeId, BackgroundId> = {
   moss: "rainy-window",
   pink: "pattern",
   classic: "pattern",
-  beige: "pattern",
+  beige: "dusk-wires",
   midnight: "night-harbor",
   vaporwave: "neon-city",
 };

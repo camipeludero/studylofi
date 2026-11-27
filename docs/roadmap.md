@@ -121,7 +121,7 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 - [x] rainy arches: original procedural canvas scene (rain, glass drops, lantern, fireflies); permission-free alternative to moss
 - [x] midnight: night harbor, original procedural canvas scene (stars, shooting star, drifting clouds, city lights, boat, pier lamps, water reflection)
 - [x] vaporwave: neon city, original procedural canvas scene (searchlights, glyph neon signs + ticker, flickering windows, flying cars)
-- [ ] beige: CC0 candidates — quantiset Mars / emcee-flesher rocky desert composite
+- [x] beige: dusk wires, original procedural canvas scene (towering clouds, birds hopping between power lines, passing train, town lights)
 - [ ] pink: no CC0 sakura pixel art found; keep pattern, use own art, or buy a pack
 - [ ] classic: keep 1-bit dither pattern (or CC0 Rooftops 1-bit)
 

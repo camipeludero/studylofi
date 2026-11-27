@@ -1,0 +1,84 @@
+import { describe, expect, it } from "vitest";
+import { adopt, catchUp, cuddle, daysOld, feed, isPet, moodOf, play, toggleSleep, type Pet } from "./petLogic";
+import { PET_SPRITES, SPECIES } from "./sprites";
+
+const HOUR = 3_600_000;
+const T0 = 1_000_000;
+const pet = (over: Partial<Pet> = {}): Pet => ({ ...adopt("frog", "pickle", T0), ...over });
+const withStats = (full: number, happy: number, energy: number, over: Partial<Pet> = {}) => pet({ stats: { full, happy, energy }, ...over });
+
+describe("pet logic", () => {
+  it("adopts with a trimmed name, falling back to the species", () => {
+    expect(adopt("cat", "  pumpkin  ", T0).name).toBe("pumpkin");
+    expect(adopt("dog", "   ", T0).name).toBe("dog");
+  });
+
+  it("needs drift with time while awake; sleep restores energy and wakes when rested", () => {
+    const later = catchUp(pet(), T0 + 2 * HOUR);
+    expect(later.stats.full).toBeLessThan(80);
+    expect(later.stats.energy).toBeLessThan(80);
+    const sleeper = catchUp(withStats(80, 80, 50, { asleep: true }), T0 + HOUR);
+    expect(sleeper.stats.energy).toBeGreaterThan(50);
+    expect(sleeper.asleep).toBe(true);
+    expect(catchUp(withStats(80, 80, 50, { asleep: true }), T0 + 3 * HOUR).asleep).toBe(false);
+  });
+
+  it("caps time away so a long absence doesn't empty everything", () => {
+    const week = catchUp(pet(), T0 + 24 * 7 * HOUR);
+    expect(week.stats).toEqual(catchUp(pet(), T0 + 24 * HOUR).stats);
+  });
+
+  it("ignores time going backwards", () => {
+    const p = pet();
+    expect(catchUp(p, T0 - HOUR)).toBe(p);
+  });
+
+  it("moods follow the lowest need", () => {
+    expect(moodOf(withStats(20, 90, 90))).toBe("hungry");
+    expect(moodOf(withStats(90, 90, 10))).toBe("sleepy");
+    expect(moodOf(withStats(90, 20, 90))).toBe("sad");
+    expect(moodOf(withStats(90, 90, 90))).toBe("happy");
+    expect(moodOf(withStats(60, 60, 60))).toBe("ok");
+    expect(moodOf(withStats(20, 20, 20, { asleep: true }))).toBe("sleeping");
+  });
+
+  it("feeding, playing and petting change the needs; full or tired pets say no", () => {
+    expect(feed(withStats(40, 50, 50)).pet.stats.full).toBe(65);
+    expect(feed(withStats(98, 50, 50)).say).toMatch(/full/);
+    const played = play(withStats(50, 50, 50)).pet.stats;
+    expect(played).toEqual({ full: 46, happy: 68, energy: 40 });
+    expect(play(withStats(50, 50, 10)).say).toMatch(/too tired/);
+    expect(cuddle(withStats(50, 50, 50)).pet.stats.happy).toBe(56);
+    expect(feed(withStats(98, 100, 100)).pet.stats.full).toBe(98);
+  });
+
+  it("sleeping pets can't eat or play", () => {
+    const asleep = toggleSleep(pet()).pet;
+    expect(asleep.asleep).toBe(true);
+    expect(feed(asleep).pet).toBe(asleep);
+    expect(play(asleep).pet).toBe(asleep);
+    expect(toggleSleep(asleep).pet.asleep).toBe(false);
+  });
+
+  it("validates saved pets", () => {
+    expect(isPet(pet())).toBe(true);
+    expect(isPet({ ...pet(), species: "dragon" })).toBe(false);
+    expect(isPet({ ...pet(), stats: { full: 1 } })).toBe(false);
+    expect(isPet(null)).toBe(false);
+  });
+
+  it("counts days since adoption", () => {
+    expect(daysOld(pet(), T0 + 25 * HOUR)).toBe(1);
+  });
+
+  it("every sprite is 20 wide, uses only its palette and has eyes", () => {
+    for (const s of SPECIES) {
+      const { rows, palette } = PET_SPRITES[s];
+      for (const r of rows) {
+        expect(r).toHaveLength(20);
+        for (const ch of r) if (ch !== ".") expect(palette[ch]).toBeDefined();
+      }
+      expect(rows.join("")).toContain("e");
+    }
+  });
+});

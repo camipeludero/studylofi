@@ -24,7 +24,7 @@ Target experience (wireframe): a retro desktop. Themed wallpaper or original ani
 | Soundboard (ref) | ambient mixer with per-sound volume | dropped |
 | Spotify playlist (ref) | paste playlist URL, track list | done as an optional Spotify link (official embed) |
 | Games | minesweeper-style reference | done: Bee Sweeper, Pixel Paint, Snake, Block Drop |
-| Pixel icons + mascots | pixel icon set, frog mascots | icons done (Figma + pixelarticons + own); frog mascot dropped |
+| Pixel icons + mascots | pixel icon set, frog mascots | icons done (Figma + pixelarticons + own); mascots live in Pixel Pet |
 
 ## Done so far
 
@@ -139,7 +139,8 @@ Target experience (wireframe): a retro desktop. Themed wallpaper or original ani
 - [x] Pixel Paint: 4 more original pictures (mushroom, cassette, sleepy cat, rain cloud) and progress thumbnails in the picker
 - [x] Settings > games: Snake board size / speed / wrapping walls; Block Drop speed / landing outline
 - [x] Spotify link embed in the music window (done with the radio work)
-- [~] Pixel frog desktop pet: dropped (decided against)
+- [x] Pixel Pet (`pixel_pet.exe`): virtual pet with 4 original sprites (frog, bunny, lop dachshund, ginger cat); food / fun / energy drift in real time (capped while away), feed / play / pet / sleep, blink + bob animations, mood bubbles
+- [~] Frog as a free-roaming desktop pet: dropped; the Pixel Pet window replaces it
 
 ## Phase 7: more scenes (background art) ✅
 

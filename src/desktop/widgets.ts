@@ -4,6 +4,7 @@ import clockIcon from "@/assets/icons/clock.svg";
 import blocksIcon from "@/assets/icons/game/blocks.svg";
 import bugIcon from "@/assets/icons/game/bug.svg";
 import brushIcon from "@/assets/icons/game/brush.svg";
+import pawIcon from "@/assets/icons/game/paw.svg";
 import snakeIcon from "@/assets/icons/game/snake.svg";
 import imagesIcon from "@/assets/icons/images.svg";
 import musicIcon from "@/assets/icons/music.svg";
@@ -16,6 +17,7 @@ import weatherIcon from "@/assets/icons/weather.svg";
 import ClockWidget from "@/components/Clock/ClockWidget";
 import BeeSweeper from "@/components/Games/BeeSweeper";
 import BlockDrop from "@/components/Games/blocks/BlockDrop";
+import PixelPet from "@/components/Games/pet/PixelPet";
 import PixelPaint from "@/components/Games/pixelPaint/PixelPaint";
 import Snake from "@/components/Games/snake/Snake";
 import Images from "@/components/Images/Images";
@@ -183,6 +185,17 @@ export const WIDGETS: Widget[] = [
     minSize: { width: 240, height: 420 },
     defaultPosition: (a) => ({ x: a.width / 2 - 150, y: 32 }),
     Component: BlockDrop,
+  },
+  {
+    id: "pet",
+    title: "pixel_pet.exe",
+    label: "Pixel Pet",
+    icon: pawIcon,
+    menu: "games",
+    width: 300,
+    minSize: { width: 240, height: 300 },
+    defaultPosition: (a) => ({ x: a.width - 340, y: 64 }),
+    Component: PixelPet,
   },
   {
     id: "settings",

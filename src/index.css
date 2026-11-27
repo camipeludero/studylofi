@@ -173,6 +173,23 @@
   }
 }
 
+/* pixel pet: a two-step bob, an occasional blink, rising bubbles */
+@keyframes pet-bob {
+  50% { transform: translateY(5%); }
+}
+@keyframes pet-blink {
+  0%, 92%, 100% { opacity: 0; }
+  94%, 98% { opacity: 1; }
+}
+@keyframes pet-rise {
+  from { transform: translateY(20%); opacity: 0; }
+  20% { opacity: 1; }
+  to { transform: translateY(-60%); opacity: 0; }
+}
+.pet-bob { animation: pet-bob 1.2s steps(1) infinite; }
+.pet-blink { animation: pet-blink 4.5s steps(1) infinite; opacity: 0; }
+.pet-rise { animation: pet-rise 1.4s ease-out forwards; }
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,

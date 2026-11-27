@@ -237,7 +237,7 @@ Decided (2026-11-27): Neon Auth + Data API (Supabase provisioning failed); sign-
 - [x] Optional client, lazy-loaded — `src/sync/neon.ts`; sign-in wrapper `src/account/authApi.ts`
 - [x] `account.exe` (Google, email sign in / sign up / forgot / reset link) — `src/account/AccountWindow.tsx`; register in `src/desktop/windowsReducer.ts` (line 1), `src/desktop/widgets.ts` (lines 199-221)
 - [x] Tests — `src/account/AccountWindow.test.tsx` (sign in/up, reset, Google, first-sign-in choice, sign out keep/clear, offline)
-- [ ] Desktop test: Account entry only when configured — `src/desktop/Desktop.test.tsx`
+- [x] Account entry only when configured — `src/desktop/accountEntry.test.ts`
 - [x] Sign-in verified live (Google, 2026-11-27)
 
 ### Phase 4: Sync
@@ -248,9 +248,10 @@ Decided (2026-11-27): Neon Auth + Data API (Supabase provisioning failed); sign-
 - [x] Provider: session check only on devices that signed in before, sync wiring, sign out (keep / clear) — `src/account/AccountContext.tsx`, mounted in `src/App.tsx`; UI in `src/account/SignedIn.tsx`
 - [x] Radio station, volume and video wallpaper sync too (user asked for everything on the device); still device-only: window layout, open Settings sections, pet position, weather location, images
 - [ ] Two-device check against the real database
-- [ ] Taskbar status — `src/desktop/Taskbar.tsx` (line 48)
-- [ ] Delete my account (confirm twice) after testing `0002` on a branch
-- [ ] Pomodoro lengths only update on reload when changed on another device (init-only reader)
+- [x] Taskbar sync icon (saved / syncing / offline; opens account.exe) — `src/account/SyncIcon.tsx` (+ test)
+- [x] Delete my account UI (confirm step, optional clear this device) — `src/account/DeleteAccount.tsx`
+- [ ] Apply `0002` and test deletion live with a throwaway account
+- [x] Pomodoro lengths synced from another device apply live (`setLengths`, never interrupts a running clock)
 
 ### Phase 5: Production + polish
 - [ ] Own Google OAuth client + consent screen (name, support email, privacy policy URL, `studylofi.vercel.app`); submit for verification

@@ -48,6 +48,15 @@ bun run build
 
 Stack: React 19, Vite 8, TypeScript, Tailwind CSS v4, Vitest + Testing Library, ESLint.
 
+### Accounts (optional)
+
+Sign-in and desk sync use Neon Auth + the Neon Data API (free tier). Without these variables the app runs local-only, with no Account entry. Copy `.env.example` to `.env.local` and fill in:
+
+- `VITE_NEON_AUTH_URL`: Neon Console > Settings > Better Auth > Auth URL
+- `VITE_NEON_DATA_API_URL`: Neon Console > Data API > API URL
+
+Both are public (row-level security protects the data). Database setup: `db/README.md`. Design: `docs/accounts_PLAN.md`.
+
 ## This will continue...
 
 I'm planning on adding more cool stuff on this app so stay tuned for more!🥰

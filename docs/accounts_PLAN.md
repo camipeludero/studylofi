@@ -247,20 +247,22 @@ Decided (2026-11-27): Neon Auth + Data API (Supabase provisioning failed); sign-
 - [x] Engine + light schedule + status + first-sign-in choice — `src/sync/syncEngine.ts` (+ test)
 - [x] Provider: session check only on devices that signed in before, sync wiring, sign out (keep / clear) — `src/account/AccountContext.tsx`, mounted in `src/App.tsx`; UI in `src/account/SignedIn.tsx`
 - [x] Radio station, volume and video wallpaper sync too (user asked for everything on the device); still device-only: window layout, open Settings sections, pet position, weather location, images
-- [ ] Two-device check against the real database
-- [x] Taskbar sync icon (saved / syncing / offline; opens account.exe) — `src/account/SyncIcon.tsx` (+ test)
+- [x] Sign-in + sync working in production (studylofi.vercel.app, 2026-11-27)
+- [ ] Two-device check (laptop + phone: a task added on one shows on the other)
+- [x] Taskbar sync chip: cloud + "saved" / "syncing…" / "offline" / "choose desk" (opens account.exe) — `src/account/SyncIcon.tsx` (+ test)
 - [x] Delete my account UI (confirm step, optional clear this device) — `src/account/DeleteAccount.tsx`
 - [ ] Apply `0002` and test deletion live with a throwaway account
 - [x] Pomodoro lengths synced from another device apply live (`setLengths`, never interrupts a running clock)
+- [x] account.exe opens on a first visit (no saved layout) — `src/desktop/defaultLayout.ts`
+- [x] Tests ignore a local `.env.local` (`vite.config.ts` test env)
 
 ### Phase 5: Production + polish
 - [ ] Own Google OAuth client + consent screen (name, support email, privacy policy URL, `studylofi.vercel.app`); submit for verification
 - [ ] Email sign-up, verification and password reset tested end to end
 - [ ] Trusted domains (production + preview wildcard); turn off "Allow Localhost" on production
 - [ ] Publish the privacy policy page; link it from About and the account window — `src/components/About/About.tsx`
-- [ ] Offline: queue survives reload, uploads on `online`
-- [ ] Two-device check on a Vercel preview (todos, pets, coins)
-- [ ] Update `docs/roadmap.md` (replace "No login (dropped)"); README env setup
+- [x] Offline: changes keep their timestamps on the device (survive reload) and upload on the next open or `online`
+- [x] Update `docs/roadmap.md` (replace "No login (dropped)"); README env setup
 
 ## Appendix
 

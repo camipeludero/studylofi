@@ -53,7 +53,7 @@ Target experience (wireframe): a retro desktop. Themed wallpaper or original ani
 - [x] Original pixel snowflake favicon restored; app icons traced from it
 - [x] Todo: multiple lists, edit tasks
 - [x] Pixel pets: adopt up to 4, care, coins from focus/todos, shop, pets live on the taskbar
-- [x] Optional accounts (Neon Auth + Data API): Google or email sign-in, desk syncs across devices; see `docs/accounts_PLAN.md`
+- [x] Optional accounts (Neon Auth + Data API): Google or email sign-in, desk syncs across devices, taskbar sync chip, delete my account, account.exe on first visit; see `docs/accounts_PLAN.md`
 - [x] Clock: date format dropdown + show date toggle
 - [x] Settings: options with more than 2 choices use dropdowns (shared `Select`)
 - [x] Scene thumbnails show one image; minimal video set removed
@@ -172,7 +172,7 @@ Target experience (wireframe): a retro desktop. Themed wallpaper or original ani
 
 ## What's next
 
-- Accounts: two-device sync check, delete my account (test `db/migrations/0002` on a branch), taskbar sync icon, production setup (own Google OAuth client, trusted domains, publish privacy policy)
+- Accounts: two-device check, apply + test `db/migrations/0002` (delete my account), production setup (own Google OAuth client, turn off Allow Localhost, publish the privacy policy)
 - Open for new ideas (e.g. bigger 32×32 Pixel Paint pictures, more games)
 
 ## Decisions (2026-11-26)

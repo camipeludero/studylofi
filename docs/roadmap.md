@@ -119,14 +119,16 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 - [x] Removed the third-party "rainy window" scene; all scenes are now original (drawn in code)
 - [x] Broken streams replaced after fetching every station (0R and SomaFM removed)
 - [x] Custom Spotify link in Settings > music → "spotify" mood with Spotify's official embed (limits explained inline)
+- [x] More moods: afro house, bossa nova, electronic (streams verified); 9 moods, 41 stations
+- [x] YouTube link field restyled like the Spotify link (title, current link, play button)
 - [x] Video link field and video sets in Settings > video; Lofi Girl's current stream (rFZHOHl-L8A)
 - [x] Music widget split from video, then music became radio; `radio.exe` footer fixed
 
-## Phase 6: bigger bets
+## Phase 6: bigger bets ✅
 
-- [ ] Games window: original minesweeper-style puzzle in the app's pixel style
+- [x] Games: Bee Sweeper (`bee_sweeper.exe`), an original garden minesweeper-style puzzle (3 sizes, best times, keyboard + flag mode)
 - [x] Spotify link embed in the music window (done with the radio work)
-- [ ] Pixel mascots (frogs) as decorative desktop pets
+- [~] Pixel frog desktop pet: dropped (decided against)
 
 ## Phase 7: more scenes (background art)
 

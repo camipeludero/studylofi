@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import aboutIcon from "@/assets/icons/about.svg";
 import clockIcon from "@/assets/icons/clock.svg";
+import brushIcon from "@/assets/icons/game/brush.svg";
 import gamepadIcon from "@/assets/icons/game/gamepad.svg";
 import imagesIcon from "@/assets/icons/images.svg";
 import musicIcon from "@/assets/icons/music.svg";
@@ -12,6 +13,7 @@ import videoIcon from "@/assets/icons/video.svg";
 import weatherIcon from "@/assets/icons/weather.svg";
 import ClockWidget from "@/components/Clock/ClockWidget";
 import BeeSweeper from "@/components/Games/BeeSweeper";
+import PixelPaint from "@/components/Games/pixelPaint/PixelPaint";
 import Images from "@/components/Images/Images";
 import Quotes from "@/components/Quotes/Quotes";
 import Weather from "@/components/Weather/Weather";
@@ -135,13 +137,24 @@ export const WIDGETS: Widget[] = [
   {
     id: "games",
     title: "bee_sweeper.exe",
-    label: "Games",
+    label: "Bee Sweeper",
     icon: gamepadIcon,
     isTool: true,
     width: 320,
     minSize: { width: 260, height: 320 },
     defaultPosition: (a) => ({ x: a.width / 2 - 160, y: 64 }),
     Component: BeeSweeper,
+  },
+  {
+    id: "paint",
+    title: "pixel_paint.exe",
+    label: "Pixel Paint",
+    icon: brushIcon,
+    isTool: true,
+    width: 360,
+    minSize: { width: 280, height: 360 },
+    defaultPosition: (a) => ({ x: a.width / 2 - 180, y: 48 }),
+    Component: PixelPaint,
   },
   {
     id: "settings",

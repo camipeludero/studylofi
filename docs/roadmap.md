@@ -127,6 +127,8 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 ## Phase 6: bigger bets ✅
 
 - [x] Games: Bee Sweeper (`bee_sweeper.exe`), an original garden minesweeper-style puzzle (3 sizes, best times, keyboard + flag mode)
+- [x] Bee Sweeper classic-style layout (counter / face / timer, coloured numbers); board size in Settings > games
+- [x] Pixel Paint (`pixel_paint.exe`): colour-by-number pixel art with 4 original 16×16 pictures (cozy mug, moon, plant, strawberry), drag painting, per-picture progress
 - [x] Spotify link embed in the music window (done with the radio work)
 - [~] Pixel frog desktop pet: dropped (decided against)
 

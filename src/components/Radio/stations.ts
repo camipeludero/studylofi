@@ -12,7 +12,8 @@ export type Station = {
 };
 
 /**
- * Hand-picked internet radio stations from radio-browser.info (https streams, checked 2026-11-26).
+ * Hand-picked internet radio stations from radio-browser.info. Every stream was fetched and confirmed
+ * to return audio over https on 2026-11-26 (0R and SomaFM stations removed: 404 / unreachable).
  * Stream URLs are resolved at play time from the uuid.
  */
 export const MOODS = [
@@ -21,7 +22,6 @@ export const MOODS = [
     label: "lofi",
     icon: headphone,
     stations: [
-      { id: "4c5259b6-fd0d-48a7-977a-cae49695be66", name: "0R Lo-Fi" },
       { id: "e44b3091-c21e-435a-aaef-88bbbe2a6ce5", name: "Hunter.FM Lo-Fi" },
       { id: "37404e52-c3de-497d-b528-8a7ea897f266", name: "LITT Live Lofi" },
       { id: "ef52b56c-6830-4346-b4d3-e42e5ae5d928", name: "laut.fm lofi" },
@@ -48,7 +48,7 @@ export const MOODS = [
       { id: "766a0b33-3936-458b-ab92-db8500dccaf9", name: "Radio Swiss Jazz" },
       { id: "ef07dbb2-1176-4b09-bb87-9e841300c3cf", name: "Smooth Jazz Lounge" },
       { id: "34a15ee8-a71b-4004-8fce-83650b46af66", name: "100% Acid Jazz" },
-      { id: "4f30d107-82f3-4e4e-99e4-44e05adcb2e9", name: "0R Piano Jazz Lounge" },
+      { id: "389011a1-3a96-11e9-9b4e-52543be04c81", name: "0N Smooth Jazz" },
       { id: "42dde628-c031-4090-a586-23c32a73496b", name: "Jazz Radio" },
     ],
   },
@@ -57,10 +57,10 @@ export const MOODS = [
     label: "ambient",
     icon: cloud,
     stations: [
-      { id: "960cf833-0601-11e8-ae97-52543be04c81", name: "SomaFM Groove Salad" },
-      { id: "960eb2e9-0601-11e8-ae97-52543be04c81", name: "SomaFM Drone Zone" },
-      { id: "960d3f6f-0601-11e8-ae97-52543be04c81", name: "SomaFM Space Station Soma" },
-      { id: "3f4be720-c996-439f-be3b-cce594ea2852", name: "0R Music for Sleep" },
+      { id: "44b7f191-9478-46b0-a3b5-5a0ea2b2d64e", name: "ambient.fm" },
+      { id: "5886456b-6ed3-40c8-a2c4-4167793d225b", name: "Ambient Sleeping Pill" },
+      { id: "2f02a25d-9b5d-4c3e-abb7-c43be64ca8d7", name: "Deep in Space" },
+      { id: "4dad0ae3-720a-434e-b350-7186e4c5ea6f", name: "MyNoise Pure Nature" },
       { id: "77eaf32d-241f-4f25-b7d6-347783cd4471", name: "Nature Radio Sleep" },
     ],
   },
@@ -88,6 +88,7 @@ export const MOODS = [
   },
 ] as const satisfies readonly { id: string; label: string; icon: string; stations: readonly Station[] }[];
 
-export type MoodId = (typeof MOODS)[number]["id"] | "favorites";
+/** "favorites" = saved stations; "spotify" = the user's own Spotify link (embed). */
+export type MoodId = (typeof MOODS)[number]["id"] | "favorites" | "spotify";
 export const DEFAULT_MOOD: MoodId = "lofi";
-export const isMoodId = (v: unknown): v is MoodId => v === "favorites" || MOODS.some((m) => m.id === v);
+export const isMoodId = (v: unknown): v is MoodId => v === "favorites" || v === "spotify" || MOODS.some((m) => m.id === v);

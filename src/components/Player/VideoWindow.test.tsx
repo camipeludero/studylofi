@@ -39,7 +39,7 @@ describe("<VideoWindow />", () => {
   it("covers the video with its thumbnail until YouTube reports playback", () => {
     renderVideo();
     expect(screen.getByTestId("video-cover")).toHaveAttribute("data-covered", "true");
-    expect(coverImage()).toContain("i.ytimg.com/vi/jfKfPfyJRdk");
+    expect(coverImage()).toContain("i.ytimg.com/vi/rFZHOHl-L8A");
   });
 
   it("stop disables itself until playing again", async () => {
@@ -60,7 +60,7 @@ describe("<VideoWindow />", () => {
   describe("link field (Settings > video)", () => {
     it("shows the current video's link", () => {
       renderVideo();
-      expect(screen.getByLabelText("YouTube link")).toHaveValue("https://www.youtube.com/watch?v=jfKfPfyJRdk");
+      expect(screen.getByLabelText("YouTube link")).toHaveValue("https://www.youtube.com/watch?v=rFZHOHl-L8A");
     });
 
     it("plays a pasted YouTube link", async () => {
@@ -78,7 +78,7 @@ describe("<VideoWindow />", () => {
       await userEvent.clear(input);
       await userEvent.type(input, "https://vimeo.com/1{Enter}");
       expect(screen.getByRole("alert")).toHaveTextContent("Paste a YouTube link");
-      expect(coverImage()).toContain("jfKfPfyJRdk");
+      expect(coverImage()).toContain("rFZHOHl-L8A");
     });
   });
 });

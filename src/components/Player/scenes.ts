@@ -9,7 +9,7 @@ export const SCENES = [
     id: "lofi",
     label: "lofi",
     tracks: [
-      { videoId: "jfKfPfyJRdk" }, // Lofi Girl - lofi hip hop radio
+      { videoId: "rFZHOHl-L8A" }, // Lofi Girl - lofi hip hop radio (current stream)
       { videoId: "5wRWniH7rt8", start: 92 }, // cherry blossom (jazzhop mix)
       { videoId: "gnZImHvA0ME" }, // Soothing Breeze [asian lofi]
       { videoId: "_tV5LEBDs7w" }, // Cozy Winter
@@ -23,7 +23,7 @@ export const SCENES = [
       { videoId: "3jWRrafhO7M" }, // Ghibli jazz & bossa nova
       { videoId: "gnZImHvA0ME" }, // Soothing Breeze [asian lofi]
       { videoId: "5wRWniH7rt8", start: 92 }, // cherry blossom
-      { videoId: "jfKfPfyJRdk" }, // Lofi Girl radio
+      { videoId: "rFZHOHl-L8A" }, // Lofi Girl radio
     ],
   },
   {

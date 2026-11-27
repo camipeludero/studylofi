@@ -208,7 +208,7 @@ describe("<Settings />", () => {
       await userEvent.click(screen.getByRole("radio", { name: "jazz" }));
       expect(screen.getByLabelText("Now playing")).toHaveTextContent("Radio Swiss Jazz");
       // the video set is untouched
-      expect(screen.getByTestId("video-cover").style.backgroundImage).toContain("jfKfPfyJRdk");
+      expect(screen.getByTestId("video-cover").style.backgroundImage).toContain("rFZHOHl-L8A");
       expect(screen.getByRole("radio", { name: "favorites" })).toBeDisabled();
     });
   });

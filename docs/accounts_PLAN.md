@@ -223,19 +223,19 @@ Decided (2026-11-27): Neon Auth + Data API (Supabase provisioning failed); sign-
 - [x] Registry scan test — `src/sync/keys.test.ts`
 
 ### Phase 2: Neon setup + schema
-- [ ] Create a **new** Neon project for studylofi from Vercel (Storage → Create → Neon, free) and connect it to the studylofi project (needs your account; don't reuse `nextjs-dashboard-…`)
-- [ ] Neon Console: enable Auth (Managed Better Auth) and the Data API ("Use Neon Auth", grant public schema access)
+- [x] Create a **new** Neon project for studylofi from Vercel (Storage → Create → Neon, free) and connect it to the studylofi project (needs your account; don't reuse `nextjs-dashboard-…`)
+- [x] Neon Console: enable Auth (Managed Better Auth) and the Data API ("Use Neon Auth", grant public schema access)
 - [x] `.env.example` + local `.env.local` with `VITE_NEON_AUTH_URL`, `VITE_NEON_DATA_API_URL`
-- [ ] Same two vars in Vercel (Production, Preview, Development)
+- [x] Same two vars in Vercel (Production + Preview; the integration's auth URL is sensitive, so local dev uses `.env.local`)
 - [x] Migration — `db/migrations/0001_desk_state.sql` applied on main, confirmed with `db/checks/0001_check.sql` (RLS on, policy "own row", grants only authenticated + owner)
 - [x] `db/migrations/0002_delete_my_account.sql` written (neon_auth ids are uuid, columns "userId"); not applied yet: test end to end on a branch once the account window exists
 - [ ] RLS + deletion checks on the test branch — `db/test/rls.sql`
-- [ ] Never cache Neon calls in the service worker — `vite.config.ts` (lines 28-39)
+- [x] Never cache Neon calls in the service worker — `vite.config.ts` (lines 28-39)
 
 ### Phase 3: Client auth
-- [ ] Install `@neon/neon-js` (verify name/version) — `package.json`
-- [ ] Optional client — `src/sync/neon.ts`
-- [ ] `account.exe` — `src/account/AccountWindow.tsx`; register in `src/desktop/windowsReducer.ts` (line 1), `src/desktop/widgets.ts` (lines 199-221)
+- [x] Install `@neon/neon-js` 0.10.2 — `package.json`
+- [x] Optional client, lazy-loaded — `src/sync/neon.ts`; sign-in wrapper `src/account/authApi.ts`
+- [x] `account.exe` (Google, email sign in / sign up / forgot / reset link) — `src/account/AccountWindow.tsx`; register in `src/desktop/windowsReducer.ts` (line 1), `src/desktop/widgets.ts` (lines 199-221)
 - [ ] Tests — `src/account/AccountWindow.test.tsx`, `src/desktop/Desktop.test.tsx`
 
 ### Phase 4: Sync

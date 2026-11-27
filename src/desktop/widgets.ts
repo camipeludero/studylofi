@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import aboutIcon from "@/assets/icons/about.svg";
+import accountIcon from "@/assets/icons/account.svg";
 import clockIcon from "@/assets/icons/clock.svg";
 import blocksIcon from "@/assets/icons/game/blocks.svg";
 import bugIcon from "@/assets/icons/game/bug.svg";
@@ -24,6 +25,8 @@ import Images from "@/components/Images/Images";
 import Quotes from "@/components/Quotes/Quotes";
 import Weather from "@/components/Weather/Weather";
 import About from "@/components/About/About";
+import AccountWindow from "@/account/AccountWindow";
+import { neonConfigured } from "@/sync/neon";
 import MusicPlayer from "@/components/Player/MusicPlayer";
 import VideoWindow from "@/components/Player/VideoWindow";
 import Pomodoro from "@/components/Pomodoro/Pomodoro";
@@ -197,6 +200,22 @@ export const WIDGETS: Widget[] = [
     defaultPosition: (a) => ({ x: a.width - 340, y: 64 }),
     Component: PixelPet,
   },
+  // only when accounts are set up (VITE_NEON_* env vars)
+  ...(neonConfigured
+    ? [
+        {
+          id: "account",
+          title: "account.exe",
+          label: "Account",
+          icon: accountIcon,
+          menu: "top",
+          width: 280,
+          minSize: { width: 240, height: 220 },
+          defaultPosition: (a) => ({ x: a.width / 2 - 140, y: 80 }),
+          Component: AccountWindow,
+        } satisfies Widget,
+      ]
+    : []),
   {
     id: "settings",
     title: "settings.exe",

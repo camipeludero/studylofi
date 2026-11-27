@@ -1,3 +1,4 @@
+import { useResetLink } from "@/account/useResetLink";
 import DesktopPet from "@/components/Games/pet/DesktopPet";
 import { useVideo } from "@/components/Player/VideoContext";
 import VideoSurface from "@/components/Player/VideoSurface";
@@ -15,6 +16,7 @@ export default function Desktop() {
   const { wallpaper } = useVideo();
   const { background } = useAppearance();
   const floating = !useMediaQuery("(max-width: 639px)");
+  useResetLink();
 
   return (
     <div className="flex h-dvh flex-col">

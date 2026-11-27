@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import MusicPlayer from "../Player/MusicPlayer";
 import MusicSettings from "../Settings/MusicSettings";
-import { RADIO_FAVORITES_KEY, RadioProvider, STATION_KEY, VOLUME_KEY } from "./RadioContext";
+import { RADIO_FAVORITES_KEY, RadioProvider, SPOTIFY_KEY, STATION_KEY, VOLUME_KEY } from "./RadioContext";
 
 const play = vi.fn((): Promise<void> => Promise.resolve());
 /** the radio's audio element: the `this` of the latest play() call */
@@ -40,7 +40,7 @@ describe("radio", () => {
 
   it("starts paused on the first lofi station (no autoplay with sound)", () => {
     renderRadio();
-    expect(station()).toBe("0R Lo-Fi");
+    expect(station()).toBe("Hunter.FM Lo-Fi");
     expect(screen.getByLabelText("Play")).toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -49,8 +49,8 @@ describe("radio", () => {
     renderRadio();
     await userEvent.click(screen.getByLabelText("Play"));
     expect(screen.getByRole("status")).toHaveTextContent("tuning in…");
-    expect(fetchMock.mock.calls[0]?.[0]).toContain("/json/url/4c5259b6-fd0d-48a7-977a-cae49695be66");
-    expect(audio()?.getAttribute("src")).toBe("https://stream.example/4c5259b6-fd0d-48a7-977a-cae49695be66");
+    expect(fetchMock.mock.calls[0]?.[0]).toContain("/json/url/e44b3091-c21e-435a-aaef-88bbbe2a6ce5");
+    expect(audio()?.getAttribute("src")).toBe("https://stream.example/e44b3091-c21e-435a-aaef-88bbbe2a6ce5");
 
     act(() => {
       audio()!.dispatchEvent(new Event("playing"));
@@ -70,7 +70,7 @@ describe("radio", () => {
   it("next / previous move through the mood's stations and are remembered", async () => {
     renderRadio();
     await userEvent.click(screen.getByLabelText("Next station"));
-    expect(station()).toBe("Hunter.FM Lo-Fi");
+    expect(station()).toBe("LITT Live Lofi");
     await userEvent.click(screen.getByLabelText("Previous station"));
     await userEvent.click(screen.getByLabelText("Previous station"));
     expect(station()).toBe("Retro Lofi Chiptune");
@@ -136,10 +136,86 @@ describe("radio", () => {
       await userEvent.click(screen.getByRole("radio", { name: "ambient" }));
       await userEvent.click(screen.getByRole("button", { name: "add station to favorites" }));
       expect(JSON.parse(localStorage.getItem(RADIO_FAVORITES_KEY)!)).toEqual([
-        { id: "960cf833-0601-11e8-ae97-52543be04c81", name: "SomaFM Groove Salad" },
+        { id: "44b7f191-9478-46b0-a3b5-5a0ea2b2d64e", name: "ambient.fm" },
       ]);
       await userEvent.click(screen.getByRole("radio", { name: "favorites" }));
-      expect(station()).toBe("SomaFM Groove Salad");
+      expect(station()).toBe("ambient.fm");
     });
+  });
+});
+
+describe("stations", () => {
+  it("no longer include the broken 0R / SomaFM streams", async () => {
+    const { MOODS } = await import("./stations");
+    const names = MOODS.flatMap((m) => m.stations.map((s) => s.name));
+    expect(names.some((n) => /^0R |SomaFM/.test(n))).toBe(false);
+    for (const m of MOODS) expect(m.stations.length).toBeGreaterThanOrEqual(4);
+    expect(new Set(MOODS.flatMap((m) => m.stations.map((s) => s.id))).size).toBe(names.length);
+  });
+});
+
+describe("radio.exe footer", () => {
+  it("spans the window (not inside the padded content)", () => {
+    render(
+      <RadioProvider>
+        <MusicPlayer />
+      </RadioProvider>,
+    );
+    const footer = document.querySelector(".win-footer")!;
+    expect(footer.parentElement?.className ?? "").not.toMatch(/px-5/);
+  });
+});
+
+describe("custom Spotify link", () => {
+  beforeEach(() => {
+    vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+    vi.spyOn(HTMLMediaElement.prototype, "load").mockImplementation(() => {});
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  const renderAll = () =>
+    render(
+      <RadioProvider>
+        <MusicPlayer />
+        <MusicSettings />
+      </RadioProvider>,
+    );
+
+  it("explains invalid links", async () => {
+    renderAll();
+    await userEvent.type(screen.getByLabelText("Spotify link"), "https://example.com/x");
+    await userEvent.click(screen.getByRole("button", { name: "Save Spotify link" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Paste a Spotify link");
+  });
+
+  it("adds a link, switches the widget to Spotify's embed and remembers it", async () => {
+    const { unmount } = renderAll();
+    await userEvent.type(screen.getByLabelText("Spotify link"), "https://open.spotify.com/playlist/37i9dQZF1DX8Uebhn9wzrS?si=x");
+    await userEvent.click(screen.getByRole("button", { name: "Save Spotify link" }));
+
+    const frame = screen.getByTitle("Spotify player");
+    expect(frame).toHaveAttribute("src", "https://open.spotify.com/embed/playlist/37i9dQZF1DX8Uebhn9wzrS");
+    expect(frame.getAttribute("allow")).toContain("encrypted-media");
+    expect(screen.queryByLabelText("Play")).not.toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "spotify" })).toBeChecked();
+    expect(JSON.parse(localStorage.getItem(SPOTIFY_KEY)!)).toEqual({ type: "playlist", id: "37i9dQZF1DX8Uebhn9wzrS" });
+    unmount();
+
+    renderAll();
+    expect(screen.getByTitle("Spotify player")).toBeInTheDocument();
+  });
+
+  it("switching back to a mood brings the radio back; remove drops the spotify mood", async () => {
+    localStorage.setItem(SPOTIFY_KEY, JSON.stringify({ type: "album", id: "37i9dQZF1DX8Uebhn9wzrS" }));
+    localStorage.setItem("studylofi.radio.mood", '"spotify"');
+    renderAll();
+    expect(screen.getByTitle("Spotify player")).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("radio", { name: "jazz" }));
+    expect(screen.queryByTitle("Spotify player")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Now playing")).toHaveTextContent("Radio Swiss Jazz");
+
+    await userEvent.click(screen.getByRole("button", { name: "remove" }));
+    expect(screen.queryByRole("radio", { name: "spotify" })).not.toBeInTheDocument();
   });
 });

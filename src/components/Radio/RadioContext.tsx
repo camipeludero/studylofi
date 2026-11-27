@@ -3,12 +3,14 @@ import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { stationsFor } from "./stationsFor";
 import { RadioContext } from "./radio.context";
 import { resolveStream } from "./radioBrowser";
+import { parseSpotifyLink, type SpotifyLink } from "./spotify";
 import { DEFAULT_MOOD, isMoodId, MOODS, type MoodId, type Station } from "./stations";
 
 export const MOOD_KEY = "studylofi.radio.mood";
 export const STATION_KEY = "studylofi.radio.station";
 export const VOLUME_KEY = "studylofi.radio.volume";
 export const RADIO_FAVORITES_KEY = "studylofi.radio.favorites";
+export const SPOTIFY_KEY = "studylofi.radio.spotify";
 
 export type RadioStatus = "paused" | "loading" | "playing" | "error";
 
@@ -23,6 +25,11 @@ export type Radio = {
   muted: boolean;
   favorites: Station[];
   isFavorite: boolean;
+  /** the user's own Spotify link, shown as the "spotify" mood */
+  spotify: SpotifyLink | null;
+  /** validates and saves a Spotify link, switching to it; returns an error message or null */
+  setSpotifyLink: (input: string) => string | null;
+  clearSpotifyLink: () => void;
   setMood: (id: MoodId) => void;
   selectStation: (id: string) => void;
   togglePlay: () => void;
@@ -41,6 +48,7 @@ export function RadioProvider({ children }: { children: ReactNode }) {
   const [stationId, setStationId] = useLocalStorage<string | null>(STATION_KEY, null);
   const [volume, setVolumeState] = useLocalStorage(VOLUME_KEY, DEFAULT_VOLUME);
   const [favorites, setFavorites] = useLocalStorage<Station[]>(RADIO_FAVORITES_KEY, []);
+  const [spotify, setSpotify] = useLocalStorage<SpotifyLink | null>(SPOTIFY_KEY, null);
   const [muted, setMuted] = useState(false);
   const [wantPlay, setWantPlay] = useState(false);
   // state of the stream while it's supposed to play; "paused" is derived from !wantPlay
@@ -48,7 +56,8 @@ export function RadioProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const audio = useRef<HTMLAudioElement | null>(null);
 
-  const moodId: MoodId = isMoodId(storedMood) && (storedMood !== "favorites" || favorites.length > 0) ? storedMood : DEFAULT_MOOD;
+  const available = (id: MoodId) => (id === "favorites" ? favorites.length > 0 : id === "spotify" ? spotify !== null : true);
+  const moodId: MoodId = isMoodId(storedMood) && available(storedMood) ? storedMood : DEFAULT_MOOD;
   const stations: readonly Station[] = stationsFor(moodId, favorites);
   const index = Math.max(0, stations.findIndex((s) => s.id === stationId));
   const station = stations[index] ?? MOODS[0].stations[0];
@@ -132,10 +141,24 @@ export function RadioProvider({ children }: { children: ReactNode }) {
     muted,
     favorites,
     isFavorite,
+    spotify,
     setMood: (id) => {
       setStoredMood(id);
       setStationId(null);
-      tuneIn();
+      if (id === "spotify") setWantPlay(false); // Spotify plays in its own embed
+      else tuneIn();
+    },
+    setSpotifyLink: (input) => {
+      const link = parseSpotifyLink(input);
+      if (!link) return "Paste a Spotify link to a track, album, playlist, artist, episode or show";
+      setSpotify(link);
+      setStoredMood("spotify");
+      setWantPlay(false);
+      return null;
+    },
+    clearSpotifyLink: () => {
+      setSpotify(null);
+      if (moodId === "spotify") setStoredMood(DEFAULT_MOOD);
     },
     selectStation: (id) => {
       setStationId(id);

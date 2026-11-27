@@ -1,17 +1,45 @@
 import CustomIcon from "../Basic/CustomIcon";
 import { WindowFooter } from "../Basic/Window";
 import { useRadio } from "../Radio/RadioContext";
+import { spotifyEmbedUrl } from "../Radio/spotify";
 
 const ICON_BTN = "bevel-btn flex shrink-0 items-center justify-center border-none bg-transparent text-primary";
 
-/** "now playing": internet radio. Prev / play-pause / next, station name, volume. Moods + stations in Settings > music. */
+/** radio.exe: internet radio (prev / play-pause / next, station, volume) or the user's Spotify embed. */
 export default function MusicPlayer() {
+  const r = useRadio();
+  return (
+    <>
+      <div className="flex min-h-0 flex-auto flex-col justify-center gap-3 overflow-hidden px-5 pt-4 pb-3 [&>*]:shrink-0">
+        {r.moodId === "spotify" && r.spotify ? <SpotifyEmbed /> : <RadioControls />}
+      </div>
+      <WindowFooter />
+    </>
+  );
+}
+
+/** Spotify's official embed: full songs only for listeners logged into spotify.com on desktop, 30 s previews otherwise. */
+function SpotifyEmbed() {
+  const { spotify } = useRadio();
+  if (!spotify) return null;
+  return (
+    <iframe
+      title="Spotify player"
+      src={spotifyEmbedUrl(spotify)}
+      className="h-[152px] w-full rounded-xl border-0"
+      allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+      loading="lazy"
+    />
+  );
+}
+
+function RadioControls() {
   const r = useRadio();
   const playing = r.status === "playing" || r.status === "loading";
   const caption = r.status === "error" ? r.error : r.status === "loading" ? "tuning in…" : null;
 
   return (
-    <div className="flex min-h-0 flex-auto flex-col justify-center gap-3 overflow-hidden px-5 pt-4 pb-3 [&>*]:shrink-0">
+    <>
       <div className="flex items-center justify-center gap-[clamp(1rem,8cqi,3rem)]">
         <button type="button" className={`${ICON_BTN} size-[clamp(2rem,10cqi,4rem)]`} aria-label="Previous station" onClick={r.prev}>
           <CustomIcon name="prev" className="size-[80%]" />
@@ -53,7 +81,6 @@ export default function MusicPlayer() {
         />
         <span className={`tracking-wider ${r.status === "playing" ? "" : "opacity-40"}`}>LIVE</span>
       </div>
-      <WindowFooter />
-    </div>
+    </>
   );
 }

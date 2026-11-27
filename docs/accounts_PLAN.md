@@ -12,10 +12,10 @@ Everything lives in one browser: ~30 `studylofi.*` localStorage keys (todos, pet
 
 Optional accounts. The app stays local-first and fully usable signed out; signing in adds cloud backup + sync across devices.
 
-- Auth: Clerk (hosted sign-in, email + Google), `@clerk/clerk-react` in the SPA
-- API: Vercel Functions in `api/` (same repo/deploy as the Vite app)
-- DB: Postgres (Neon via Vercel Marketplace), one key-value table per user
+- Auth + DB: Supabase (Auth with Google/GitHub sign-in, Postgres with row-level security), `@supabase/supabase-js` in the SPA, no own API code
+- DB: one key-value table per user; RLS lets each user read/write only their own rows
 - Client sync engine listens to the existing storage write event, pushes changed synced keys (debounced), pulls on sign-in / focus / reconnect, last-write-wins per key
+- Must stay free: free tiers only, no paid features for users, graceful degradation if a limit is hit (see "Cost: keep it free")
 - First sign-in on a device with existing data asks: keep this device's desk or use the account's desk
 
 Key advantage: no widget rewrites. State already flows through `useLocalStorage` / `writeStorage`, which fire `studylofi:storage`; the sync engine hooks there.
@@ -42,15 +42,15 @@ Key advantage: no widget rewrites. State already flows through `useLocalStorage`
 ## Design
 
 ```
- browser                                   vercel
+ browser                                   cloud
 ┌─────────────────────────────┐   HTTPS   ┌───────────────────────────┐
-│ widgets ─ useLocalStorage   │           │ api/state.ts              │
-│        └ writeStorage ──┐   │           │  GET    → all user keys   │
-│  "studylofi:storage" ev │   │  Bearer   │  PUT    → upsert changes  │
-│ sync engine ◄───────────┘   │──────────►│  DELETE → wipe user data  │
-│  queue (localStorage)       │  Clerk JWT│   verify token (Clerk)    │
-│  pull on login/focus/online │◄──────────│   Neon Postgres           │
-│ ClerkProvider + account.exe │           └───────────────────────────┘
+│ widgets ─ useLocalStorage   │           │ Supabase (free tier)      │
+│        └ writeStorage ──┐   │           │  Auth: Google / GitHub    │
+│  "studylofi:storage" ev │   │ supabase- │  Postgres: user_state     │
+│ sync engine ◄───────────┘   │──js──────►│   RLS: user_id = auth.uid │
+│  queue (localStorage)       │  user JWT │   select / upsert / delete│
+│  pull on login/focus/online │◄──────────│                           │
+│ account.exe                 │           └───────────────────────────┘
 └─────────────────────────────┘
 ```
 
@@ -72,19 +72,42 @@ Key advantage: no widget rewrites. State already flows through `useLocalStorage`
 
 ```sql
 create table user_state (
-  user_id    text        not null,  -- Clerk user id
+  user_id    uuid        not null references auth.users on delete cascade,
   key        text        not null,  -- e.g. 'studylofi.todo.lists'
   value      jsonb       not null,
   updated_at timestamptz not null default now(),
   primary key (user_id, key)
 );
+alter table user_state enable row level security;
+create policy "own rows" on user_state for all
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+-- keep payloads small: whitelisted keys, value under 256 KB
+alter table user_state add constraint small_value check (pg_column_size(value) < 262144);
+create trigger set_updated_at before insert or update on user_state
+  for each row execute function moddatetime(updated_at); -- or a tiny plpgsql trigger
 ```
 
-**API** (`api/state.ts`, auth via `Authorization: Bearer <Clerk session token>`):
+**Data access** (no own API; `supabase-js` with the signed-in user's session, RLS enforces ownership):
 
-- `GET /api/state` → `{ items: [{ key, value, updatedAt }] }`
-- `PUT /api/state` `{ items: [{ key, value }] }` → upsert, server sets `updated_at = now()`; returns new timestamps. Rejects keys not in the registry and values > 256 KB.
-- `DELETE /api/state` → removes all rows for the user (account deletion itself via Clerk's account UI)
+- pull: `select key, value, updated_at from user_state`
+- push: `upsert` changed keys (server trigger sets `updated_at = now()`)
+- delete my data: `delete from user_state` (RLS scopes it to the user); account deletion via a small Supabase Edge Function or the dashboard (open question)
+- key whitelist enforced client-side (registry) and by a `check (key in (...))` constraint or a lookup table
+
+**Cost: keep it free** (free tiers as of Nov 2026; recheck before launch, plans change):
+
+| Service | Free tier | Our use |
+| --- | --- | --- |
+| Supabase | 50,000 MAU, 500 MB database, 1 GB file storage, pauses after 7 days of no activity | auth + `user_state`; small JSON per user |
+| Vercel Hobby | personal / non-commercial; features pause instead of billing when a cap is hit | static app only (no functions needed) |
+
+Rules to stay inside it:
+- push at most every ~10 s per device (debounce), and only changed keys
+- cap value size (256 KB) and key count (registry only)
+- images stay on the device (1 GB storage total would not cover many users)
+- prefer Google/GitHub sign-in: Supabase's built-in email sender is heavily rate-limited (custom SMTP would be another service)
+- if Supabase is unreachable or a limit hits, sync shows "offline" and the desk keeps working locally
+- the app stays free for users: no paid tiers, no ads (Vercel Hobby is non-commercial)
 
 **Sync engine** (`src/sync/syncEngine.ts`, pure-ish, testable):
 
@@ -105,9 +128,9 @@ After applying cloud data on first sign-in: reload once, so the two init-only re
 
 **Sign out**: two choices, "sign out (keep this desk here)" and "sign out and clear this device" (shared computers).
 
-**Account UI**: `account.exe` window (Start menu top-level entry) with Clerk `<SignIn />` / `<UserButton />` themed via Clerk `appearance` to match the theme tokens, sync status, sign-out options, "delete my data". Small cloud icon in the taskbar next to the clock shows sync status.
+**Account UI**: `account.exe` window (Start menu top-level entry) with our own themed buttons ("sign in with Google", "sign in with GitHub") calling `supabase.auth.signInWithOAuth`, sync status, sign-out options, "delete my data". Small cloud icon in the taskbar next to the clock shows sync status.
 
-**Config**: `VITE_CLERK_PUBLISHABLE_KEY` (client), `CLERK_SECRET_KEY`, `DATABASE_URL` (server). Without the publishable key the app runs exactly as today (no account entry), so forks and local dev without secrets still work.
+**Config**: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (both public by design; RLS protects data). Without them the app runs exactly as today (no account entry), so forks and local dev without secrets still work.
 
 ### File Map
 
@@ -117,26 +140,23 @@ Phase 1 (prep, no behaviour change):
 - `src/desktop/WindowManager.tsx` (lines 24-30) -- no change (device-only key); note in registry
 - `src/sync/keys.ts` (new directory `src/sync/`) -- synced key list + `isSynced(key)`
 
-Phase 2 (backend):
-- `api/state.ts` (new directory `api/`) -- GET/PUT/DELETE handler
-- `api/_lib/auth.ts` -- verify Clerk session token, return user id
-- `api/_lib/db.ts` -- Neon client + queries
-- `db/schema.sql` (new directory `db/`) -- `user_state` table
-- `vite.config.ts` (lines 28-39) -- workbox: never cache `/api/*` (add `navigateFallbackDenylist: [/^\/api\//]`)
-- `.env.example` -- the three env vars (no secrets)
-- `package.json` (lines 18-22) -- add `@clerk/clerk-react`, `@clerk/backend`, `@neondatabase/serverless` (check current versions before install)
+Phase 2 (backend, Supabase):
+- `supabase/migrations/0001_user_state.sql` (new directory `supabase/`) -- table, RLS policy, size check, updated_at trigger
+- `vite.config.ts` (lines 28-39) -- workbox: don't cache Supabase API calls (runtimeCaching `NetworkOnly` for the Supabase URL)
+- `.env.example` -- the two public env vars
+- `package.json` (lines 18-22) -- add `@supabase/supabase-js` (check current version before install)
 
 Phase 3 (client auth):
-- `src/main.tsx` (lines 8-12) -- wrap `<App />` in `ClerkProvider` when the publishable key is set
+- `src/sync/supabase.ts` -- client created only when env vars exist
 - `src/account/AccountWindow.tsx` (new directory `src/account/`) -- sign in/out, status, delete data
 - `src/desktop/windowsReducer.ts` (line 1) -- add `"account"` to `WIDGET_IDS`
-- `src/desktop/widgets.ts` (lines 199-221) -- `account.exe` widget, `menu: "top"`, next to Settings/About
+- `src/desktop/widgets.ts` (lines 199-221) -- `account.exe` widget, `menu: "top"`, next to Settings/About; hidden when Supabase isn't configured
 - `src/desktop/Taskbar.tsx` (line 48) -- sync status icon before `<Clock />`
-- `src/assets/icons/cloud.svg` -- status icon (or reuse `src/assets/icons/weather/cloud.svg`)
+- `src/assets/icons/weather/cloud.svg` -- reuse for the status icon
 
 Phase 4 (sync):
 - `src/sync/syncEngine.ts` -- queue, debounce, push/pull, status
-- `src/sync/api.ts` -- fetch wrapper adding the Clerk token
+- `src/sync/remote.ts` -- pull / push / delete via supabase-js
 - `src/sync/firstSignIn.ts` -- decision table above
 - `src/sync/useSync.ts` -- mounts the engine for the signed-in user, exposes status
 - `src/App.tsx` (lines 8-20) -- mount `useSync` (via a small `SyncProvider`)
@@ -144,16 +164,17 @@ Phase 4 (sync):
 
 Tests:
 - `src/sync/keys.test.ts`, `src/sync/syncEngine.test.ts`, `src/sync/firstSignIn.test.ts` -- pure logic
-- `api/state.test.ts` -- handler against a real Postgres (PGlite in-process), token verifier stubbed at the boundary
-- `src/account/AccountWindow.test.tsx` -- signed in/out states with Clerk hooks stubbed
-- `src/desktop/Desktop.test.tsx` (lines 21-28, 71-79) -- account entry only shows when Clerk is configured
+- `supabase/tests/user_state.sql` -- RLS check (user A can't read user B) via pgTAP / `supabase test db`
+- `src/sync/remote.test.ts` -- remote calls against a stubbed supabase client (boundary only)
+- `src/account/AccountWindow.test.tsx` -- signed in/out states with the auth session stubbed
+- `src/desktop/Desktop.test.tsx` (lines 21-28, 71-79) -- account entry only shows when Supabase is configured
 - `src/components/Pomodoro/Pomodoro.test.tsx` -- lengths still persist after the `writeStorage` switch
 
 ## Alternatives Considered
 
 | Alternative | Pros | Cons | Why Not Chosen |
 | --- | --- | --- | --- |
-| Supabase (auth + Postgres + storage) | one service, row-level security, no own API, storage ready for images later | auth UI less polished, RLS policies to get right, second auth model to learn | strong runner-up; pick if you'd rather not run `api/` functions |
+| Clerk + Neon + Vercel Functions | polished auth UI, matches usual stack | Neon free compute is capped (100 CU-hours/month, frequent syncs keep it awake); own `api/` code adds Vercel usage | free-tier risk; more moving parts |
 | Clerk + Convex | realtime sync built in, typed | new data model + vendor; overkill for key-value blobs | more than needed |
 | Firebase | mature offline sync | heavy SDK, Google lock-in | bundle size, preference for Postgres |
 | Sync whole state as one blob | simplest API | every change uploads everything; one device overwrites another's unrelated changes | per-key LWW avoids most clobbering |
@@ -162,12 +183,11 @@ Tests:
 
 ## Open Questions
 
-- [ ] Clerk + Neon (recommended, matches stack preference) or Supabase?
-- [ ] Sign-in methods: email code + Google? (GitHub for the coding crowd?)
-- [ ] Sync user images in a later phase (Vercel Blob), or keep them device-only?
+- [ ] Sign-in methods: Google + GitHub only (recommended, avoids email limits) or also email?
+- [ ] Account deletion: Supabase Edge Function (free tier) or manual via dashboard on request?
 - [ ] Weather place: device-only (current plan) or synced?
-- [ ] Privacy policy page needed once emails are collected; who writes it?
-- [ ] Clerk free tier limits are fine for now? (check current pricing before launch)
+- [ ] Privacy policy page needed once accounts exist; draft one?
+- [ ] Recheck Supabase/Vercel free limits right before launch
 
 ## Implementation Plan
 
@@ -178,23 +198,20 @@ Tests:
 - [ ] Tests for the registry — `src/sync/keys.test.ts`
 
 ### Phase 2: Backend
-- [ ] Provision Neon Postgres via Vercel Marketplace; add env vars in Vercel (needs your accounts)
-- [ ] Create Clerk app (email + Google); add keys to Vercel + `.env.example`
-- [ ] Schema — `db/schema.sql`
-- [ ] Token check — `api/_lib/auth.ts`; DB access — `api/_lib/db.ts`
-- [ ] GET/PUT/DELETE handler with key whitelist + size cap — `api/state.ts`
-- [ ] Keep `/api` out of the service worker — `vite.config.ts` (lines 28-39)
-- [ ] Handler tests on PGlite — `api/state.test.ts`
+- [ ] Create a free Supabase project; enable Google + GitHub providers (needs your accounts)
+- [ ] Add `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` in Vercel + `.env.example`
+- [ ] Migration: table, RLS, size check, trigger — `supabase/migrations/0001_user_state.sql`
+- [ ] RLS test — `supabase/tests/user_state.sql`
+- [ ] Don't cache Supabase calls in the service worker — `vite.config.ts` (lines 28-39)
 
 ### Phase 3: Client auth
-- [ ] Install Clerk React (current version) — `package.json`
-- [ ] Conditional `ClerkProvider` — `src/main.tsx` (lines 8-12)
+- [ ] Install supabase-js (current version) — `package.json`
+- [ ] Optional client — `src/sync/supabase.ts`
 - [ ] `account.exe` window — `src/account/AccountWindow.tsx`; register in `src/desktop/windowsReducer.ts` (line 1) and `src/desktop/widgets.ts` (lines 199-221)
-- [ ] Theme Clerk components with the desk's tokens (`appearance`)
 - [ ] Tests — `src/account/AccountWindow.test.tsx`, `src/desktop/Desktop.test.tsx`
 
 ### Phase 4: Sync
-- [ ] API client with token — `src/sync/api.ts`
+- [ ] Remote pull/push/delete — `src/sync/remote.ts` (+ `src/sync/remote.test.ts`)
 - [ ] Queue + debounce + push/pull + status — `src/sync/syncEngine.ts`
 - [ ] First sign-in decision + dialog — `src/sync/firstSignIn.ts`, `src/account/AccountWindow.tsx`
 - [ ] Mount for signed-in users — `src/sync/useSync.ts`, `src/App.tsx` (lines 8-20)
@@ -207,10 +224,11 @@ Tests:
 - [ ] Two-device manual check on a Vercel preview (sign in on both, edit todos, feed pet)
 - [ ] About line on stored data — `src/components/About/About.tsx` (lines 6-19)
 - [ ] Update `docs/roadmap.md` (replace the "No login (dropped)" decision)
-- [ ] README: env vars + `vercel dev` for local API work
+- [ ] README: env vars + creating your own Supabase project for local work
 
 ## Appendix
 
 - The client never sends data for keys outside the registry; the server whitelists too.
 - Coins/pets are client-authoritative by design (single player).
+- Free tier sources (Nov 2026, third-party summaries; verify on official pricing pages): Supabase https://dev.to/nayankyada/supabase-pricing-2026-free-tier-limits-compute-costs-when-to-upgrade-52af · Neon https://neon.com/docs/introduction/plans · Clerk https://isuptime.com/blog/clerk-pricing-2026 · Vercel Hobby https://www.natecue.com/en/learn/tech/serverless-functions-explained/
 - Storage keys keep the `studylofi.` prefix (see rename decision in `docs/roadmap.md`).

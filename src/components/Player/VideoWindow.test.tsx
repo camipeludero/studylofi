@@ -57,26 +57,33 @@ describe("<VideoWindow />", () => {
     expect(coverImage()).toContain("YqU0N7N9JSs");
   });
 
-  describe("link field (Settings > video)", () => {
-    it("shows the current video's link", () => {
+  describe("link field (Settings > video), styled like the Spotify link", () => {
+    it("has a title and shows the current video's link", () => {
       renderVideo();
-      expect(screen.getByLabelText("YouTube link")).toHaveValue("https://www.youtube.com/watch?v=rFZHOHl-L8A");
+      expect(screen.getByText("your youtube video")).toBeInTheDocument();
+      expect(screen.getByLabelText("Current video link")).toHaveTextContent("youtube.com/watch?v=rFZHOHl-L8A");
     });
 
-    it("plays a pasted YouTube link", async () => {
+    it("plays a pasted YouTube link with the play button", async () => {
       renderVideo();
-      const input = screen.getByLabelText("YouTube link");
-      await userEvent.clear(input);
-      await userEvent.type(input, "https://youtu.be/4xDzrJKXOOY{Enter}");
+      const play = screen.getByRole("button", { name: "Play YouTube link" });
+      expect(play).toBeDisabled();
+      await userEvent.type(screen.getByLabelText("YouTube link"), "https://youtu.be/4xDzrJKXOOY");
+      await userEvent.click(play);
       expect(coverImage()).toContain("4xDzrJKXOOY");
-      expect(input).toHaveValue("https://www.youtube.com/watch?v=4xDzrJKXOOY");
+      expect(screen.getByLabelText("YouTube link")).toHaveValue("");
+      expect(screen.getByLabelText("Current video link")).toHaveTextContent("4xDzrJKXOOY");
+    });
+
+    it("Enter also submits", async () => {
+      renderVideo();
+      await userEvent.type(screen.getByLabelText("YouTube link"), "4xDzrJKXOOY{Enter}");
+      expect(coverImage()).toContain("4xDzrJKXOOY");
     });
 
     it("explains links it can't play", async () => {
       renderVideo();
-      const input = screen.getByLabelText("YouTube link");
-      await userEvent.clear(input);
-      await userEvent.type(input, "https://vimeo.com/1{Enter}");
+      await userEvent.type(screen.getByLabelText("YouTube link"), "https://vimeo.com/1{Enter}");
       expect(screen.getByRole("alert")).toHaveTextContent("Paste a YouTube link");
       expect(coverImage()).toContain("rFZHOHl-L8A");
     });

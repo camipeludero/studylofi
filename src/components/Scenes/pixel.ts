@@ -75,3 +75,35 @@ export function mix(a: string, b: string, t: number) {
   const [r2, g2, b2] = hexToRgb(b);
   return `rgb(${(r1 + (r2 - r1) * t) | 0},${(g1 + (g2 - g1) * t) | 0},${(b1 + (b2 - b1) * t) | 0})`;
 }
+
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+/** Ordered-dither threshold (0..1) for pixel (x, y). */
+export const bayer = (x: number, y: number) => (BAYER[(y & 3) * 4 + (x & 3)]! + 0.5) / 16;
+
+/**
+ * Colour from a palette ramp at t (0..1). Bands stay solid; only the seam between two bands is
+ * dithered, and `sharp` narrows that seam (1 = dither the whole band, 4 = thin seam).
+ */
+export function ramp(colors: readonly string[], t: number, x: number, y: number, sharp = 3) {
+  const p = Math.min(0.9999, Math.max(0, t)) * (colors.length - 1);
+  const i = Math.floor(p);
+  const f = Math.min(1, Math.max(0, (p - i - 0.5) * sharp + 0.5));
+  return colors[f > bayer(x, y) ? i + 1 : i]!;
+}
+
+/** Paint a region pixel by pixel (null = leave as is). Fast path for static layers. */
+export function paintPixels(ctx: Ctx, x0: number, y0: number, w: number, h: number, color: (x: number, y: number) => string | null) {
+  const img = new ImageData(w, h);
+  const cache = new Map<string, [number, number, number]>();
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const c = color(x0 + x, y0 + y);
+      if (!c) continue;
+      let rgb = cache.get(c);
+      if (!rgb) cache.set(c, (rgb = hexToRgb(c)));
+      img.data.set([...rgb, 255], (y * w + x) * 4);
+    }
+  const tmp = layer(w, h);
+  tmp.ctx.putImageData(img, 0, 0);
+  ctx.drawImage(tmp.canvas, x0, y0);
+}

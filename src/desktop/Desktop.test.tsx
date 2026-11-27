@@ -78,6 +78,20 @@ describe("<Desktop />", () => {
     }
   });
 
+  it("games live under Start > Games, not Widgets", async () => {
+    render(<App />);
+    await userEvent.click(screen.getByRole("button", { name: "Start" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: /Widgets/ }));
+    const widgets = within(screen.getByRole("menu", { name: "Widgets" }));
+    expect(widgets.queryByRole("menuitem", { name: "Snake" })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("menuitem", { name: /Games/ }));
+    const games = within(screen.getByRole("menu", { name: "Games" }));
+    expect(games.getAllByRole("menuitem").map((m) => m.textContent)).toEqual(["Bee Sweeper", "Pixel Paint", "Snake", "Block Drop"]);
+    await userEvent.click(games.getByRole("menuitem", { name: "Snake" }));
+    expect(screen.getByRole("region", { name: "snake.exe" })).toBeInTheDocument();
+  });
+
   it("Escape closes the Start menu", async () => {
     render(<App />);
     await userEvent.click(screen.getByRole("button", { name: "Start" }));

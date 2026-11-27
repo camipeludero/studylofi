@@ -2,8 +2,8 @@ import type { ComponentType } from "react";
 import aboutIcon from "@/assets/icons/about.svg";
 import clockIcon from "@/assets/icons/clock.svg";
 import blocksIcon from "@/assets/icons/game/blocks.svg";
+import bugIcon from "@/assets/icons/game/bug.svg";
 import brushIcon from "@/assets/icons/game/brush.svg";
-import gamepadIcon from "@/assets/icons/game/gamepad.svg";
 import snakeIcon from "@/assets/icons/game/snake.svg";
 import imagesIcon from "@/assets/icons/images.svg";
 import musicIcon from "@/assets/icons/music.svg";
@@ -29,6 +29,8 @@ import Settings from "@/components/Settings/Settings";
 import Todo from "@/components/TodoList/Todo";
 import type { Point, WidgetId } from "./windowsReducer";
 
+export type StartMenuGroup = "widgets" | "games" | "top";
+
 type Area = { width: number; height: number };
 
 export type Widget = {
@@ -39,8 +41,8 @@ export type Widget = {
   label: string;
   /** Start menu icon (Figma pixel icon) */
   icon: string;
-  /** Listed under Start > Widgets (otherwise a top-level Start entry) */
-  isTool: boolean;
+  /** Start menu placement: a submenu, or a top-level entry */
+  menu: StartMenuGroup;
   /** Default width; height fits content until resized */
   width: number;
   minSize: { width: number; height: number };
@@ -54,7 +56,7 @@ export const WIDGETS: Widget[] = [
     title: "radio.exe",
     label: "Music",
     icon: musicIcon,
-    isTool: true,
+    menu: "widgets",
     width: 340,
     minSize: { width: 260, height: 180 },
     defaultPosition: (a) => ({ x: 48, y: Math.min(330, a.height - 260) }),
@@ -65,7 +67,7 @@ export const WIDGETS: Widget[] = [
     title: "video_player.exe",
     label: "Video",
     icon: videoIcon,
-    isTool: true,
+    menu: "widgets",
     width: 380,
     minSize: { width: 240, height: 160 },
     defaultPosition: () => ({ x: 48, y: 48 }),
@@ -77,7 +79,7 @@ export const WIDGETS: Widget[] = [
     title: "todo_list.exe",
     label: "Todo List",
     icon: todoIcon,
-    isTool: true,
+    menu: "widgets",
     width: 300,
     minSize: { width: 240, height: 200 },
     defaultPosition: (a) => ({ x: a.width * 0.5, y: a.height * 0.35 }),
@@ -88,7 +90,7 @@ export const WIDGETS: Widget[] = [
     title: "pomodoro.exe",
     label: "Pomodoro",
     icon: pomodoroIcon,
-    isTool: true,
+    menu: "widgets",
     width: 240,
     minSize: { width: 220, height: 220 },
     defaultPosition: (a) => ({ x: a.width - 288, y: 48 }),
@@ -99,7 +101,7 @@ export const WIDGETS: Widget[] = [
     title: "clock.exe",
     label: "Clock",
     icon: clockIcon,
-    isTool: true,
+    menu: "widgets",
     width: 260,
     minSize: { width: 200, height: 160 },
     defaultPosition: (a) => ({ x: a.width - 300, y: a.height - 260 }),
@@ -110,7 +112,7 @@ export const WIDGETS: Widget[] = [
     title: "quotes.txt",
     label: "Quotes",
     icon: quotesIcon,
-    isTool: true,
+    menu: "widgets",
     width: 320,
     minSize: { width: 240, height: 160 },
     defaultPosition: (a) => ({ x: 48, y: a.height - 260 }),
@@ -121,7 +123,7 @@ export const WIDGETS: Widget[] = [
     title: "image.jpg",
     label: "Images",
     icon: imagesIcon,
-    isTool: true,
+    menu: "widgets",
     width: 240,
     minSize: { width: 200, height: 220 },
     defaultPosition: (a) => ({ x: a.width * 0.35, y: a.height * 0.5 }),
@@ -132,7 +134,7 @@ export const WIDGETS: Widget[] = [
     title: "weather.exe",
     label: "Weather",
     icon: weatherIcon,
-    isTool: true,
+    menu: "widgets",
     width: 300,
     minSize: { width: 240, height: 180 },
     defaultPosition: (a) => ({ x: a.width - 340, y: a.height * 0.45 }),
@@ -142,8 +144,8 @@ export const WIDGETS: Widget[] = [
     id: "games",
     title: "bee_sweeper.exe",
     label: "Bee Sweeper",
-    icon: gamepadIcon,
-    isTool: true,
+    icon: bugIcon,
+    menu: "games",
     width: 320,
     minSize: { width: 260, height: 320 },
     defaultPosition: (a) => ({ x: a.width / 2 - 160, y: 64 }),
@@ -154,7 +156,7 @@ export const WIDGETS: Widget[] = [
     title: "pixel_paint.exe",
     label: "Pixel Paint",
     icon: brushIcon,
-    isTool: true,
+    menu: "games",
     width: 360,
     minSize: { width: 280, height: 360 },
     defaultPosition: (a) => ({ x: a.width / 2 - 180, y: 48 }),
@@ -165,7 +167,7 @@ export const WIDGETS: Widget[] = [
     title: "snake.exe",
     label: "Snake",
     icon: snakeIcon,
-    isTool: true,
+    menu: "games",
     width: 300,
     minSize: { width: 240, height: 340 },
     defaultPosition: (a) => ({ x: a.width / 2 - 150, y: 48 }),
@@ -176,7 +178,7 @@ export const WIDGETS: Widget[] = [
     title: "block_drop.exe",
     label: "Block Drop",
     icon: blocksIcon,
-    isTool: true,
+    menu: "games",
     width: 300,
     minSize: { width: 240, height: 420 },
     defaultPosition: (a) => ({ x: a.width / 2 - 150, y: 32 }),
@@ -187,7 +189,7 @@ export const WIDGETS: Widget[] = [
     title: "settings.exe",
     label: "Settings",
     icon: settingsIcon,
-    isTool: false,
+    menu: "top",
     width: 320,
     minSize: { width: 260, height: 240 },
     defaultPosition: (a) => ({ x: a.width / 2 - 160, y: 64 }),
@@ -198,7 +200,7 @@ export const WIDGETS: Widget[] = [
     title: "about.txt",
     label: "About",
     icon: aboutIcon,
-    isTool: false,
+    menu: "top",
     width: 300,
     minSize: { width: 240, height: 160 },
     defaultPosition: (a) => ({ x: a.width / 2 - 150, y: 96 }),

@@ -1,0 +1,153 @@
+{
+ "dog": {
+  "palette": {
+   "o": "#1a1616",
+   "k": "#3a3640",
+   "g": "#2a262e",
+   "t": "#c27a45",
+   "e": "#120e0e",
+   "h": "#ffffff",
+   "n": "#120e0e"
+  },
+  "frames": [
+   [
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "................oooo....",
+    ".o.............okktko...",
+    "oko...........okkkehko..",
+    "oko..ooooooooookggkttno.",
+    ".okookkkkkkkkkkkggkttto.",
+    "..okkkkkkkkkkkkkggkkto..",
+    "..okkkkkkkkkkkkkggooo...",
+    "..okkkkkkkkkkktttko.....",
+    "...ookkkkkkkkkttoo......",
+    "....okokoooookoko.......",
+    "....ototo...ototo.......",
+    ".....o.o.....o.o........",
+    "........................"
+   ],
+   [
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "................oooo....",
+    ".o.............okktko...",
+    "oko...........okkkehko..",
+    "oko..ooooooooookggkttno.",
+    ".okookkkkkkkkkkkggkttto.",
+    "..okkkkkkkkkkkkkggkkto..",
+    "..okkkkkkkkkkkkkggooo...",
+    "..okkkkkkkkkkktttko.....",
+    "...ookkkkkkkkkttoo......",
+    "...okoookoookoooko......",
+    "...oto.oto.oto.oto......",
+    "....o...o...o...o.......",
+    "........................"
+   ]
+  ]
+ },
+ "bunny": {
+  "palette": {
+   "o": "#5a4a46",
+   "w": "#f6f1ec",
+   "s": "#d9cfc8",
+   "p": "#f2a7b0",
+   "e": "#2a1a12",
+   "h": "#ffffff"
+  },
+  "frames": [
+   [
+    "............o..oo.......",
+    "...........owoowwo......",
+    "...........opwopwo......",
+    "...........opwopwo......",
+    "...........owwowwo......",
+    "...........owowwoo......",
+    "...........owwwehwo.....",
+    "...oo.oooooowwwewwo.....",
+    "..owwowwwwwwwwwwwpo.....",
+    ".owwwwwwwwwwwwwwwwo.....",
+    "..owwwwwwwwwwwwwoo......",
+    "...owwwwwwwwwwwo........",
+    "...owssssssssswo........",
+    "....ossssssswwo.........",
+    "....osssssoowwo.........",
+    ".....ooooo..oo..........",
+    "........................"
+   ],
+   [
+    "...........owoowwo......",
+    "...........opwopwo......",
+    "...........opwopwo......",
+    "...........owwowwo......",
+    "...........owowwoo......",
+    "...........owwwehwo.....",
+    "...oo.oooooowwwewwo.....",
+    "..owwowwwwwwwwwwwpo.....",
+    ".owwwwwwwwwwwwwwwwo.....",
+    "..owwwwwwwwwwwwwoo......",
+    "...owwwwwwwwwwwo........",
+    "...owssssssssswo........",
+    "..oooosssssssowwo.......",
+    ".osssssooooooowwo.......",
+    "..ooooo.......oo........",
+    "........................",
+    "........................"
+   ]
+  ]
+ },
+ "capybara": {
+  "palette": {
+   "o": "#2e1d14",
+   "c": "#c08552",
+   "d": "#8a5233",
+   "n": "#4a2c1c",
+   "e": "#120c08",
+   "h": "#ffffff"
+  },
+  "frames": [
+   [
+    "........................",
+    "........................",
+    "..............oo..oo....",
+    ".............oddooddo...",
+    ".......ooooooccccccccoo.",
+    ".....oocccccccccccccccco",
+    "....occcccccccccccecccdo",
+    "...occcccccccccccceccddo",
+    "...occcccccccccccccccdno",
+    "...occcccccccccccccccddo",
+    "...occcccccccccccccddoo.",
+    "...occcccccccccccccco...",
+    "....occcccccccccccco....",
+    "....ocdcoccccccocdco....",
+    "....odo.ooooooo.odo.....",
+    "....oo..........oo......",
+    "........................"
+   ],
+   [
+    "........................",
+    "..............oo..oo....",
+    ".............oddooddo...",
+    ".......ooooooccccccccoo.",
+    ".....oocccccccccccccccco",
+    "....occcccccccccccecccdo",
+    "...occcccccccccccceccddo",
+    "...occcccccccccccccccdno",
+    "...occcccccccccccccccddo",
+    "...occcccccccccccccddoo.",
+    "...occcccccccccccccco...",
+    "....occcccccccccccco....",
+    "...ocdcoocccccoocdco....",
+    "..odo..odo..odo..odo....",
+    "..oo...oo....oo..oo.....",
+    "........................",
+    "........................"
+   ]
+  ]
+ }
+}

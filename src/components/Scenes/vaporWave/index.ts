@@ -1,9 +1,9 @@
 import { layer } from "../pixel";
 import type { SceneRenderer } from "../SceneCanvas";
 import { H, W } from "./layout";
-import { createClouds, drawSun, paintFuji, paintSky } from "./sky";
+import { createClouds, drawReflection, drawSun, paintFuji, paintSky } from "./sky";
 import { createSwells } from "./swells";
-import { createSpray, paintClaws, paintWave } from "./wave";
+import { createSpray, paintWave } from "./wave";
 
 /**
  * Original procedural vaporwave take on the classic great-wave composition: a pink sky,
@@ -18,7 +18,6 @@ export function startVaporWave(canvas: HTMLCanvasElement, { animate = true } = {
   paintSky(sky.ctx);
   paintFuji(fuji.ctx);
   paintWave(wave.ctx);
-  paintClaws(wave.ctx);
   const clouds = createClouds();
   const spray = createSpray();
   const swells = createSwells();
@@ -28,6 +27,7 @@ export function startVaporWave(canvas: HTMLCanvasElement, { animate = true } = {
     clouds(ctx, t);
     drawSun(ctx, t);
     ctx.drawImage(fuji.canvas, 0, 0);
+    drawReflection(ctx, t);
     ctx.drawImage(wave.canvas, 0, 0);
     spray(ctx, dt);
     swells(ctx, t);

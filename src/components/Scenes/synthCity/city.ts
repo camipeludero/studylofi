@@ -16,13 +16,13 @@ export function building(ix: number, iz: number): Building {
   const x0 = ix * CELL + 1 + Math.floor((CELL - 2 - w) * c);
   const z0 = iz * CELL + 1 + Math.floor((CELL - 2 - d) * a);
   // mostly low blocks under the camera, the odd taller one off the flight line
-  const tall = c < 0.06 && Math.abs(ix) > 2;
-  const h = tall ? 48 + b * 26 : 8 + a * b * 34 + c * 10;
-  return { x0, x1: x0 + w, z0, z1: z0 + d, h, seed: ix * 1000 + iz, density: 0.2 + hash(iz, ix * 3) * 0.35 };
+  const tall = c < 0.03 && Math.abs(ix) > 2;
+  const h = tall ? 66 + b * 30 : 8 + a * b * 44 + c * 14;
+  return { x0, x1: x0 + w, z0, z1: z0 + d, h, seed: ix * 1000 + iz, density: 0.05 + hash(iz, ix * 3) ** 2 * 0.3 };
 }
 
 /** Haze level 0 (near) .. 8 (far) for a depth. */
-const level = (dz: number) => Math.min(FRONT.length - 1, Math.floor((Math.max(0, dz - 10) / FAR) ** 0.8 * FRONT.length));
+const level = (dz: number) => Math.min(FRONT.length - 1, Math.floor((Math.max(0, dz - 10) / FAR) ** 1.3 * FRONT.length * 1.1));
 
 /** Fill between two screen columns with a top and bottom edge interpolated across. */
 function quadColumns(ctx: Ctx, xa: number, ta: number, ba: number, xb: number, tb: number, bb: number, color: string) {
@@ -54,21 +54,21 @@ function drawWindows(ctx: Ctx, b: Building, dz: number, t: number) {
   if (dz > 420) return;
   const far = dz > 120;
   const colors = far ? WINDOWS_FAR : WINDOWS;
-  // wide short slits, like lit office floors
-  const ww = Math.max(1, Math.round((1.8 * 150) / dz));
-  const wh = Math.max(1, Math.round((0.45 * 150) / dz));
-  const cols = Math.floor((b.x1 - b.x0 - 1) / 2.4);
-  const floors = Math.floor((b.h - 2) / 2.8);
+  // small slits, never chunky: at most 3x2 pixels even right under the camera
+  const ww = Math.min(3, Math.max(1, Math.round((1.4 * 150) / dz)));
+  const wh = dz < 45 ? 2 : 1;
+  const cols = Math.floor((b.x1 - b.x0 - 1) / 2);
+  const floors = Math.floor((b.h - 2) / 2.4);
   const flick = Math.floor(t / 3);
   for (let f = 0; f < floors; f++) {
-    const y = sy(2 + f * 2.8 + 1.4, dz);
+    const y = sy(2 + f * 2.4 + 1.2, dz);
     if (y < 0 || y >= H) continue;
     for (let c = 0; c < cols; c++) {
       const v = hash(b.seed * 31 + c, f * 17 + b.seed);
       // a few windows switch on and off now and then
       const lit = v < b.density !== (v > 0.98 && hash(b.seed + c, f + flick) < 0.5);
-      if (!lit) continue;
-      const x = sx(b.x0 + 1.2 + c * 2.4, dz);
+      if (!lit || (dz > 200 && (c + f) % 2)) continue;
+      const x = sx(b.x0 + 1.2 + c * 2, dz);
       px(ctx, x, y, colors[Math.floor(hash(b.seed, c * 5 + f) * colors.length)]!, ww, wh);
     }
   }
@@ -92,8 +92,8 @@ function drawBuilding(ctx: Ctx, b: Building, camZ: number, t: number) {
   if (b.x1 < 0) quadColumns(ctx, fx1, top0, bot0, sx(b.x1, d1), sy(h, d1), sy(0, d1), SIDE[lv]!);
   if (b.x0 > 0) quadColumns(ctx, sx(b.x0, d1), sy(h, d1), sy(0, d1), fx0, top0, bot0, SIDE[lv]!);
   px(ctx, fx0, top0, FRONT[lv]!, fx1 - fx0, Math.min(H, bot0) - top0);
-  // towers catch a little of the sunset along their top edge
-  if (h > CAM_H) px(ctx, fx0, top0, SIDE[Math.min(SIDE.length - 1, lv + 2)]!, fx1 - fx0, 1);
+  // every roof edge catches a little of the sky's glow
+  px(ctx, fx0, top0, SIDE[Math.min(SIDE.length - 1, lv + (h > CAM_H ? 2 : 1))]!, fx1 - fx0, 1);
   drawWindows(ctx, { ...b, h }, d0, t);
 }
 

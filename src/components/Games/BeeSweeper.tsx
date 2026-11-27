@@ -131,8 +131,8 @@ function Game({ difficulty, random }: { difficulty: Difficulty; random?: () => n
         <div
           role="group"
           aria-label="Garden"
-          className="sunken grid border-2 border-primary"
-          style={{ gridTemplateColumns: `repeat(${board.width}, minmax(0, 1fr))` }}
+          className="sunken fit-board grid border-2 border-primary"
+          style={{ gridTemplateColumns: `repeat(${board.width}, minmax(0, 1fr))`, ["--reserve" as string]: "7rem" }}
           onKeyDown={onGridKeyDown}
         >
           {board.cells.map((cell, i) => {
@@ -149,7 +149,7 @@ function Game({ difficulty, random }: { difficulty: Difficulty; random?: () => n
                   e.preventDefault();
                   play(i, true, Date.now());
                 }}
-                className={`flex aspect-square min-w-0 items-center justify-center text-[clamp(0.625rem,3.5cqi,1.5rem)] leading-none font-bold ${
+                className={`flex aspect-square min-w-0 items-center justify-center text-[clamp(0.625rem,3.5cqmin,1.5rem)] leading-none font-bold ${
                   cell.open
                     ? `border border-dotted border-primary/40 ${stung ? "bg-primary" : "bg-highlight"}`
                     : "bevel-btn border-2 border-primary bg-surface"

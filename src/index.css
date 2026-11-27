@@ -204,6 +204,13 @@
 .pet-wiggle { animation: pet-wiggle 0.5s steps(2) 2; transform-origin: bottom center; }
 .pet-blink { animation: pet-blink 4.5s steps(1) infinite; opacity: 0; }
 .pet-rise { animation: pet-rise 1.4s ease-out forwards; }
+
+/* game boards: in a maximized window (a size container) never taller than the window.
+   --reserve = room for the game's other rows; --ratio = board width / height. */
+.fit-board {
+  width: min(100%, calc((100cqb - var(--reserve, 8rem)) * var(--ratio, 1)));
+  margin-inline: auto;
+}
 .pet-lamp-glow { background: radial-gradient(circle, rgb(255 236 160 / 0.55), transparent 65%); pointer-events: none; }
 @keyframes pet-hop {
   0%, 100% { transform: translateY(0); }

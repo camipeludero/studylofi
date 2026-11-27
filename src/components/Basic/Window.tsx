@@ -60,7 +60,11 @@ export default function Window({
   const nodeRef = useRef<HTMLElement>(null);
   const { size, start } = useResize({ node: nodeRef, size: savedSize, minSize, onResize });
   const free = floating && !maximized;
-  const layout = !floating ? "relative w-full shrink-0" : maximized ? "absolute inset-0" : "absolute top-0 left-0 max-h-full";
+  const layout = !floating
+    ? "relative w-full shrink-0"
+    : maximized
+      ? "absolute inset-0"
+      : "absolute top-0 left-0 max-h-full";
 
   return (
     <Draggable
@@ -104,9 +108,14 @@ export default function Window({
             </button>
           </div>
         </div>
-        {/* @container: widget layouts scale with the window width (cqi units).
-            overflow-hidden: widgets scroll their own content (a scrolling body + cqi sizing can loop into a stray scrollbar) */}
-        <div className="@container flex min-h-0 flex-1 flex-col overflow-hidden">{children}</div>
+        {/* container: widgets scale with the window (cqmin units). Maximized windows have a height, so they're a
+            size container and content scales to fit both ways; floating windows size to their content (inline-size).
+            overflow-hidden: widgets scroll their own content (a scrolling body + cq sizing can loop into a stray scrollbar) */}
+        <div
+          className={`${maximized ? "[container-type:size]" : "@container"} flex min-h-0 flex-1 flex-col overflow-hidden`}
+        >
+          {children}
+        </div>
         {free &&
           (Object.keys(HANDLES) as ResizeEdge[]).map((edge) => (
             <div

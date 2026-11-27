@@ -13,7 +13,7 @@ export default function Quotes() {
   return (
     <>
       <figure className="flex flex-auto flex-col justify-center gap-3 px-5 py-4">
-        <blockquote className="text-[clamp(1rem,6cqi,3rem)] leading-snug text-ink">“{quote}”</blockquote>
+        <blockquote className="text-[clamp(1rem,6cqmin,3rem)] leading-snug text-ink">“{quote}”</blockquote>
       </figure>
       <WindowFooter>
         <button

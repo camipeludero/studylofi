@@ -80,7 +80,7 @@ function Game({ level, random }: { level: Level; random?: () => number }) {
   return (
     <>
       <div className="flex min-h-0 flex-auto flex-col items-center gap-2 overflow-auto p-3 text-ink">
-        <div className="relative w-full max-w-[22rem]">
+        <div className="fit-board relative" style={{ ["--reserve" as string]: "9rem" }}>
           <div
             role="application"
             aria-label="Sudoku board"
@@ -109,7 +109,7 @@ function Game({ level, random }: { level: Level; random?: () => number }) {
                   aria-label={label}
                   aria-pressed={i === sel}
                   onClick={() => setGame({ ...game, selected: i })}
-                  className={`relative grid aspect-square place-items-center border-primary/40 text-[clamp(0.75rem,4.5cqi,1.25rem)] tabular-nums ${bg} ${x % 3 === 2 && x < 8 ? "border-r-2 border-r-primary" : x < 8 ? "border-r" : ""} ${y % 3 === 2 && y < 8 ? "border-b-2 border-b-primary" : y < 8 ? "border-b" : ""} ${given ? "font-bold" : "text-primary"}`}
+                  className={`relative grid aspect-square place-items-center border-primary/40 text-[clamp(0.75rem,5cqmin,2.25rem)] tabular-nums ${bg} ${x % 3 === 2 && x < 8 ? "border-r-2 border-r-primary" : x < 8 ? "border-r" : ""} ${y % 3 === 2 && y < 8 ? "border-b-2 border-b-primary" : y < 8 ? "border-b" : ""} ${given ? "font-bold" : "text-primary"}`}
                   style={clash.has(i) && !given ? { color: CLASH, textDecoration: "underline wavy" } : undefined}
                 >
                   {v ? (
@@ -117,7 +117,7 @@ function Game({ level, random }: { level: Level; random?: () => number }) {
                   ) : game.marks[i] ? (
                     <span
                       aria-hidden="true"
-                      className="grid size-full grid-cols-3 text-[clamp(0.4rem,1.6cqi,0.55rem)] leading-none opacity-80"
+                      className="grid size-full grid-cols-3 text-[clamp(0.4rem,1.6cqmin,0.85rem)] leading-none opacity-80"
                     >
                       {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((m) => (
                         <span key={m} className="grid place-items-center">
@@ -140,7 +140,7 @@ function Game({ level, random }: { level: Level; random?: () => number }) {
           )}
         </div>
 
-        <div className="grid w-full max-w-[22rem] grid-cols-9 gap-1" role="group" aria-label="Numbers">
+        <div className="fit-board grid grid-cols-9 gap-1" style={{ ["--reserve" as string]: "9rem" }} role="group" aria-label="Numbers">
           {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
             <button
               key={n}
@@ -154,7 +154,7 @@ function Game({ level, random }: { level: Level; random?: () => number }) {
             </button>
           ))}
         </div>
-        <div className="flex w-full max-w-[22rem] gap-1">
+        <div className="fit-board flex gap-1" style={{ ["--reserve" as string]: "9rem" }}>
           <button
             type="button"
             className={`${PAD} flex-1 text-xs`}

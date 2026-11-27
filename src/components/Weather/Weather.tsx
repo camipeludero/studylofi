@@ -50,15 +50,15 @@ export default function Weather() {
   const look = reading && describeWeather(reading.code, reading.isDay);
   return (
     <>
-      <div className="flex flex-auto items-center justify-center gap-[clamp(0.75rem,5cqi,3rem)] px-4 py-5 text-ink">
+      <div className="flex flex-auto items-center justify-center gap-[clamp(0.75rem,5cqmin,3rem)] px-4 py-5 text-ink">
         {look ? (
           <>
-            <MaskIcon src={look.icon} className="size-[clamp(3rem,22cqi,12rem)] text-primary" />
+            <MaskIcon src={look.icon} className="size-[clamp(3rem,22cqmin,12rem)] text-primary" />
             <div className="flex min-w-0 flex-col">
-              <span className="text-[clamp(2rem,14cqi,8rem)] leading-none text-primary tabular-nums" aria-label="Temperature">
+              <span className="text-[clamp(2rem,14cqmin,8rem)] leading-none text-primary tabular-nums" aria-label="Temperature">
                 {Math.round(reading.temperature)}°{unit === "celsius" ? "C" : "F"}
               </span>
-              <span className="text-[clamp(0.875rem,4cqi,2rem)]">{look.label}</span>
+              <span className="text-[clamp(0.875rem,4cqmin,2rem)]">{look.label}</span>
               <span className="truncate text-xs opacity-80">{place.name}</span>
             </div>
           </>

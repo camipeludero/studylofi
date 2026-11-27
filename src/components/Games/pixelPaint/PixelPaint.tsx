@@ -90,8 +90,8 @@ export default function PixelPaint() {
         <div
           role="group"
           aria-label={`${pattern.label} canvas`}
-          className="sunken grid touch-none border-2 border-primary select-none"
-          style={{ gridTemplateColumns: `repeat(${pattern.width}, minmax(0, 1fr))` }}
+          className="sunken fit-board grid touch-none border-2 border-primary select-none"
+          style={{ gridTemplateColumns: `repeat(${pattern.width}, minmax(0, 1fr))`, ["--reserve" as string]: "10rem" }}
           onPointerDown={(e) => {
             const i = cellFromPoint(e);
             if (i === null) return;
@@ -118,7 +118,7 @@ export default function PixelPaint() {
                 data-cell={i}
                 aria-label={`cell ${i + 1}: colour ${c}${isPainted ? ", painted" : ""}`}
                 onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), paintAt(i))}
-                className={`flex aspect-square min-w-0 items-center justify-center border border-primary/15 text-[clamp(0.45rem,2.6cqi,1rem)] leading-none ${
+                className={`flex aspect-square min-w-0 items-center justify-center border border-primary/15 text-[clamp(0.45rem,2.6cqmin,1rem)] leading-none ${
                   isPainted ? "" : active ? "bg-highlight text-ink" : "bg-surface text-ink/50"
                 }`}
                 style={isPainted ? { background: pattern.palette[c - 1] } : undefined}

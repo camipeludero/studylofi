@@ -94,12 +94,12 @@ export default function DoubleUp({ random }: { random?: () => number }) {
   return (
     <>
       <div className="flex min-h-0 flex-auto flex-col items-center gap-3 overflow-auto p-3 text-ink">
-        <div className="flex w-full max-w-[18rem] justify-between">
+        <div className="fit-board flex justify-between" style={{ ["--reserve" as string]: "11rem" }}>
           <Stat label="Score" value={game.score} />
           <Stat label="Best tile" value={bestTile(game.board)} />
           <Stat label="Best" value={Math.max(best, game.score)} />
         </div>
-        <div className="relative w-full max-w-[18rem]">
+        <div className="fit-board relative" style={{ ["--reserve" as string]: "11rem" }}>
           <div
             ref={board}
             role="application"
@@ -124,7 +124,7 @@ export default function DoubleUp({ random }: { random?: () => number }) {
                         color: "#2b2b2b",
                         borderColor: "#2b2b2b",
                         boxShadow: BEVEL,
-                        fontSize: v >= 1024 ? "clamp(0.7rem,5cqi,1.1rem)" : "clamp(0.9rem,7cqi,1.6rem)",
+                        fontSize: v >= 1024 ? "clamp(0.7rem,5cqmin,2rem)" : "clamp(0.9rem,7cqmin,3rem)",
                       }
                     : undefined
                 }

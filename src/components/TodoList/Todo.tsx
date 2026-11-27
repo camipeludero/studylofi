@@ -72,7 +72,7 @@ export default function Todo() {
 
   return (
     <>
-      <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-auto flex-col text-[clamp(0.875rem,1.6cqi,1.25rem)]">
+      <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-auto flex-col text-[clamp(0.875rem,1.6cqmin,1.25rem)]">
         <ListTabs
           lists={lists}
           activeId={active.id}

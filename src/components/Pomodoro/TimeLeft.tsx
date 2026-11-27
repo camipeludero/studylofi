@@ -2,7 +2,7 @@ import CustomIcon from "../Basic/CustomIcon";
 import { formatCountdown } from "@/lib/time";
 import type { Phase } from "./pomodoroReducer";
 
-// sizes use cqi (window width) so the timer scales up when resized or maximized (focus mode)
+// sizes use cqmin (window width) so the timer scales up when resized or maximized (focus mode)
 const CENTER = "bevel-btn flex items-center justify-center";
 
 type TimeLeftProps = {
@@ -16,20 +16,20 @@ type TimeLeftProps = {
 export default function TimeLeft({ timeLeft, phase, isRunning, onToggle, onReset }: TimeLeftProps) {
   return (
     <div className="flex flex-col items-center">
-      <h3 className="text-[clamp(2.5rem,18cqi,20rem)] leading-none tabular-nums" role="timer">
+      <h3 className="text-[clamp(2.5rem,18cqmin,20rem)] leading-none tabular-nums" role="timer">
         {formatCountdown(timeLeft)}
       </h3>
-      <p className="mt-[clamp(0.25rem,1cqi,1rem)] text-[clamp(0.875rem,3cqi,2rem)]">{phase}</p>
-      <div className="mt-[clamp(0.5rem,3cqi,2.5rem)] flex items-center justify-center gap-[clamp(1rem,4cqi,3rem)]">
+      <p className="mt-[clamp(0.25rem,1cqmin,1rem)] text-[clamp(0.875rem,3cqmin,2rem)]">{phase}</p>
+      <div className="mt-[clamp(0.5rem,3cqmin,2.5rem)] flex items-center justify-center gap-[clamp(1rem,4cqmin,3rem)]">
         <button
           type="button"
-          className={`size-[clamp(3rem,12cqi,7rem)] bg-primary ${CENTER}`}
+          className={`size-[clamp(3rem,12cqmin,7rem)] bg-primary ${CENTER}`}
           aria-label={isRunning ? "Pause timer" : "Start timer"}
           onClick={onToggle}
         >
           <CustomIcon name={isRunning ? "stop" : "play"} color="var(--color-surface)" className="size-[50%]" />
         </button>
-        <button type="button" className={`size-[clamp(2rem,8cqi,4.5rem)] ${CENTER}`} aria-label="Reset" onClick={onReset}>
+        <button type="button" className={`size-[clamp(2rem,8cqmin,4.5rem)] ${CENTER}`} aria-label="Reset" onClick={onReset}>
           <CustomIcon name="undo" className="size-[60%]" />
         </button>
       </div>

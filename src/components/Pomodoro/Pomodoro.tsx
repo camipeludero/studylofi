@@ -11,10 +11,10 @@ export default function Pomodoro() {
 
   return (
     <>
-      <div className="flex flex-auto flex-col items-center justify-center gap-[clamp(0.75rem,4cqi,4rem)] px-4 py-3">
+      <div className="flex flex-auto flex-col items-center justify-center gap-[clamp(0.75rem,4cqmin,4rem)] px-4 py-3">
         <FocusTask />
         <TimeLeft timeLeft={timeLeft} phase={phase} isRunning={isRunning} onToggle={toggle} onReset={reset} />
-        <div className="flex justify-center gap-[clamp(1.5rem,12cqi,10rem)]">
+        <div className="flex justify-center gap-[clamp(1.5rem,12cqmin,10rem)]">
           <LengthControl label="Session" minutes={lengths.session} onChange={(d) => adjust("session", d)} />
           <LengthControl label="Break" minutes={lengths.break} onChange={(d) => adjust("break", d)} />
         </div>

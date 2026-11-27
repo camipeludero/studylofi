@@ -71,7 +71,7 @@ function Game({ options, random }: { options: SnakeOptions; random?: () => numbe
           <span aria-label="Best score">best {Math.max(best, game.score)}</span>
         </div>
 
-        <div className="relative">
+        <div className="fit-board relative" style={{ ["--reserve" as string]: "9rem" }}>
           <div
             ref={board}
             role="application"

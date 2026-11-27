@@ -40,19 +40,19 @@ function RadioControls() {
 
   return (
     <>
-      <div className="flex items-center justify-center gap-[clamp(1rem,8cqi,3rem)]">
-        <button type="button" className={`${ICON_BTN} size-[clamp(2rem,10cqi,4rem)]`} aria-label="Previous station" onClick={r.prev}>
+      <div className="flex items-center justify-center gap-[clamp(1rem,8cqmin,3rem)]">
+        <button type="button" className={`${ICON_BTN} size-[clamp(2rem,10cqmin,4rem)]`} aria-label="Previous station" onClick={r.prev}>
           <CustomIcon name="prev" className="size-[80%]" />
         </button>
         <button
           type="button"
-          className={`${ICON_BTN} size-[clamp(3rem,18cqi,6rem)] rounded-full border-2! border-primary`}
+          className={`${ICON_BTN} size-[clamp(3rem,18cqmin,6rem)] rounded-full border-2! border-primary`}
           aria-label={playing ? "Pause" : "Play"}
           onClick={r.togglePlay}
         >
           <CustomIcon name={playing ? "pause" : "play"} className="size-[55%]" />
         </button>
-        <button type="button" className={`${ICON_BTN} size-[clamp(2rem,10cqi,4rem)]`} aria-label="Next station" onClick={r.next}>
+        <button type="button" className={`${ICON_BTN} size-[clamp(2rem,10cqmin,4rem)]`} aria-label="Next station" onClick={r.next}>
           <CustomIcon name="next" className="size-[80%]" />
         </button>
       </div>

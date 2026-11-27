@@ -94,7 +94,8 @@ function Game({ options, random }: { options: BlocksOptions; random?: () => numb
     <>
       <div className="flex min-h-0 flex-auto flex-col gap-2 overflow-auto p-3 text-ink" onBlur={onBlur}>
         <div className="flex gap-3">
-          <div className="relative min-w-0 flex-1">
+          {/* maximized: the 1:2 board never gets taller than the window */}
+          <div className="relative mx-auto min-w-0 flex-1" style={{ maxWidth: "calc((100cqb - 6rem) * 0.5)" }}>
             <div
               ref={board}
               role="application"

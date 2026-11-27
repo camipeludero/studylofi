@@ -45,10 +45,14 @@ export default function Sketch() {
     ctx.putImageData(img, 0, 0);
   }, [s.version, s.pixels]);
 
+  // pointer → drawing pixel; the canvas is letterboxed (object-contain) when the window is maximized
   const cell = (e: PointerEvent): [number, number] => {
     const r = e.currentTarget.getBoundingClientRect();
-    const x = Math.floor(((e.clientX - r.left) / r.width) * W);
-    const y = Math.floor(((e.clientY - r.top) / r.height) * H);
+    const scale = Math.min(r.width / W, r.height / H);
+    const left = r.left + (r.width - W * scale) / 2;
+    const top = r.top + (r.height - H * scale) / 2;
+    const x = Math.floor((e.clientX - left) / scale);
+    const y = Math.floor((e.clientY - top) / scale);
     return [Math.max(0, Math.min(W - 1, x)), Math.max(0, Math.min(H - 1, y))];
   };
 
@@ -94,14 +98,14 @@ export default function Sketch() {
               </button>
             ))}
           </div>
-          <div className="sunken min-w-0 flex-auto overflow-auto border-2 border-primary bg-highlight/40 p-1">
+          <div className="sunken grid min-w-0 flex-auto grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden border-2 border-primary bg-highlight/40 p-1">
             <canvas
               ref={canvas}
               width={W}
               height={H}
               role="img"
               aria-label={`Drawing canvas, ${toolLabel}`}
-              className="block w-full cursor-crosshair touch-none bg-white [image-rendering:pixelated]"
+              className="block h-full w-full cursor-crosshair touch-none object-contain [image-rendering:pixelated]"
               onPointerDown={(e) => {
                 e.currentTarget.setPointerCapture?.(e.pointerId);
                 s.down(...cell(e));
@@ -169,10 +173,11 @@ export default function Sketch() {
         <div className="flex items-center gap-2">
           <span
             aria-label="Current color"
-            className="size-8 shrink-0 border-2 border-primary"
+            className="size-7 shrink-0 border-2 border-primary"
             style={{ background: PALETTE[s.color] }}
           />
-          <div className="grid flex-1 grid-cols-12 gap-0.5" role="radiogroup" aria-label="Colors">
+          {/* fixed-size swatches: they don't grow with the window */}
+          <div className="grid grid-cols-[repeat(12,1.25rem)] gap-0.5" role="radiogroup" aria-label="Colors">
             {PALETTE.map((hex, i) => (
               <button
                 key={hex}
@@ -180,7 +185,7 @@ export default function Sketch() {
                 role="radio"
                 aria-checked={s.color === i}
                 aria-label={`color ${hex}`}
-                className={`aspect-square border-2 ${s.color === i ? "border-primary outline-2 outline-offset-1 outline-primary" : "border-primary/40"}`}
+                className={`size-5 border-2 ${s.color === i ? "border-primary outline-2 outline-offset-1 outline-primary" : "border-primary/40"}`}
                 style={{ background: hex }}
                 onClick={() => s.setColor(i)}
               />

@@ -15,7 +15,7 @@ Constraint: **the app stays free**, for users and to run (free tiers only).
 Optional accounts. The app stays local-first and fully usable signed out; signing in adds cloud backup + sync across devices.
 
 - **Neon** (Postgres), added through the Vercel Marketplace, free plan
-- **Neon Auth** (Managed Better Auth): Google sign-in only
+- **Neon Auth** (Managed Better Auth): Google sign-in + email/password
 - **Neon Data API** (PostgREST-compatible HTTP API, row-level security): the SPA reads/writes its own row directly, no server code of ours
 - one client: `@neon/neon-js` `createClient(VITE_NEON_DATABASE_URL)` → `client.auth` (sign-in) + `client.from()` (data)
 - **one row per user** holding all synced keys with per-key timestamps; merges per key on the client; only documented operations (select, insert, update)
@@ -27,7 +27,7 @@ Key advantage: no widget rewrites. State already flows through `useLocalStorage`
 
 ### Goals
 
-- Sign in / out with Google from inside the desk (`account.exe`)
+- Sign in / out with Google or email + password from inside the desk (`account.exe`)
 - Same todos, pets, coins, settings and game progress on every signed-in device
 - Offline keeps working; changes upload later
 - No data loss on first sign-in (explicit choice when both sides have data)
@@ -38,7 +38,7 @@ Key advantage: no widget rewrites. State already flows through `useLocalStorage`
 
 - Image sync (needs object storage; device-only)
 - Real-time sync between open devices (pull on open/focus is enough for one person)
-- Email/password sign-in, GitHub sign-in (Google only, decided)
+- GitHub or other social sign-in (Google + email, decided)
 - Anti-cheat for coins (single player)
 - Social features
 
@@ -131,7 +131,7 @@ After applying account data on first sign-in, reload once so the two init-only r
 
 3. sign out, offer to clear this device
 
-**Account UI**: `account.exe` (Start menu top-level, next to Settings/About; hidden when Neon isn't configured): themed "sign in with Google" button (`client.auth.signIn.social({ provider: "google", callbackURL: window.location.origin })`), who's signed in, sync status + "sync now", sign-out options, "delete my account" (confirm twice). Small cloud icon in the taskbar shows sync status.
+**Account UI**: `account.exe` (Start menu top-level, next to Settings/About; hidden when Neon isn't configured): themed "sign in with Google" button (`client.auth.signIn.social({ provider: "google", callbackURL: window.location.origin })`), email + password form (sign in / create account / forgot password / check your inbox; exact SDK calls to confirm), who's signed in, sync status + "sync now", sign-out options, "delete my account" (confirm twice). Small cloud icon in the taskbar shows sync status.
 
 **Config**: `VITE_NEON_DATABASE_URL`: the HTTPS database URL **without credentials** (e.g. `https://ep-….aws.neon.tech/neondb`); the SDK derives the Auth and Data API URLs. Public by design (RLS protects data). The integration's secret `DATABASE_URL` (with password) must never get a `VITE_` prefix. Without `VITE_NEON_DATABASE_URL` the app runs exactly as today (no account entry).
 
@@ -139,7 +139,7 @@ After applying account data on first sign-in, reload once so the two init-only r
 
 | | Free plan | Our use |
 | --- | --- | --- |
-| Neon Auth | 60,000 MAU per project | Google sign-in |
+| Neon Auth | 60,000 MAU per project | Google + email sign-in |
 | Compute | 100 CU-hours per project per month, scales to zero after 5 min idle; Data API queries count | light sync above |
 | Storage | 1 GB per project | one small JSON row per user, 1 MB cap |
 | Vercel Hobby | personal / non-commercial | static app only |
@@ -152,7 +152,8 @@ If compute runs out late in a month, sync pauses until the next month; nothing i
 - trusted domains: `https://studylofi.vercel.app` + previews (`https://*-<team>.vercel.app` style wildcard); localhost is pre-approved for development
 - turn off "Allow Localhost" on the production branch (develop on a separate Neon branch)
 - set the application name ("studylofi")
-- email sign-in is unused (Google only): no custom SMTP needed; check whether email sign-up can be disabled so the endpoint isn't open
+- email sign-in: "Verify at Sign-up" and "Revoke sessions on password reset" on; emails go through Neon's shared server (auth@mail.myneon.app, free); a custom email provider is optional later
+- Organizations off (unused)
 
 ### File Map
 
@@ -204,12 +205,13 @@ Tests:
 ## Open Questions
 
 - [ ] Does `delete_my_account()` work against `neon_auth` tables (column names, Better Auth tolerance, Data API RPC)? Verify on a test branch; else use the fallback
-- [ ] Can email sign-up be disabled in Neon Auth (Google only)?
+- [x] Email sign-in: Neon's shared email server sends verification + reset emails on the free plan; verification can be required (Settings > Better Auth)
+- [ ] Shared email server limits / deliverability (spam folder?) — test before launch
 - [ ] Exact env var names the Vercel integration creates; confirm the credential-free HTTPS URL
 - [ ] Privacy policy: fill placeholders and publish (Google consent screen needs the URL)
 - [ ] Recheck Neon free limits right before launch
 
-Decided (2026-11-27): Neon Auth + Data API (Supabase provisioning failed); Google is the only sign-in method; account deletion is self-service; weather location stays device-only.
+Decided (2026-11-27): Neon Auth + Data API (Supabase provisioning failed); sign-in with Google or email + password (email added same day); Neon region us-east-1; account deletion is self-service; weather location stays device-only.
 
 ## Implementation Plan
 
@@ -244,6 +246,7 @@ Decided (2026-11-27): Neon Auth + Data API (Supabase provisioning failed); Googl
 
 ### Phase 5: Production + polish
 - [ ] Own Google OAuth client + consent screen (name, support email, privacy policy URL, `studylofi.vercel.app`); submit for verification
+- [ ] Email sign-up, verification and password reset tested end to end
 - [ ] Trusted domains (production + preview wildcard); turn off "Allow Localhost" on production
 - [ ] Publish the privacy policy page; link it from About and the account window — `src/components/About/About.tsx`
 - [ ] Offline: queue survives reload, uploads on `online`

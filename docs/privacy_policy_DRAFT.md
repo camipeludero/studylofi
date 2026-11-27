@@ -13,9 +13,13 @@ Everything you do stays in your browser on this device: your to-dos, pets and co
 
 ## With an account (optional)
 
-You can sign in with Google to back up your desk and use it on more than one device.
+You can sign in with Google, or with an email address and password, to back up your desk and use it on more than one device.
 
-**What we receive from Google:** your email address, your name, a link to your profile picture and a Google account ID. We use them only to sign you in and to show who is signed in. We never get your Google password.
+**What we receive from Google** (if you sign in with Google): your email address, your name, a link to your profile picture and a Google account ID. We never get your Google password.
+
+**If you sign up with email:** your email address, the name you enter, and your password, stored only as a secure hash, never as plain text. We email you only to confirm your address or reset your password.
+
+We use these details only to sign you in and to show who is signed in.
 
 **What we store for your account:**
 
@@ -26,7 +30,7 @@ You can sign in with Google to back up your desk and use it on more than one dev
 
 **What we don't store, even with an account:** your weather location, the images you add, your window layout, volume, and other settings that only make sense on one device. Those stay in your browser.
 
-**Where it's stored:** with Neon, our database and sign-in provider (through Vercel), in [region]. It's kept until you delete your account.
+**Where it's stored:** with Neon, our database and sign-in provider (through Vercel), in the United States (AWS us-east-1). It's kept until you delete your account.
 
 **Deleting your account:** open account.exe and choose "delete my account". Your account and everything stored with it are deleted right away. This can't be undone. You can also choose to clear the data on the device you're using.
 

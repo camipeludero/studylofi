@@ -2,29 +2,29 @@
 
 Source: Figma moodboard `studylofi` (moodboard, icons, themes, widgets, scenes, settings, wireframe pages).
 
-Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable `.exe` windows, a taskbar with Start menu, open-window tabs and a clock. The lofi video lives in a player window, optionally as the wallpaper.
+Target experience (wireframe): a retro desktop. Themed wallpaper or original animated scene, draggable `.exe` windows, a taskbar with Start menu, open-window tabs and a clock. Music is internet radio (`radio.exe`); YouTube lives in its own player window, optionally as the wallpaper.
 
 ## Feature inventory (from Figma)
 
 | Area | In Figma | Status |
 | --- | --- | --- |
 | Desktop shell | Taskbar: Start, window tabs, clock | done |
-| Start menu | Widgets ▸ (Pomodoro, Todo List, Music, Images, Quotes, Weather), Settings, About | done (+ Clock) |
+| Start menu | Widgets ▸ (Pomodoro, Todo List, Music, Images, Quotes, Weather), Settings, About | done (+ Clock, Video, Games ▸ submenu) |
 | Window manager | open/close/minimize/maximize, focus, taskbar restore | done, plus resize + persistence |
 | Themes | pink/lilac, classic grey, beige/brown, midnight (stars), moss | done: 6 themes (moss, pink, classic/early Mac, beige, midnight, vaporwave), each restyled from references |
-| Scenes | anime, games, cottage-core, nature, city, minimal | done (+ lofi default, favorites) |
-| Settings window | tool toggles, themes, scenes | done: themes, scenes, fonts (+ custom URL), video wallpaper |
-| Music player window | URL bar, video, progress + time, like, prev/play-pause/next, shuffle, fullscreen | done (+ stop, wallpaper mode) |
+| Scenes | anime, games, cottage-core, nature, city, minimal | done: 6 original animated scenes (one per theme) + YouTube video sets |
+| Settings window | tool toggles, themes, scenes | done: collapsible themes, scene, music, fonts, clock, weather, games, video |
+| Music player window | URL bar, video, progress + time, like, prev/play-pause/next, shuffle, fullscreen | done, split: `radio.exe` (internet radio, moods, favorites) + `video_player.exe` (YouTube, wallpaper) |
 | Pomodoro | pixel clock, play/reset, session/break steppers | done, scales into focus mode; pixel fonts via font picker |
-| Todo | checklist, add/clear, footer; ref: progress bar, multiple lists | done + empty state; progress bar pending |
+| Todo | checklist, add/clear, footer; ref: progress bar, multiple lists | done + empty state + progress bar; multiple lists deferred |
 | Images widget | `image.jpg` window (affirmation poster) | done |
 | Quotes widget | "Daily Fortune" quote card | done |
 | Weather widget | Start menu + settings | done |
 | Clock | taskbar clock + tool toggle | done (widget + 12/24h) |
-| Soundboard (ref) | ambient mixer with per-sound volume | none |
-| Spotify playlist (ref) | paste playlist URL, track list | none |
-| Games | minesweeper-style reference | none |
-| Pixel icons + mascots | pixel icon set, frog mascots | partial icon set |
+| Soundboard (ref) | ambient mixer with per-sound volume | next (Phase 5) |
+| Spotify playlist (ref) | paste playlist URL, track list | done as an optional Spotify link (official embed) |
+| Games | minesweeper-style reference | done: Bee Sweeper, Pixel Paint, Snake, Block Drop |
+| Pixel icons + mascots | pixel icon set, frog mascots | icons done (Figma + pixelarticons + own); frog mascot dropped |
 
 ## Done so far
 
@@ -38,16 +38,18 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 - [x] Font dropdown with live previews + custom font URL; Space Mono default
 - [x] Start menu pixel icons from Figma
 - [x] Fixes: video wallpaper invisible, crash toggling wallpaper after play/pause, stray window scrollbar
-- [x] Phase 3 music player: URL bar, progress/seek, shuffle, favorites, scenes, YouTube UI fully hidden
+- [x] Phase 3 music player: URL bar, progress/seek, scenes, YouTube UI fully hidden (later split into radio + video)
 - [x] Windows always fit their content; a resized height is a cap (max-height)
 - [x] Thin theme-coloured scrollbars
 - [x] Taskbar: show-desktop button, tabs fit their label and never scroll
 - [x] Stability: context objects survive dev hot reloads; a crashing background scene falls back to the theme pattern
 - [x] Phase 4 widgets: clock, quotes, images, weather
-- [x] Settings as collapsible sections (themes, scene, music, fonts, clock, weather, video)
+- [x] Settings as collapsible sections (themes, scene, music, fonts, clock, weather, games, video)
 - [x] Weather: browser location by default, real place names (OSM reverse geocoding), unit + location in Settings
-- [x] Background scenes: default scene per theme, overridable; moss = "rainy window" video (art: mimi moss)
+- [x] Background scenes: default scene per theme, overridable; all original procedural canvas scenes (Phase 7)
 - [x] About credit links to GitHub
+- [x] Internet radio + optional Spotify link; YouTube in its own player
+- [x] Phase 6 games: Bee Sweeper, Pixel Paint, Snake, Block Drop, in Start > Games
 
 ## Phase 1: desktop foundation ✅
 
@@ -79,13 +81,13 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 
 ## Phase 3: music player window ✅
 
-- [x] Video in its own window (`video_player.exe`), music controls in `music.exe` (split from one window)
+- [x] Video in its own window (`video_player.exe`); music became `radio.exe` (see Music → internet radio)
 - [x] Fullscreen button promotes the video to wallpaper (persisted, resumes position)
 - [x] Play/pause, stop, prev/next, volume/mute
 - [x] YouTube UI hidden: controls off, click/hover cover, thumbnail until real playback (no spinner/start/end screens), iframe cropped to hide title bar + logo
 - [x] URL bar: paste any YouTube link (watch, youtu.be, embed, live, shorts, music, t=/start=)
 - [x] Progress bar with elapsed time + seek (LIVE for streams), now-playing title
-- [x] Shuffle (never repeats current), like/favorites (persisted) with Figma heart/shuffle/expand/globe icons
+- [x] ~~Shuffle, like/favorites in the video player~~ removed when video and music were split (station favorites live in radio)
 - [x] Scenes: lofi, anime, games, cottage-core, nature, city, minimal + favorites; embeddability checked via oEmbed; picker in Settings
 - [x] Scene videos auto-advance when they end; pasted videos loop
 - [x] Media Session metadata + actions (best effort: YouTube's iframe may own the OS session)
@@ -101,7 +103,7 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 - [x] All four in Start > Widgets with Figma/pixelarticons icons
 - [x] Tests: daily quote picker, weather code → icon mapping, image store, widget flows with stubbed network/geolocation
 
-## Phase 5: upgrades to existing tools (almost done)
+## Phase 5: upgrades to existing tools (next: soundboard)
 
 - [x] Pomodoro: notifications on phase end, remaining time in tab title, Space to start/stop, persist lengths
 - [x] Todo: progress bar (n / total), hide progress, delete all (confirm click)
@@ -131,10 +133,11 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 - [x] Pixel Paint (`pixel_paint.exe`): colour-by-number pixel art with 4 original 16×16 pictures (cozy mug, moon, plant, strawberry), drag painting, per-picture progress
 - [x] Snake (`snake.exe`): eat hearts, speeds up, best score; arrows / WASD or on-screen pad, pauses when unfocused
 - [x] Block Drop (`block_drop.exe`): original falling-blocks puzzle (next piece, ghost, levels, best score, touch buttons)
+- [x] Start menu: games in their own Games ▸ submenu; each widget declares its menu group
 - [x] Spotify link embed in the music window (done with the radio work)
 - [~] Pixel frog desktop pet: dropped (decided against)
 
-## Phase 7: more scenes (background art)
+## Phase 7: more scenes (background art) ✅
 
 - [x] Infrastructure: registry, theme defaults ("auto"), image + looping video layer, reduced-motion still, picker with credits
 - [x] moss: rainy arches (original, procedural); the third-party rainy window video was removed
@@ -145,6 +148,17 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 - [x] pink: pink sunset, original procedural canvas scene (streak clouds, sun glitter path, gulls, steaming mug, fairy lights)
 - [x] classic: 1-bit garden, original procedural canvas scene (dithered rainbow, smiling clouds, windmill, chimney smoke, bees, worm)
 
+## Open issues
+
+- [ ] Settings window layout reported broken after picking the afro house mood (footer mid-window, blank space below); not reproduced in Chrome at desktop/phone sizes. Waiting on browser + window state
+- [ ] Verify the PWA with a production build (offline shell, install)
+
+## What's next
+
+- [ ] Phase 5 soundboard: ambient mixer with CC0 BigSoundBank recordings (rain, fireplace, ocean, cafe, forest, wind), trimmed into loops, previewed before adding
+- [ ] Todo: multiple lists (optional)
+- [ ] Ideas: more Pixel Paint pictures (or 32×32), Block Drop / Snake options in Settings > games (speed, board size)
+
 ## Decisions (2026-11-26)
 
 - Music = internet radio (`radio.exe`); video = YouTube (`video_player.exe`), independent; optional video wallpaper
@@ -152,7 +166,8 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 - No login (dropped)
 - Use free lofi music + ambient sounds (CC0 / free license)
 - Scenes curated to match the app vibe
-- Games are in (Phase 6)
+- Games are in (Phase 6); all original names and art (no trademarked names or copied looks)
+- No copyrighted assets: scenes, icons and game art are original, CC0 or MIT
 - Maximize = focus mode (content scales), windows resizable
 - Each theme can restyle structure (bevels, glow, shadows), not just colors
 - Font is independent of theme; Space Mono default, pixel fonts + custom URL optional

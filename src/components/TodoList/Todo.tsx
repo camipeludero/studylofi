@@ -8,7 +8,7 @@ import { ACTIVE_LIST_KEY, addList, initialLists, LISTS_KEY, removeList, renameLi
 import TodoMenu, { type MenuEntry } from "./TodoMenu";
 import { TodoList } from "./TodoList";
 import TodoProgress from "./TodoProgress";
-import { addTodo, clearCompleted, removeTodo, toggleTodo, type TodoType } from "./todos";
+import { addTodo, clearCompleted, editTodo, removeTodo, toggleTodo, type TodoType } from "./todos";
 
 const SQUARE_BTN = "bevel-btn mr-0.5 flex size-8 items-center justify-center rounded-[2px]";
 export const HIDE_PROGRESS_KEY = "studylofi.todo.hideProgress";
@@ -94,6 +94,7 @@ export default function Todo() {
                 setTodos((prev) => toggleTodo(prev, id));
               }}
               onRemove={(id) => setTodos((prev) => removeTodo(prev, id))}
+              onEdit={(id, task) => setTodos((prev) => editTodo(prev, id, task))}
             />
           )}
           <div className="flex items-center gap-2 px-4 pt-1 text-xs text-ink">

@@ -218,4 +218,42 @@ describe("<Todo />", () => {
     await userEvent.click(box);
     expect(JSON.parse(localStorage.getItem(WALLET_KEY)!).coins).toBe(EMPTY_WALLET.coins + 2);
   });
+
+  describe("editing", () => {
+    it("the pencil edits a task; Enter saves and it's remembered", async () => {
+      const user = userEvent.setup();
+      render(<Todo />);
+      await user.click(screen.getByLabelText(`Edit "I'm a task!"`));
+      const field = screen.getByLabelText("Edit task");
+      expect(field).toHaveFocus();
+      await user.clear(field);
+      await user.keyboard("water the plants{Enter}");
+      expect(screen.getByText("water the plants")).toBeInTheDocument();
+      expect(storedTodos()[0].task).toBe("water the plants");
+    });
+
+    it("double-clicking the text edits too; Escape cancels", async () => {
+      const user = userEvent.setup();
+      render(<Todo />);
+      await user.dblClick(screen.getByText("I'm a task!"));
+      await user.keyboard("{Control>}a{/Control}nope{Escape}");
+      expect(screen.getByText("I'm a task!")).toBeInTheDocument();
+      expect(screen.queryByLabelText("Edit task")).not.toBeInTheDocument();
+    });
+
+    it("clicking away saves; a blank edit keeps the old text", async () => {
+      const user = userEvent.setup();
+      render(<Todo />);
+      await user.click(screen.getByLabelText(`Edit "I'm a task!"`));
+      await user.clear(screen.getByLabelText("Edit task"));
+      await user.click(document.body);
+      expect(screen.getByText("I'm a task!")).toBeInTheDocument();
+
+      await user.click(screen.getByLabelText(`Edit "I'm a task!"`));
+      await user.clear(screen.getByLabelText("Edit task"));
+      await user.type(screen.getByLabelText("Edit task"), "renamed");
+      await user.click(document.body);
+      expect(screen.getByText("renamed")).toBeInTheDocument();
+    });
+  });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addTodo, clearCompleted, removeTodo, toggleTodo, type TodoType } from "./todos";
+import { addTodo, clearCompleted, editTodo, removeTodo, toggleTodo, type TodoType } from "./todos";
 
 const a: TodoType = { id: "a", task: "A", completed: false };
 const b: TodoType = { id: "b", task: "B", completed: true };
@@ -30,5 +30,11 @@ describe("todos", () => {
 
   it("clears completed todos", () => {
     expect(clearCompleted([a, b])).toEqual([a]);
+  });
+
+  it("edits a task's text, trimming; blank keeps the old text", () => {
+    const list = [{ id: "1", task: "a", completed: false }];
+    expect(editTodo(list, "1", "  b  ")[0]!.task).toBe("b");
+    expect(editTodo(list, "1", "   ")).toBe(list);
   });
 });

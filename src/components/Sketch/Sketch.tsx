@@ -11,7 +11,7 @@ import redoIcon from "@/assets/icons/sketch/redo.svg";
 import undoIcon from "@/assets/icons/sketch/undo.svg";
 import MaskIcon from "../Basic/MaskIcon";
 import { WindowFooter } from "../Basic/Window";
-import { H, PALETTE, W } from "./sketchLogic";
+import { PALETTE } from "./sketchLogic";
 import { useSketch, type Tool } from "./useSketch";
 
 const TOOLS: { id: Tool; label: string; icon: string }[] = [
@@ -25,6 +25,8 @@ const TOOLS: { id: Tool; label: string; icon: string }[] = [
   { id: "picker", label: "pick a color", icon: pickerIcon },
 ];
 const SIZES = [1, 2, 4, 8];
+/** screen px per drawing px */
+const ZOOM = 2;
 const BTN = "bevel-btn grid size-8 place-items-center border-2 border-primary text-ink disabled:opacity-30";
 const RGBA = PALETTE.map((hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)));
 
@@ -32,28 +34,41 @@ const RGBA = PALETTE.map((hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i +
 export default function Sketch() {
   const s = useSketch();
   const canvas = useRef<HTMLCanvasElement>(null);
+  const area = useRef<HTMLDivElement>(null);
+  const { setView } = s;
+  // the visible part of the sheet, never bigger than the sheet itself (it stops growing at its max)
+  const vw = Math.min(s.view.w, s.sheet.w);
+  const vh = Math.min(s.view.h, s.sheet.h);
 
-  // redraw the canvas from the pixel buffer
+  // the paper fills the drawing area, at ZOOM screen px per drawing px
+  useEffect(() => {
+    const el = area.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(([e]) => setView(Math.floor(e!.contentRect.width / ZOOM), Math.floor(e!.contentRect.height / ZOOM)));
+    ro.observe(el);
+    return () => ro.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // redraw the visible part of the sheet
   useEffect(() => {
     const ctx = canvas.current?.getContext("2d");
     if (!ctx) return;
-    const img = ctx.createImageData(W, H);
-    s.pixels.current.forEach((c, i) => {
-      const [r, g, b] = RGBA[c] ?? RGBA[0]!;
-      img.data.set([r!, g!, b!, 255], i * 4);
-    });
+    const p = s.paper.current;
+    const img = ctx.createImageData(vw, vh);
+    for (let y = 0; y < vh; y++)
+      for (let x = 0; x < vw; x++) {
+        const [r, g, b] = RGBA[p.px[y * p.w + x]!] ?? RGBA[0]!;
+        img.data.set([r!, g!, b!, 255], (y * vw + x) * 4);
+      }
     ctx.putImageData(img, 0, 0);
-  }, [s.version, s.pixels]);
+  }, [s.version, s.paper, vw, vh]);
 
-  // pointer → drawing pixel; the canvas is letterboxed (object-contain) when the window is maximized
   const cell = (e: PointerEvent): [number, number] => {
     const r = e.currentTarget.getBoundingClientRect();
-    const scale = Math.min(r.width / W, r.height / H);
-    const left = r.left + (r.width - W * scale) / 2;
-    const top = r.top + (r.height - H * scale) / 2;
-    const x = Math.floor((e.clientX - left) / scale);
-    const y = Math.floor((e.clientY - top) / scale);
-    return [Math.max(0, Math.min(W - 1, x)), Math.max(0, Math.min(H - 1, y))];
+    const x = Math.floor((e.clientX - r.left) / ZOOM);
+    const y = Math.floor((e.clientY - r.top) / ZOOM);
+    return [Math.max(0, Math.min(vw - 1, x)), Math.max(0, Math.min(vh - 1, y))];
   };
 
   const savePng = () =>
@@ -98,14 +113,16 @@ export default function Sketch() {
               </button>
             ))}
           </div>
-          <div className="sunken grid min-w-0 flex-auto grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden border-2 border-primary bg-highlight/40 p-1">
+          {/* the canvas is positioned, so the area's size comes from the window, not from the drawing */}
+          <div ref={area} className="sunken relative min-h-56 min-w-0 flex-auto overflow-hidden border-2 border-primary bg-white">
             <canvas
               ref={canvas}
-              width={W}
-              height={H}
+              width={vw}
+              height={vh}
+              style={{ width: vw * ZOOM, height: vh * ZOOM }}
               role="img"
               aria-label={`Drawing canvas, ${toolLabel}`}
-              className="block h-full w-full cursor-crosshair touch-none object-contain [image-rendering:pixelated]"
+              className="absolute top-0 left-0 block cursor-crosshair touch-none [image-rendering:pixelated]"
               onPointerDown={(e) => {
                 e.currentTarget.setPointerCapture?.(e.pointerId);
                 s.down(...cell(e));

@@ -2,10 +2,12 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
 import Sketch from "./Sketch";
-import { decode, W } from "./sketchLogic";
+import { at, decode } from "./sketchLogic";
 import { SKETCH_KEY } from "./useSketch";
 
-const pixel = (x: number, y: number) => decode(JSON.parse(localStorage.getItem(SKETCH_KEY)!))[y * W + x];
+const pixel = (x: number, y: number) => at(decode(JSON.parse(localStorage.getItem(SKETCH_KEY)!)), x, y);
+/** screen px for a drawing px (the canvas shows 2 screen px per drawing px) */
+const px = (n: number) => n * 2;
 
 /** The canvas at 1 screen px per drawing px (happy-dom has no layout). */
 function canvas() {
@@ -25,9 +27,9 @@ function canvas() {
 }
 function drag(from: [number, number], to: [number, number]) {
   const el = canvas();
-  fireEvent.pointerDown(el, { clientX: from[0], clientY: from[1], pointerId: 1 });
-  fireEvent.pointerMove(el, { clientX: to[0], clientY: to[1], pointerId: 1 });
-  fireEvent.pointerUp(el, { clientX: to[0], clientY: to[1], pointerId: 1 });
+  fireEvent.pointerDown(el, { clientX: px(from[0]), clientY: px(from[1]), pointerId: 1 });
+  fireEvent.pointerMove(el, { clientX: px(to[0]), clientY: px(to[1]), pointerId: 1 });
+  fireEvent.pointerUp(el, { clientX: px(to[0]), clientY: px(to[1]), pointerId: 1 });
 }
 
 afterEach(() => localStorage.clear());
@@ -47,7 +49,7 @@ describe("<Sketch />", () => {
     drag([20, 20], [60, 60]);
     await userEvent.click(screen.getByRole("radio", { name: "fill" }));
     await userEvent.click(screen.getByRole("radio", { name: "color #6fb7c9" }));
-    fireEvent.pointerDown(canvas(), { clientX: 40, clientY: 40, pointerId: 1 });
+    fireEvent.pointerDown(canvas(), { clientX: px(40), clientY: px(40), pointerId: 1 });
     expect(pixel(40, 40)).toBe(13);
     expect(pixel(5, 5)).toBe(0);
     await userEvent.click(screen.getByRole("button", { name: "Undo" }));
@@ -63,7 +65,7 @@ describe("<Sketch />", () => {
     drag([10, 50], [100, 50]);
     await userEvent.click(screen.getByRole("radio", { name: "color #000000" }));
     await userEvent.click(screen.getByRole("radio", { name: "pick a color" }));
-    fireEvent.pointerDown(canvas(), { clientX: 50, clientY: 50, pointerId: 1 });
+    fireEvent.pointerDown(canvas(), { clientX: px(50), clientY: px(50), pointerId: 1 });
     expect(screen.getByRole("radio", { name: "color #6fa86a" })).toHaveAttribute("aria-checked", "true");
     expect(screen.getByRole("radio", { name: "pencil" })).toHaveAttribute("aria-checked", "true");
     await userEvent.click(screen.getByRole("radio", { name: "eraser" }));

@@ -1,6 +1,6 @@
-import { bayer, between, paintPixels, px, rng, type Ctx } from "../pixel";
+import { bayer, between, hash, paintPixels, px, rng, type Ctx } from "../pixel";
 import { C, H, W } from "./layout";
-import { Mask, along, finger, hash, inPolygon, lineLength, nearest, paintFoam, type Pt } from "./mask";
+import { Mask, along, finger, inPolygon, lineLength, nearest, paintFoam, type Pt } from "./mask";
 
 /** Back of the wave: from the bottom left, over the crest, out to the lip's tip. */
 const BACK: Pt[] = [

@@ -73,3 +73,52 @@ export function createCloudStrips(strips: readonly CloudStrip[], w: number, h: n
     }
   };
 }
+
+/** One drifting puffy cloud: position, width, drift speed (px/s) and shape seed. */
+export type PuffCloud = { x: number; y: number; w: number; speed: number; seed: number };
+
+/**
+ * Puffy cloud sprite: a tall middle dome with smaller domes either side on a flat base with
+ * rounded ends. `colors` = [shadow, body, lit, rim]: rim on top, lit band, body, dithered
+ * shadow along the base.
+ */
+export function puffCloud(w: number, seed: number, colors: readonly string[]) {
+  const r = rng(seed);
+  const h = Math.round(w * 0.45);
+  const { canvas, ctx } = layer(w, h);
+  const bumps = [
+    [0.14, 0.13],
+    [0.32, 0.21],
+    [0.52, 0.27],
+    [0.72, 0.19],
+    [0.87, 0.12],
+  ].map(([x, rad]) => ({ x: x! * w, rad: rad! * w * between(r, 0.9, 1.1) }));
+  // each bump: round on top, a wider squashed ellipse below so the base is flat
+  const inside = (x: number, y: number) =>
+    y < h &&
+    y >= 0 &&
+    bumps.some((b) => {
+      const cy = h - 2 - b.rad * 0.35;
+      const dy = y + 0.5 - cy;
+      return Math.hypot(x + 0.5 - b.x, dy < 0 ? dy : (dy / (h - cy)) * b.rad * 0.62) < b.rad;
+    });
+  const [shadow, body, lit, rim] = colors;
+  paintPixels(ctx, 0, 0, w, h, (x, y) => {
+    if (!inside(x, y)) return null;
+    let above = 0;
+    while (above < 4 && inside(x, y - above - 1)) above++;
+    if (above === 0) return rim!;
+    if (above <= 2) return lit!;
+    if (y >= h - 2) return y === h - 1 || bayer(x, y) < 0.5 ? shadow! : body!;
+    return above === 3 && bayer(x, y) < 0.5 ? lit! : body!;
+  });
+  return canvas;
+}
+
+/** Pre-renders each cloud; the drawer drifts them right in whole pixels, wrapping around. */
+export function createPuffClouds(clouds: readonly PuffCloud[], colors: readonly string[], width: number) {
+  const sprites = clouds.map((c) => ({ c, canvas: puffCloud(c.w, c.seed, colors) }));
+  return (ctx: Ctx, t: number) => {
+    for (const { c, canvas } of sprites) ctx.drawImage(canvas, Math.floor(((c.x + t * c.speed) % (width + c.w)) - c.w), c.y);
+  };
+}

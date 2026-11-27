@@ -1,6 +1,6 @@
-import { between, layer, paintPixels, rng, type Ctx } from "../pixel";
+import { between, hash, layer, paintPixels, rng, type Ctx } from "../pixel";
 import { C, H, W } from "./layout";
-import { Mask, finger, hash, paintFoam } from "./mask";
+import { Mask, finger, paintFoam } from "./mask";
 
 type Swell = { top: (x: number) => number; phase: number; curl: number; seed: number };
 

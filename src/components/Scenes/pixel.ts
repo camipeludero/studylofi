@@ -107,3 +107,10 @@ export function paintPixels(ctx: Ctx, x0: number, y0: number, w: number, h: numb
   tmp.ctx.putImageData(img, 0, 0);
   ctx.drawImage(tmp.canvas, x0, y0);
 }
+
+/** Stable 0..1 noise per integer cell. */
+export function hash(x: number, y: number) {
+  let h = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}

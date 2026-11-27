@@ -1,4 +1,4 @@
-import { bayer, paintPixels, type Ctx } from "../pixel";
+import { bayer, hash, paintPixels, type Ctx } from "../pixel";
 import { C, H, W } from "./layout";
 
 export type Pt = readonly [number, number];
@@ -16,13 +16,6 @@ export class Mask {
     this.set(Math.round(cx), Math.round(cy));
     for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) if ((x - cx) ** 2 + (y - cy) ** 2 <= r * r) this.set(x, y);
   }
-}
-
-/** Stable 0..1 noise per integer cell. */
-export function hash(x: number, y: number) {
-  let h = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263);
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
 export function inPolygon(pts: readonly Pt[], x: number, y: number) {

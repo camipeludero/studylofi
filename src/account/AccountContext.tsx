@@ -79,6 +79,17 @@ export function AccountProvider({ children, api = neonAuth, makeRemote = neonRem
     return () => cleanup.current?.();
   }, [shouldCheck, api, gotUser]);
 
+  /** Back to a local-only desk, optionally emptied (shared computers). */
+  const signedOutHere = (clearDevice: boolean) => {
+    writeMeta({ userId: null, times: {} });
+    setUser(null);
+    setSync({ status: null, at: null });
+    if (clearDevice) {
+      for (const key of SYNCED_KEYS) localStorage.removeItem(key);
+      onReplaced();
+    }
+  };
+
   const value: Account = {
     api,
     user,
@@ -92,13 +103,18 @@ export function AccountProvider({ children, api = neonAuth, makeRemote = neonRem
       await engine.current?.flush();
       cleanup.current?.();
       await api.signOut();
-      writeMeta({ userId: null, times: {} });
-      setUser(null);
-      setSync({ status: null, at: null });
-      if (clearDevice) {
-        for (const key of SYNCED_KEYS) localStorage.removeItem(key);
-        onReplaced();
+      signedOutHere(clearDevice);
+    },
+    async deleteAccount(clearDevice) {
+      // no flush: nothing should upload while the account is going away
+      cleanup.current?.();
+      const err = await api.deleteAccount();
+      if (err) {
+        if (user) void startSync(user); // still signed in: keep syncing
+        return err;
       }
+      signedOutHere(clearDevice);
+      return null;
     },
     async choose(which) {
       await engine.current?.choose(which);

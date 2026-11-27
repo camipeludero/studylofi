@@ -1,5 +1,6 @@
 import { useAccount } from "./account.context";
 import type { User } from "./authApi";
+import DeleteAccount from "./DeleteAccount";
 import { BTN, LINK } from "./ui";
 
 const time = (at: number) => new Date(at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
@@ -57,6 +58,7 @@ export default function SignedIn({ user }: { user: User }) {
           sign out and clear this device
         </button>
       </div>
+      <DeleteAccount />
     </>
   );
 }

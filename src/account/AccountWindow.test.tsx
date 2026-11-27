@@ -26,6 +26,10 @@ function fakeAuth(start: User | null = null) {
     signOut: vi.fn(async () => {
       user = null;
     }),
+    deleteAccount: vi.fn(async () => {
+      user = null;
+      return null;
+    }),
   };
   return api;
 }
@@ -158,6 +162,47 @@ describe("<AccountWindow />", () => {
     await userEvent.click(await screen.findByRole("button", { name: "sign out" }));
     expect(await screen.findByRole("button", { name: "sign in with Google" })).toBeInTheDocument();
     expect(JSON.parse(localStorage.getItem("studylofi.theme")!)).toBe("pink");
+  });
+
+  it("delete my account asks first, then deletes and leaves a local desk", async () => {
+    signedInBefore();
+    localStorage.setItem("studylofi.theme", JSON.stringify("pink"));
+    const api = fakeAuth(ANA);
+    renderWindow(api);
+    await userEvent.click(await screen.findByRole("button", { name: "delete my account" }));
+    expect(api.deleteAccount).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "yes, delete my account" }));
+    expect(api.deleteAccount).toHaveBeenCalled();
+    expect(await screen.findByRole("button", { name: "sign in with Google" })).toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem("studylofi.theme")!)).toBe("pink");
+    expect(readMeta().userId).toBeNull();
+  });
+
+  it("delete can also clear this device; cancel keeps everything", async () => {
+    signedInBefore();
+    localStorage.setItem("studylofi.theme", JSON.stringify("pink"));
+    const api = fakeAuth(ANA);
+    const { onReplaced } = renderWindow(api);
+    await userEvent.click(await screen.findByRole("button", { name: "delete my account" }));
+    await userEvent.click(screen.getByRole("button", { name: "cancel" }));
+    expect(api.deleteAccount).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "delete my account" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: "also clear this device" }));
+    await userEvent.click(screen.getByRole("button", { name: "yes, delete my account" }));
+    expect(await screen.findByRole("button", { name: "sign in with Google" })).toBeInTheDocument();
+    expect(localStorage.getItem("studylofi.theme")).toBeNull();
+    expect(onReplaced).toHaveBeenCalled();
+  });
+
+  it("if deleting fails, you stay signed in and see why", async () => {
+    signedInBefore();
+    const api = fakeAuth(ANA);
+    api.deleteAccount = vi.fn(async () => "permission denied for function delete_my_account");
+    renderWindow(api);
+    await userEvent.click(await screen.findByRole("button", { name: "delete my account" }));
+    await userEvent.click(screen.getByRole("button", { name: "yes, delete my account" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("permission denied");
+    expect(screen.getByText("Ana")).toBeInTheDocument();
   });
 
   it("says so when the account can't be reached", async () => {

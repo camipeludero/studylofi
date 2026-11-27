@@ -11,6 +11,8 @@ export type AuthApi = {
   requestReset(email: string): Promise<string | null>;
   resetPassword(token: string, password: string): Promise<string | null>;
   signOut(): Promise<void>;
+  /** deletes the account and its saved desk (db/migrations/0002_delete_my_account.sql) */
+  deleteAccount(): Promise<string | null>;
 };
 
 type Result = { error?: { message?: string } | null };
@@ -40,5 +42,14 @@ export const neonAuth: AuthApi = {
   },
   async signOut() {
     await (await getClient()).auth.signOut();
+  },
+  async deleteAccount() {
+    const client = await getClient();
+    const { error } = await client.rpc("delete_my_account");
+    if (error) return error.message || "Couldn't delete your account. Try again later.";
+    await client.auth.signOut().catch(() => {
+      // the session went with the account
+    });
+    return null;
   },
 };

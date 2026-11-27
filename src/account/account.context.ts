@@ -10,6 +10,8 @@ export type Account = {
   signedIn(): Promise<void>;
   signInGoogle(): Promise<string | null>;
   signOut(clearDevice: boolean): Promise<void>;
+  /** null on success, else an error message */
+  deleteAccount(clearDevice: boolean): Promise<string | null>;
   choose(which: "device" | "account"): Promise<void>;
   syncNow(): void;
 };

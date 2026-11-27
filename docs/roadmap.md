@@ -41,6 +41,8 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 - [x] Phase 3 music player: URL bar, progress/seek, shuffle, favorites, scenes, YouTube UI fully hidden
 - [x] Windows always fit their content; a resized height is a cap (max-height)
 - [x] Thin theme-coloured scrollbars
+- [x] Taskbar: show-desktop button, tabs fit their label and never scroll
+- [x] Stability: context objects survive dev hot reloads; a crashing background scene falls back to the theme pattern
 - [x] Phase 4 widgets: clock, quotes, images, weather
 - [x] Settings as collapsible sections (themes, scene, music, fonts, clock, weather, video)
 - [x] Weather: browser location by default, real place names (OSM reverse geocoding), unit + location in Settings
@@ -99,14 +101,14 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 - [x] All four in Start > Widgets with Figma/pixelarticons icons
 - [x] Tests: daily quote picker, weather code → icon mapping, image store, widget flows with stubbed network/geolocation
 
-## Phase 5: upgrades to existing tools ← next
+## Phase 5: upgrades to existing tools (almost done)
 
 - [x] Pomodoro: notifications on phase end, remaining time in tab title, Space to start/stop, persist lengths
 - [x] Todo: progress bar (n / total), hide progress, delete all (confirm click)
 - [ ] Todo: multiple lists (optional, deferred)
-- [ ] Soundboard window: ambient mixer (rain, fireplace, ocean, cafe, forest, wind) with per-sound volume, CC0 recordings (sourcing in progress)
+- [ ] Soundboard window: ambient mixer (rain, fireplace, ocean, cafe, forest, wind) with per-sound volume; CC0 recordings found on BigSoundBank (to trim into ~1 min loops and preview)
 - [x] PWA: vite-plugin-pwa (auto-update), pixel app icon + generated sizes, offline app shell, cached fonts (verify with a production build)
-- [ ] Tests for each
+- [x] Tests for pomodoro, todo and radio upgrades (soundboard tests come with it)
 
 ## Music → internet radio (2026-11-26)
 
@@ -115,11 +117,15 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 - [x] Video player independent from music: YouTube link bar, title, progress, play/pause, stop, volume, wallpaper; video sets in Settings > video
 - [x] Spotify evaluated: embeds give full songs only to logged-in desktop listeners (30 s previews otherwise) and can't be restyled; the full SDK needs Premium for every listener and is capped at 5 users. Not used.
 - [x] Removed the third-party "rainy window" scene; all scenes are now original (drawn in code)
+- [x] Broken streams replaced after fetching every station (0R and SomaFM removed)
+- [x] Custom Spotify link in Settings > music → "spotify" mood with Spotify's official embed (limits explained inline)
+- [x] Video link field and video sets in Settings > video; Lofi Girl's current stream (rFZHOHl-L8A)
+- [x] Music widget split from video, then music became radio; `radio.exe` footer fixed
 
 ## Phase 6: bigger bets
 
 - [ ] Games window: original minesweeper-style puzzle in the app's pixel style
-- [ ] Spotify playlist embed in music window
+- [x] Spotify link embed in the music window (done with the radio work)
 - [ ] Pixel mascots (frogs) as decorative desktop pets
 
 ## Phase 7: more scenes (background art)
@@ -145,7 +151,8 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 - Each theme can restyle structure (bevels, glow, shadows), not just colors
 - Font is independent of theme; Space Mono default, pixel fonts + custom URL optional
 - Windows fit content; dragging height only caps it (can't stretch past content)
-- Scene videos auto-advance; pasted videos loop
-- "Scenes" = desktop background art (CC0 or owner-provided, credited); YouTube video sets are labelled "music"
+- Videos in a set auto-advance; pasted videos loop
+- "Scenes" = desktop background art, all original (drawn in code); YouTube video sets live in Settings > video
 - Each theme has a default scene; Settings can override
 - Weather location: browser location by default; place names from OpenStreetMap
+- Radio stations are curated by hand and every stream is verified before adding; Spotify only as an optional user link (embed limits)

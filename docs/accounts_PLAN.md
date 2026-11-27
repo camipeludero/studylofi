@@ -256,13 +256,8 @@ Decided (2026-11-27): Neon Auth + Data API (Supabase provisioning failed); sign-
 - [x] account.exe opens on a first visit (no saved layout) — `src/desktop/defaultLayout.ts`
 - [x] Tests ignore a local `.env.local` (`vite.config.ts` test env)
 
-### Phase 5: Production + polish
-- [ ] Own Google OAuth client + consent screen (name, support email, privacy policy URL, `studylofi.vercel.app`); submit for verification
-- [ ] Email sign-up, verification and password reset tested end to end
-- [ ] Trusted domains (production + preview wildcard); turn off "Allow Localhost" on production
-- [ ] Publish the privacy policy page; link it from About and the account window — `src/components/About/About.tsx`
-- [x] Offline: changes keep their timestamps on the device (survive reload) and upload on the next open or `online`
-- [x] Update `docs/roadmap.md` (replace "No login (dropped)"); README env setup
+### Phase 5: Production
+Moved to `docs/go_live_PLAN.md` (privacy page, own Google keys, dev branch + localhost off, email checks).
 
 ## Appendix
 

@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "@/App";
-import { FAVORITES_KEY, SCENE_KEY } from "@/components/Player/MusicContext";
+import { SCENE_KEY } from "@/components/Player/VideoContext";
 import { loadCustomFont } from "@/settings/customFont";
 import { FONT_KEY } from "@/settings/fonts";
 import { PLACE_KEY } from "@/components/Weather/WeatherContext";
@@ -130,11 +130,17 @@ describe("<Settings />", () => {
   describe("background scenes", () => {
     const scene = () => document.querySelector("[data-scene]");
 
-    it("moss plays the rainy window video by default", () => {
+    it("moss shows the original rainy arches scene by default", () => {
       render(<App />);
-      expect(scene()?.tagName).toBe("VIDEO");
-      expect(scene()).toHaveAttribute("data-scene", "rainy-window");
-      expect(scene()).toHaveAttribute("loop");
+      expect(scene()?.tagName).toBe("CANVAS");
+      expect(scene()).toHaveAttribute("data-scene", "rainy-arches");
+    });
+
+    it("has no third-party (copyrighted) scenes", async () => {
+      render(<App />);
+      await openSettings();
+      expect(screen.queryByRole("radio", { name: "rainy window" })).not.toBeInTheDocument();
+      expect(screen.queryByText(/art:/)).not.toBeInTheDocument();
     });
 
     it("shows the still frame when reduced motion is on", () => {
@@ -149,8 +155,8 @@ describe("<Settings />", () => {
       );
       try {
         render(<App />);
-        expect(scene()?.tagName).toBe("DIV");
-        expect((scene() as HTMLElement).style.backgroundImage).toContain("moss-poster");
+        // procedural scenes render a still frame instead of animating
+        expect(scene()?.tagName).toBe("CANVAS");
       } finally {
         spy.mockRestore();
       }
@@ -162,10 +168,9 @@ describe("<Settings />", () => {
       await userEvent.click(screen.getByRole("radio", { name: "pink" }));
       expect(scene()).toBeNull();
 
-      await userEvent.click(screen.getByRole("radio", { name: "rainy window" }));
-      expect(scene()).toHaveAttribute("data-scene", "rainy-window");
-      expect(screen.getByText("art: mimi moss")).toBeInTheDocument();
-      expect(localStorage.getItem(BACKGROUND_KEY)).toBe('"rainy-window"');
+      await userEvent.click(screen.getByRole("radio", { name: "rainy arches" }));
+      expect(scene()).toHaveAttribute("data-scene", "rainy-arches");
+      expect(localStorage.getItem(BACKGROUND_KEY)).toBe('"rainy-arches"');
     });
 
     it("choosing pattern removes the scene", async () => {
@@ -182,8 +187,8 @@ describe("<Settings />", () => {
     });
   });
 
-  describe("scenes", () => {
-    it("switches the music scene and remembers it", async () => {
+  describe("video sets (Settings > video)", () => {
+    it("switches the video set and remembers it", async () => {
       const { unmount } = render(<App />);
       await openSettings();
       await userEvent.click(screen.getByRole("radio", { name: "games" }));
@@ -194,19 +199,17 @@ describe("<Settings />", () => {
       render(<App />);
       expect(screen.getByTestId("video-cover").style.backgroundImage).toContain("YqU0N7N9JSs");
     });
+  });
 
-    it("favorites is disabled until something is liked", async () => {
+  describe("music (Settings > music)", () => {
+    it("is internet radio with mood icons, independent from the video", async () => {
       render(<App />);
       await openSettings();
+      await userEvent.click(screen.getByRole("radio", { name: "jazz" }));
+      expect(screen.getByLabelText("Now playing")).toHaveTextContent("Radio Swiss Jazz");
+      // the video set is untouched
+      expect(screen.getByTestId("video-cover").style.backgroundImage).toContain("jfKfPfyJRdk");
       expect(screen.getByRole("radio", { name: "favorites" })).toBeDisabled();
-    });
-
-    it("plays liked videos as the favorites scene", async () => {
-      localStorage.setItem(FAVORITES_KEY, JSON.stringify([{ videoId: "TURbeWK2wwg", title: "4 A.M" }]));
-      render(<App />);
-      await openSettings();
-      await userEvent.click(screen.getByRole("radio", { name: "favorites" }));
-      expect(screen.getByTestId("video-cover").style.backgroundImage).toContain("TURbeWK2wwg");
     });
   });
 

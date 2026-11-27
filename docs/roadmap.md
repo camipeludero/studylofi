@@ -108,6 +108,14 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 - [x] PWA: vite-plugin-pwa (auto-update), pixel app icon + generated sizes, offline app shell, cached fonts (verify with a production build)
 - [ ] Tests for each
 
+## Music → internet radio (2026-11-26)
+
+- [x] Music widget (`radio.exe`) plays internet radio: 28 curated https stations from radio-browser.info in 6 moods (lofi, chillhop, jazz, ambient, synthwave, classical) + favorite stations
+- [x] Mood picker with pixelarticons icons, station list, favorites in Settings > music; volume + mute in the widget
+- [x] Video player independent from music: YouTube link bar, title, progress, play/pause, stop, volume, wallpaper; video sets in Settings > video
+- [x] Spotify evaluated: embeds give full songs only to logged-in desktop listeners (30 s previews otherwise) and can't be restyled; the full SDK needs Premium for every listener and is capped at 5 users. Not used.
+- [x] Removed the third-party "rainy window" scene; all scenes are now original (drawn in code)
+
 ## Phase 6: bigger bets
 
 - [ ] Games window: original minesweeper-style puzzle in the app's pixel style
@@ -117,7 +125,7 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 ## Phase 7: more scenes (background art)
 
 - [x] Infrastructure: registry, theme defaults ("auto"), image + looping video layer, reduced-motion still, picker with credits
-- [x] moss: rainy window video (mimi moss) — confirm permission with the artist before public use
+- [x] moss: rainy arches (original, procedural); the third-party rainy window video was removed
 - [x] rainy arches: original procedural canvas scene (rain, glass drops, lantern, fireflies); permission-free alternative to moss
 - [x] midnight: night harbor, original procedural canvas scene (stars, shooting star, drifting clouds, city lights, boat, pier lamps, water reflection)
 - [x] vaporwave: neon city, original procedural canvas scene (searchlights, glyph neon signs + ticker, flickering windows, flying cars)
@@ -127,7 +135,7 @@ Target experience (wireframe): a retro desktop. Themed grid wallpaper, draggable
 
 ## Decisions (2026-11-26)
 
-- Video is windowed (`video_player.exe`) by default, optional wallpaper mode; `music.exe` holds the controls and keeps playing without the video window
+- Music = internet radio (`radio.exe`); video = YouTube (`video_player.exe`), independent; optional video wallpaper
 - Moss is the default theme
 - No login (dropped)
 - Use free lofi music + ambient sounds (CC0 / free license)

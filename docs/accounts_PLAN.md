@@ -17,7 +17,7 @@ Optional accounts. The app stays local-first and fully usable signed out; signin
 - **Neon** (Postgres), added through the Vercel Marketplace, free plan
 - **Neon Auth** (Managed Better Auth): Google sign-in + email/password
 - **Neon Data API** (PostgREST-compatible HTTP API, row-level security): the SPA reads/writes its own row directly, no server code of ours
-- one client: `@neon/neon-js` `createClient(VITE_NEON_DATABASE_URL)` → `client.auth` (sign-in) + `client.from()` (data)
+- one client: `@neon/neon-js` `createClient({ auth: { url: VITE_NEON_AUTH_URL }, dataApi: { url: VITE_NEON_DATA_API_URL } })` (v0.10.2) → `client.auth` (sign-in) + `client.from()` (data)
 - **one row per user** holding all synced keys with per-key timestamps; merges per key on the client; only documented operations (select, insert, update)
 - **light sync**: few requests, because every Data API request wakes the database and spends free compute hours
 
@@ -133,7 +133,7 @@ After applying account data on first sign-in, reload once so the two init-only r
 
 **Account UI**: `account.exe` (Start menu top-level, next to Settings/About; hidden when Neon isn't configured): themed "sign in with Google" button (`client.auth.signIn.social({ provider: "google", callbackURL: window.location.origin })`), email + password form (sign in / create account / forgot password / check your inbox; exact SDK calls to confirm), who's signed in, sync status + "sync now", sign-out options, "delete my account" (confirm twice). Small cloud icon in the taskbar shows sync status.
 
-**Config**: `VITE_NEON_DATABASE_URL`: the HTTPS database URL **without credentials** (e.g. `https://ep-….aws.neon.tech/neondb`); the SDK derives the Auth and Data API URLs. Public by design (RLS protects data). The integration's secret `DATABASE_URL` (with password) must never get a `VITE_` prefix. Without `VITE_NEON_DATABASE_URL` the app runs exactly as today (no account entry).
+**Config**: `VITE_NEON_AUTH_URL` (`https://ep-….neonauth.….neon.tech/neondb/auth`) and `VITE_NEON_DATA_API_URL` (`https://ep-….apirest.….neon.tech/neondb/rest/v1`), both credential-free. Public by design (RLS protects data). The integration's secret `DATABASE_URL` (with password) must never get a `VITE_` prefix. Without them the app runs exactly as today (no account entry).
 
 **Cost: keep it free** (Neon free plan, Nov 2026; recheck before launch):
 
@@ -166,7 +166,7 @@ Phase 2 (Neon setup + schema):
 - `db/migrations/0001_desk_state.sql` (new directory `db/`) -- table, RLS policy, size check, `delete_my_account()`
 - `db/README.md` -- how to apply (Neon SQL editor or `psql`), branch setup
 - `vite.config.ts` (lines 28-39) -- workbox: `NetworkOnly` for Neon hosts so auth/data calls are never cached
-- `.env.example` -- `VITE_NEON_DATABASE_URL=` (no secrets)
+- `.env.example` -- `VITE_NEON_AUTH_URL`, `VITE_NEON_DATA_API_URL` (no secrets); real values in gitignored `.env.local`
 - `package.json` (lines 18-22) -- `@neon/neon-js` (check current version and exact package name before install)
 
 Phase 3 (client auth):
@@ -224,7 +224,8 @@ Decided (2026-11-27): Neon Auth + Data API (Supabase provisioning failed); sign-
 ### Phase 2: Neon setup + schema
 - [ ] Create a **new** Neon project for studylofi from Vercel (Storage → Create → Neon, free) and connect it to the studylofi project (needs your account; don't reuse `nextjs-dashboard-…`)
 - [ ] Neon Console: enable Auth (Managed Better Auth) and the Data API ("Use Neon Auth", grant public schema access)
-- [ ] Add `VITE_NEON_DATABASE_URL` (credential-free HTTPS URL) in Vercel + `.env.example`
+- [x] `.env.example` + local `.env.local` with `VITE_NEON_AUTH_URL`, `VITE_NEON_DATA_API_URL`
+- [ ] Same two vars in Vercel (Production, Preview, Development)
 - [ ] Migration — `db/migrations/0001_desk_state.sql`; apply on a test branch first
 - [ ] RLS + deletion checks on the test branch — `db/test/rls.sql`
 - [ ] Never cache Neon calls in the service worker — `vite.config.ts` (lines 28-39)

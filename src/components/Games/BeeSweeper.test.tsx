@@ -1,7 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import BeeSweeper, { BEST_KEY, DIFFICULTY_KEY } from "./BeeSweeper";
+import BeeSweeper from "./BeeSweeper";
+import { BEST_KEY, DIFFICULTY_KEY } from "./gameStorage";
+import GameSettings from "../Settings/GameSettings";
 import { createBoard, placeBees } from "./sweeper";
 
 const seeded = (seed: number) => () => {
@@ -20,7 +22,8 @@ describe("<BeeSweeper />", () => {
   it("starts with a 9×9 garden, 10 bees and a hint", () => {
     render(<BeeSweeper random={seeded(1)} />);
     expect(cells()).toHaveLength(81);
-    expect(screen.getByLabelText("Bees left")).toHaveTextContent("10");
+    expect(screen.getByLabelText("Bees left")).toHaveTextContent(/^010$/);
+    expect(screen.getByLabelText("Time")).toHaveTextContent(/^000$/);
     expect(screen.getByRole("status")).toHaveTextContent("first click is always safe");
   });
 
@@ -36,7 +39,7 @@ describe("<BeeSweeper />", () => {
     expect(screen.getByLabelText("Bees left")).toHaveTextContent("9");
     expect(cells()[0]).toHaveAccessibleName(/flagged/);
 
-    await userEvent.click(screen.getByRole("button", { name: "flag" }));
+    await userEvent.click(screen.getByRole("button", { name: "Flag mode" }));
     await userEvent.click(cells()[80]!);
     expect(screen.getByLabelText("Bees left")).toHaveTextContent("8");
   });
@@ -72,9 +75,15 @@ describe("<BeeSweeper />", () => {
     expect(JSON.parse(localStorage.getItem(BEST_KEY)!)).toHaveProperty("small");
   });
 
-  it("switching size starts a new, remembered game", async () => {
-    render(<BeeSweeper random={seeded(1)} />);
-    await userEvent.click(screen.getByRole("radio", { name: "16×16" }));
+  it("board size is chosen in Settings > games and starts a new, remembered game", async () => {
+    render(
+      <>
+        <GameSettings />
+        <BeeSweeper random={seeded(1)} />
+      </>,
+    );
+    await userEvent.click(cells()[FIRST]!);
+    await userEvent.click(screen.getByRole("radio", { name: /16×16/ }));
     expect(cells()).toHaveLength(256);
     expect(screen.getByLabelText("Bees left")).toHaveTextContent("40");
     expect(localStorage.getItem(DIFFICULTY_KEY)).toBe('"large"');
@@ -85,5 +94,20 @@ describe("<BeeSweeper />", () => {
     await userEvent.click(cells()[FIRST]!);
     await userEvent.click(screen.getByRole("button", { name: "New game" }));
     expect(cells().every((c) => /hidden/.test(c.getAttribute("aria-label")!))).toBe(true);
+  });
+
+  it("the flag toggle is icon-only and the face button resets", async () => {
+    render(<BeeSweeper random={seeded(1)} />);
+    expect(screen.getByRole("button", { name: "Flag mode" })).toHaveTextContent("");
+    await userEvent.click(cells()[FIRST]!);
+    await userEvent.click(screen.getByRole("button", { name: "New game" }));
+    expect(cells().every((c) => /hidden/.test(c.getAttribute("aria-label")!))).toBe(true);
+  });
+
+  it("numbers get a distinct colour each", async () => {
+    render(<BeeSweeper random={seeded(1)} />);
+    await userEvent.click(cells()[FIRST]!);
+    const numbered = cells().find((c) => /bees? nearby/.test(c.getAttribute("aria-label")!));
+    expect(numbered?.querySelector("span")?.getAttribute("style")).toMatch(/color/);
   });
 });

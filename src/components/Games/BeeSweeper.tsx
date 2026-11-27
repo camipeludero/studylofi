@@ -1,22 +1,24 @@
 import { useState, type KeyboardEvent, type MouseEvent } from "react";
 import bugIcon from "@/assets/icons/game/bug.svg";
 import flagIcon from "@/assets/icons/game/flag.svg";
-import refreshIcon from "@/assets/icons/refresh.svg";
+import skullIcon from "@/assets/icons/game/skull.svg";
+import smileIcon from "@/assets/icons/game/smile.svg";
+import sunglassesIcon from "@/assets/icons/moods/sunglasses.svg";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useNow } from "@/hooks/useNow";
 import { formatDuration } from "@/lib/time";
 import MaskIcon from "../Basic/MaskIcon";
 import { WindowFooter } from "../Basic/Window";
+import { BEST_KEY, DIFFICULTY_KEY, isDifficulty } from "./gameStorage";
 import { beesLeft, chord, createBoard, DIFFICULTIES, reveal, toggleFlag, type Board, type Cell, type Difficulty } from "./sweeper";
 
-export const DIFFICULTY_KEY = "studylofi.games.difficulty";
-export const BEST_KEY = "studylofi.games.best";
 
-const SMALL_BTN = "bevel-btn flex h-7 items-center justify-center gap-1 border-2 border-primary bg-surface px-2 text-xs text-ink";
-const NUMBER_COLORS = ["", "text-primary", "text-ink", "text-ink font-bold"];
+/** a distinct colour per number, as in the genre (theme-independent so they stay readable) */
+const NUMBER_COLORS = ["", "#2b6cd4", "#2f8f3a", "#d23c3c", "#283c8c", "#8c2828", "#22857f", "#333333", "#777777"];
+const COUNTER = "sunken min-w-[3.25ch] bg-ink px-1 py-0.5 text-center text-sm leading-none tracking-wider text-surface tabular-nums";
+const pad3 = (n: number) => (n < 0 ? `-${String(-n).padStart(2, "0")}` : String(Math.min(n, 999)).padStart(3, "0"));
 
 const newBoard = (d: Difficulty) => createBoard(DIFFICULTIES[d].width, DIFFICULTIES[d].height, DIFFICULTIES[d].bees);
-const isDifficulty = (v: unknown): v is Difficulty => typeof v === "string" && v in DIFFICULTIES;
 
 function describeCell(cell: Cell, index: number, width: number) {
   const where = `row ${Math.floor(index / width) + 1}, column ${(index % width) + 1}`;
@@ -25,10 +27,15 @@ function describeCell(cell: Cell, index: number, width: number) {
   return `${where}: ${cell.adjacent ? `${cell.adjacent} bee${cell.adjacent > 1 ? "s" : ""} nearby` : "empty"}`;
 }
 
-/** bee_sweeper.exe: find every bee hiding in the garden. Original minesweeper-style puzzle. */
+/** bee_sweeper.exe: find every bee hiding in the garden. Board size lives in Settings > games. */
 export default function BeeSweeper({ random }: { random?: () => number }) {
-  const [stored, setStored] = useLocalStorage<Difficulty>(DIFFICULTY_KEY, "small");
+  const [stored] = useLocalStorage<Difficulty>(DIFFICULTY_KEY, "small");
   const difficulty: Difficulty = isDifficulty(stored) ? stored : "small";
+  // remount on size change: a fresh game for the new board
+  return <Game key={difficulty} difficulty={difficulty} random={random} />;
+}
+
+function Game({ difficulty, random }: { difficulty: Difficulty; random?: () => number }) {
   const [best, setBest] = useLocalStorage<Partial<Record<Difficulty, number>>>(BEST_KEY, {});
   const [board, setBoard] = useState<Board>(() => newBoard(difficulty));
   const [startedAt, setStartedAt] = useState<number | null>(null);
@@ -39,9 +46,8 @@ export default function BeeSweeper({ random }: { random?: () => number }) {
   const elapsed = startedAt ? Math.floor(((endedAt ?? now.getTime()) - startedAt) / 1000) : 0;
   const finished = board.status === "won" || board.status === "lost";
 
-  const newGame = (d: Difficulty = difficulty) => {
-    setStored(d);
-    setBoard(newBoard(d));
+  const newGame = () => {
+    setBoard(newBoard(difficulty));
     setStartedAt(null);
     setEndedAt(null);
   };
@@ -82,6 +88,7 @@ export default function BeeSweeper({ random }: { random?: () => number }) {
     (e.currentTarget.querySelector(`[data-index="${target}"]`) as HTMLElement | null)?.focus();
   };
 
+  const face = board.status === "won" ? sunglassesIcon : board.status === "lost" ? skullIcon : smileIcon;
   const status =
     board.status === "won"
       ? `you found every bee! ${formatDuration(elapsed)}${best[difficulty] !== undefined ? ` · best ${formatDuration(best[difficulty]!)}` : ""}`
@@ -91,47 +98,40 @@ export default function BeeSweeper({ random }: { random?: () => number }) {
           ? "the first click is always safe"
           : flagMode
             ? "flag mode: tap to mark bees"
-            : "right-click (or flag mode) marks a bee";
+            : "right-click (or the flag) marks a bee";
 
   return (
     <>
       <div className="flex min-h-0 flex-auto flex-col gap-2 overflow-auto p-3 text-ink">
-        <div className="flex items-center justify-between gap-2 text-xs tabular-nums">
-          <span className="flex items-center gap-1" aria-label="Bees left">
-            <MaskIcon src={bugIcon} className="size-4 text-primary" />
-            {beesLeft(board)}
+        {/* classic layout: bees left · reset face · timer */}
+        <div className="sunken grid grid-cols-[1fr_auto_1fr] items-center gap-2 border-2 border-primary p-1.5">
+          <span className={`${COUNTER} justify-self-start`} aria-label="Bees left">
+            {pad3(beesLeft(board))}
           </span>
-          <button type="button" className={SMALL_BTN} aria-label="New game" onClick={() => newGame()}>
-            <MaskIcon src={refreshIcon} className="size-4" />
+          <button type="button" className="bevel-btn flex size-8 items-center justify-center border-2 border-primary bg-surface" aria-label="New game" onClick={newGame}>
+            <MaskIcon src={face} className="size-5 text-primary" />
           </button>
-          <span aria-label="Time">{formatDuration(elapsed)}</span>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex gap-1" role="radiogroup" aria-label="Board size">
-            {(Object.keys(DIFFICULTIES) as Difficulty[]).map((d) => (
-              <button
-                key={d}
-                type="button"
-                role="radio"
-                aria-checked={d === difficulty}
-                className={`${SMALL_BTN} ${d === difficulty ? "bg-highlight!" : ""}`}
-                onClick={() => newGame(d)}
-              >
-                {DIFFICULTIES[d].label}
-              </button>
-            ))}
+          <div className="flex items-center gap-1.5 justify-self-end">
+            <button
+              type="button"
+              className={`bevel-btn flex size-6 items-center justify-center border-2 border-primary ${flagMode ? "bg-highlight" : "bg-surface"}`}
+              aria-label="Flag mode"
+              title="Flag mode: tap to mark bees"
+              aria-pressed={flagMode}
+              onClick={() => setFlagMode((f) => !f)}
+            >
+              <MaskIcon src={flagIcon} className="size-3.5 text-primary" />
+            </button>
+            <span className={COUNTER} aria-label="Time">
+              {pad3(elapsed)}
+            </span>
           </div>
-          <button type="button" className={SMALL_BTN} aria-pressed={flagMode} onClick={() => setFlagMode((f) => !f)}>
-            <MaskIcon src={flagIcon} className="size-4 text-primary" />
-            flag
-          </button>
         </div>
 
         <div
           role="group"
           aria-label="Garden"
-          className="grid gap-px"
+          className="sunken grid border-2 border-primary"
           style={{ gridTemplateColumns: `repeat(${board.width}, minmax(0, 1fr))` }}
           onKeyDown={onGridKeyDown}
         >
@@ -149,18 +149,18 @@ export default function BeeSweeper({ random }: { random?: () => number }) {
                   e.preventDefault();
                   play(i, true, Date.now());
                 }}
-                className={`flex aspect-square min-w-0 items-center justify-center text-[clamp(0.625rem,3.5cqi,1.5rem)] leading-none ${
+                className={`flex aspect-square min-w-0 items-center justify-center text-[clamp(0.625rem,3.5cqi,1.5rem)] leading-none font-bold ${
                   cell.open
-                    ? `sunken border border-primary/30 ${stung ? "bg-primary text-surface" : "bg-highlight"}`
+                    ? `border border-dotted border-primary/40 ${stung ? "bg-primary" : "bg-highlight"}`
                     : "bevel-btn border-2 border-primary bg-surface"
                 }`}
               >
                 {cell.open && cell.bee ? (
-                  <MaskIcon src={bugIcon} className={`size-[70%] ${stung ? "text-surface" : "text-primary"}`} />
+                  <MaskIcon src={bugIcon} className={`size-[70%] ${stung ? "text-surface" : "text-ink"}`} />
                 ) : cell.open && cell.adjacent > 0 ? (
-                  <span className={NUMBER_COLORS[Math.min(cell.adjacent, 3)]}>{cell.adjacent}</span>
+                  <span style={{ color: NUMBER_COLORS[cell.adjacent] }}>{cell.adjacent}</span>
                 ) : cell.flagged ? (
-                  <MaskIcon src={flagIcon} className="size-[65%] text-primary" />
+                  <MaskIcon src={flagIcon} className="size-[60%] text-primary" />
                 ) : null}
               </button>
             );

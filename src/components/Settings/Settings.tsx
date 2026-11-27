@@ -5,6 +5,7 @@ import { WindowFooter } from "../Basic/Window";
 import BackgroundPicker from "./BackgroundPicker";
 import ClockFormat from "./ClockFormat";
 import FontPicker from "./FontPicker";
+import GameSettings from "./GameSettings";
 import MusicSettings from "./MusicSettings";
 import Section from "./Section";
 import ThemePicker from "./ThemePicker";
@@ -21,6 +22,7 @@ const SECTIONS: { id: string; title: string; content: ReactNode; hidden?: boolea
   { id: "fonts", title: "fonts", content: <FontPicker /> },
   { id: "clock", title: "clock", content: <ClockFormat /> },
   { id: "weather", title: "weather", content: <WeatherSettings /> },
+  { id: "games", title: "games", content: <GameSettings /> },
   { id: "video", title: "video", content: <VideoSettings /> },
 ];
 

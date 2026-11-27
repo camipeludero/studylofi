@@ -1,8 +1,10 @@
 import type { ComponentType } from "react";
 import aboutIcon from "@/assets/icons/about.svg";
 import clockIcon from "@/assets/icons/clock.svg";
+import blocksIcon from "@/assets/icons/game/blocks.svg";
 import brushIcon from "@/assets/icons/game/brush.svg";
 import gamepadIcon from "@/assets/icons/game/gamepad.svg";
+import snakeIcon from "@/assets/icons/game/snake.svg";
 import imagesIcon from "@/assets/icons/images.svg";
 import musicIcon from "@/assets/icons/music.svg";
 import pomodoroIcon from "@/assets/icons/pomodoro.svg";
@@ -13,7 +15,9 @@ import videoIcon from "@/assets/icons/video.svg";
 import weatherIcon from "@/assets/icons/weather.svg";
 import ClockWidget from "@/components/Clock/ClockWidget";
 import BeeSweeper from "@/components/Games/BeeSweeper";
+import BlockDrop from "@/components/Games/blocks/BlockDrop";
 import PixelPaint from "@/components/Games/pixelPaint/PixelPaint";
+import Snake from "@/components/Games/snake/Snake";
 import Images from "@/components/Images/Images";
 import Quotes from "@/components/Quotes/Quotes";
 import Weather from "@/components/Weather/Weather";
@@ -155,6 +159,28 @@ export const WIDGETS: Widget[] = [
     minSize: { width: 280, height: 360 },
     defaultPosition: (a) => ({ x: a.width / 2 - 180, y: 48 }),
     Component: PixelPaint,
+  },
+  {
+    id: "snake",
+    title: "snake.exe",
+    label: "Snake",
+    icon: snakeIcon,
+    isTool: true,
+    width: 300,
+    minSize: { width: 240, height: 340 },
+    defaultPosition: (a) => ({ x: a.width / 2 - 150, y: 48 }),
+    Component: Snake,
+  },
+  {
+    id: "blocks",
+    title: "block_drop.exe",
+    label: "Block Drop",
+    icon: blocksIcon,
+    isTool: true,
+    width: 300,
+    minSize: { width: 240, height: 420 },
+    defaultPosition: (a) => ({ x: a.width / 2 - 150, y: 32 }),
+    Component: BlockDrop,
   },
   {
     id: "settings",

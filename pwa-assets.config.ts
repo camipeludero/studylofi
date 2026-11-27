@@ -7,8 +7,8 @@ export default defineConfig({
     ...minimal2023Preset,
     // pixel art: nearest-neighbour scaling keeps it crisp
     transparent: { ...minimal2023Preset.transparent, resizeOptions: { kernel: "nearest" } },
-    maskable: { ...minimal2023Preset.maskable, resizeOptions: { kernel: "nearest", background: "#a9aa7c" } },
-    apple: { ...minimal2023Preset.apple, resizeOptions: { kernel: "nearest", background: "#a9aa7c" } },
+    maskable: { ...minimal2023Preset.maskable, resizeOptions: { kernel: "nearest", background: "#2e3a1c" } },
+    apple: { ...minimal2023Preset.apple, resizeOptions: { kernel: "nearest", background: "#2e3a1c" } },
   },
   images: ["public/pwa-icon.svg"],
 });

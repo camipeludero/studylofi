@@ -45,6 +45,8 @@ export const SYNCED_KEYS = [
   "studylofi.sudoku.level",
   "studylofi.sudoku.game",
   "studylofi.sudoku.best",
+  "studylofi.double.game",
+  "studylofi.double.best",
 ] as const;
 
 /** Stay on this device: tied to the screen, the room or the moment. */

@@ -30,9 +30,9 @@ Six features, built one at a time (tests + commit each). All art and names origi
 - [x] Board: select cell, number pad + keyboard, pencil notes, clashes marked, timer, best times, game saved — `Sudoku.tsx`, `sudokuGame.ts` (+ tests)
 - [x] Level dropdown in Settings > games
 
-### Merge-tiles game (original name, the 2048 mechanic)
-- [ ] Slide + merge logic, spawn, win/lose — `src/components/Games/merge/` (+ test)
-- [ ] Board with arrow keys + swipe, best score; original look
+### Double Up (merge tiles, original name and look)
+- [x] Slide + merge logic, spawn, game over — `src/components/Games/double/doubleLogic.ts` (+ test)
+- [x] Board with arrow keys, swipe and a touch pad; score, best tile, best score; game saved; own palette, no target tile — `DoubleUp.tsx` (+ test)
 
 ### Free-hand paint (`sketch.exe`, classic paint-program layout, original look)
 - [ ] Canvas with pencil, brush, eraser, fill, line, rectangle, ellipse, picker; color palette; brush sizes; undo

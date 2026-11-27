@@ -87,7 +87,7 @@ describe("<Desktop />", () => {
 
     await userEvent.click(screen.getByRole("menuitem", { name: /Games/ }));
     const games = within(screen.getByRole("menu", { name: "Games" }));
-    expect(games.getAllByRole("menuitem").map((m) => m.textContent)).toEqual(["Bee Sweeper", "Pixel Paint", "Snake", "Block Drop", "Sudoku", "Pixel Pet"]);
+    expect(games.getAllByRole("menuitem").map((m) => m.textContent)).toEqual(["Bee Sweeper", "Pixel Paint", "Snake", "Block Drop", "Sudoku", "Double Up", "Pixel Pet"]);
     await userEvent.click(games.getByRole("menuitem", { name: "Snake" }));
     expect(screen.getByRole("region", { name: "snake.exe" })).toBeInTheDocument();
   });

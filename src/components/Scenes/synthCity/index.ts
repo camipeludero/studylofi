@@ -26,8 +26,13 @@ export function startSynthCity(canvas: HTMLCanvasElement, { animate = true } = {
   frame(8);
   if (!animate) return () => {};
   let raf = 0;
+  let last = 0;
+  // 30 fps is plenty for a slow glide and halves the cost of the 640x360 city
   const loop = (now: number) => {
-    frame(8 + now / 1000);
+    if (now - last >= 32) {
+      last = now;
+      frame(8 + now / 1000);
+    }
     raf = requestAnimationFrame(loop);
   };
   raf = requestAnimationFrame(loop);

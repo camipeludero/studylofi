@@ -23,7 +23,9 @@ export type PomodoroAction =
   | { type: "pause"; now: number }
   | { type: "tick"; now: number }
   | { type: "adjust"; phase: Phase; delta: number }
-  | { type: "reset" };
+  | { type: "reset" }
+  /** lengths changed elsewhere (another device, via sync) */
+  | { type: "setLengths"; lengths: Record<Phase, number> };
 
 export function createInitialState(lengths: Record<Phase, number> = DEFAULT_LENGTHS): PomodoroState {
   return { phase: "session", lengths, endAt: null, remaining: lengths.session * 60, now: 0, completed: 0 };
@@ -77,6 +79,13 @@ export function pomodoroReducer(state: PomodoroState, action: PomodoroAction): P
       // only reset the clock for the current, paused phase
       const resetsClock = action.phase === state.phase && state.endAt === null;
       return { ...state, lengths, remaining: resetsClock ? length * 60 : state.remaining };
+    }
+
+    case "setLengths": {
+      const { lengths } = action;
+      if (lengths.session === state.lengths.session && lengths.break === state.lengths.break) return state;
+      const resetsClock = state.endAt === null && state.remaining === state.lengths[state.phase] * 60;
+      return { ...state, lengths, remaining: resetsClock ? lengths[state.phase] * 60 : state.remaining };
     }
 
     case "reset":

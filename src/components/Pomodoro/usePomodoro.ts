@@ -1,6 +1,6 @@
 import { useEffect, useReducer, useRef } from "react";
 import { earn, REWARDS } from "@/components/Games/pet/wallet";
-import { writeStorage } from "@/hooks/useLocalStorage";
+import { readStorage, SYNC_EVENT, writeStorage } from "@/hooks/useLocalStorage";
 import { formatCountdown } from "@/lib/time";
 import bellSound from "@/sounds/bell.wav";
 import { createInitialState, getTimeLeft, pomodoroReducer, restoreLengths, type Phase } from "./pomodoroReducer";
@@ -33,6 +33,16 @@ export function usePomodoro() {
 
   // through writeStorage so the change is announced (account sync listens)
   useEffect(() => writeStorage(LENGTHS_KEY, state.lengths), [state.lengths]);
+
+  // lengths synced from another device
+  useEffect(() => {
+    const onSync = (e: Event) => {
+      if ((e as CustomEvent<string>).detail !== LENGTHS_KEY) return;
+      dispatch({ type: "setLengths", lengths: restoreLengths(readStorage(LENGTHS_KEY, null)) });
+    };
+    window.addEventListener(SYNC_EVENT, onSync);
+    return () => window.removeEventListener(SYNC_EVENT, onSync);
+  }, []);
 
   // phase ended: bell + system notification
   useEffect(() => {

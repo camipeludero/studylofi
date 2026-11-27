@@ -89,6 +89,24 @@ describe("pomodoroReducer", () => {
     expect(s.lengths.session).toBe(28);
     expect(getTimeLeft(s)).toBe(28 * 60);
   });
+
+  it("lengths synced from another device update a fresh clock", () => {
+    const s = run({ type: "setLengths", lengths: { session: 50, break: 10 } });
+    expect(s.lengths).toEqual({ session: 50, break: 10 });
+    expect(getTimeLeft(s)).toBe(50 * 60);
+  });
+
+  it("synced lengths never interrupt a running or half-used clock", () => {
+    const running = run({ type: "start", now: 0 }, { type: "setLengths", lengths: { session: 50, break: 10 } });
+    expect(running.endAt).toBe(25 * MIN);
+    const paused = run(
+      { type: "start", now: 0 },
+      { type: "pause", now: 5 * MIN },
+      { type: "setLengths", lengths: { session: 50, break: 10 } },
+    );
+    expect(getTimeLeft(paused)).toBe(20 * 60);
+    expect(paused.lengths.session).toBe(50);
+  });
 });
 
 describe("restoreLengths", () => {

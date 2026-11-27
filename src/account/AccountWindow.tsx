@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { WindowFooter } from "@/components/Basic/Window";
 import { neonAuth, type AuthApi, type User } from "./authApi";
 import EmailForm from "./EmailForm";
 import NewPassword from "./NewPassword";
@@ -50,40 +49,37 @@ export default function AccountWindow({ api = neonAuth }: { api?: AuthApi }) {
   };
 
   return (
-    <>
-      <div className="min-h-0 flex-auto space-y-3 overflow-y-auto p-4 text-sm">
-        {state.status === "loading" && <p role="status">checking…</p>}
+    <div className="min-h-0 flex-auto space-y-3 overflow-y-auto p-4 text-sm">
+      {state.status === "loading" && <p role="status">checking…</p>}
 
-        {state.status === "in" && (
-          <>
-            <p>
-              Signed in as <span className="font-bold">{state.user.name}</span>
-            </p>
-            <p className="text-xs opacity-70">{state.user.email}</p>
-            <p className="text-xs">Backing up your desk is coming soon.</p>
-            <button type="button" className={BTN} onClick={signOut}>
-              sign out
-            </button>
-          </>
-        )}
+      {state.status === "in" && (
+        <>
+          <p>
+            Signed in as <span className="font-bold">{state.user.name}</span>
+          </p>
+          <p className="text-xs opacity-70">{state.user.email}</p>
+          <p className="text-xs">Backing up your desk is coming soon.</p>
+          <button type="button" className={BTN} onClick={signOut}>
+            sign out
+          </button>
+        </>
+      )}
 
-        {state.status === "out" && token && <NewPassword api={api} token={token} onDone={passwordSaved} />}
+      {state.status === "out" && token && <NewPassword api={api} token={token} onDone={passwordSaved} />}
 
-        {state.status === "out" && !token && (
-          <>
-            <p className="text-xs">Optional: sign in to back up your desk and use it on more than one device.</p>
-            {state.note && <p role="alert" className="text-xs">{state.note}</p>}
-            <button type="button" className={`${BTN} w-full`} onClick={google}>
-              sign in with Google
-            </button>
-            <p className="text-center text-xs opacity-70">or</p>
-            <EmailForm api={api} onSignedIn={() => refresh()} />
-          </>
-        )}
-      </div>
-      <WindowFooter>
-        <span>No account needed: your desk always saves on this device.</span>
-      </WindowFooter>
-    </>
+      {state.status === "out" && !token && (
+        <>
+          <p className="text-xs">Optional: sign in to back up your desk and use it on more than one device.</p>
+          {state.note && <p role="alert" className="text-xs">{state.note}</p>}
+          <button type="button" className={`${BTN} w-full`} onClick={google}>
+            sign in with Google
+          </button>
+          <p className="text-center text-xs opacity-70">or</p>
+          <EmailForm api={api} onSignedIn={() => refresh()} />
+        </>
+      )}
+
+      <p className="text-[0.625rem] opacity-70">No account needed: your desk always saves on this device.</p>
+    </div>
   );
 }

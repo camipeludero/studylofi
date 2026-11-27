@@ -1,10 +1,16 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
 import GameSettings from "../Settings/GameSettings";
 import BlockDrop from "./blocks/BlockDrop";
 import { BLOCKS_OPTIONS_KEY, SNAKE_OPTIONS_KEY } from "./gameOptions";
 import Snake from "./snake/Snake";
+
+/** Choose an option from a settings dropdown. */
+async function pick(label: string, option: string | RegExp) {
+  await userEvent.click(screen.getByRole("button", { name: label }));
+  await userEvent.click(screen.getByRole("option", { name: option }));
+}
 
 const snakeCells = () => screen.getByRole("application", { name: "Snake board" }).children.length;
 
@@ -19,7 +25,7 @@ describe("Settings > games options", () => {
       </>,
     );
     expect(snakeCells()).toBe(16 * 16);
-    await userEvent.click(within(screen.getByRole("radiogroup", { name: "Snake board size" })).getByRole("radio", { name: /small/ }));
+    await pick("Snake board size", /small/);
     expect(snakeCells()).toBe(12 * 12);
     await userEvent.click(screen.getByRole("checkbox", { name: "walls wrap around" }));
     expect(JSON.parse(localStorage.getItem(SNAKE_OPTIONS_KEY)!)).toEqual({ size: "small", pace: "normal", wrap: true });
@@ -27,8 +33,8 @@ describe("Settings > games options", () => {
 
   it("speed choices are saved per game", async () => {
     render(<GameSettings />);
-    await userEvent.click(within(screen.getByRole("radiogroup", { name: "Snake speed" })).getByRole("radio", { name: "relaxed" }));
-    await userEvent.click(within(screen.getByRole("radiogroup", { name: "Block Drop speed" })).getByRole("radio", { name: "fast" }));
+    await pick("Snake speed", "relaxed");
+    await pick("Block Drop speed", "fast");
     expect(JSON.parse(localStorage.getItem(SNAKE_OPTIONS_KEY)!).pace).toBe("relaxed");
     expect(JSON.parse(localStorage.getItem(BLOCKS_OPTIONS_KEY)!).pace).toBe("fast");
   });

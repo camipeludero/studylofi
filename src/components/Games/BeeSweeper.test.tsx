@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import BeeSweeper from "./BeeSweeper";
@@ -83,7 +83,8 @@ describe("<BeeSweeper />", () => {
       </>,
     );
     await userEvent.click(cells()[FIRST]!);
-    await userEvent.click(within(screen.getByRole("radiogroup", { name: "Board size" })).getByRole("radio", { name: /16×16/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Board size" }));
+    await userEvent.click(screen.getByRole("option", { name: /16×16/ }));
     expect(cells()).toHaveLength(256);
     expect(screen.getByLabelText("Bees left")).toHaveTextContent("40");
     expect(localStorage.getItem(DIFFICULTY_KEY)).toBe('"large"');

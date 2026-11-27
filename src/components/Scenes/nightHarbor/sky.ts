@@ -1,20 +1,18 @@
-import { between, glow, mix, px, rng, type Ctx } from "../pixel";
-import { C, HORIZON, MOON, W } from "./layout";
+import { between, paintPixels, px, ramp, rng, type Ctx } from "../pixel";
+import { C, HORIZON, MOON, SKY, W } from "./layout";
 
-/** Static sky: gradient and crescent moon. */
-export function paintSky(ctx: Ctx) {
-  for (let y = 0; y < HORIZON; y++) {
-    const t = y / HORIZON;
-    ctx.fillStyle = t < 0.5 ? mix(C.skyTop, C.skyMid, t * 2) : mix(C.skyMid, C.skyLow, (t - 0.5) * 2);
-    ctx.fillRect(0, y, W, 1);
-  }
-  ctx.globalCompositeOperation = "lighter";
-  glow(ctx, MOON.x, MOON.y, 34, 0.18, "190, 190, 255");
-  ctx.globalCompositeOperation = "source-over";
-  paintCrescent(ctx);
+/** Sky brightness 0..1 at (x, y), lifted in stepped rings around the moon. */
+function skyT(x: number, y: number) {
+  const d = Math.hypot(x + 0.5 - MOON.x, y + 0.5 - MOON.y);
+  const halo = d < MOON.r + 3 ? 0.28 : d < MOON.r + 8 ? 0.16 : d < MOON.r + 16 ? 0.07 : 0;
+  return (y / HORIZON) ** 1.2 + halo;
 }
 
-type Star = { x: number; y: number; big: boolean; color: string; speed: number; phase: number };
+/** Static sky: dithered bands, moon halo and a shaded crescent. */
+export function paintSky(ctx: Ctx) {
+  paintPixels(ctx, 0, 0, W, HORIZON, (x, y) => ramp(SKY, skyT(x, y), x, y));
+  paintCrescent(ctx);
+}
 
 /** Crescent = moon disc minus an offset disc, shaded along its inner edge. */
 function paintCrescent(ctx: Ctx) {
@@ -28,39 +26,36 @@ function paintCrescent(ctx: Ctx) {
     }
 }
 
+type Star = { x: number; y: number; big: boolean; speed: number; phase: number };
+
 export function createStars(seed = 4) {
   const r = rng(seed);
-  const tints = ["#ffffff", "#ffffff", "#ffffff", "#ffc2e6", "#b9f6ff"];
-  const stars: Star[] = Array.from({ length: 90 }, () => ({
+  const stars: Star[] = Array.from({ length: 70 }, () => ({
     x: Math.round(between(r, 0, W)),
-    y: Math.round(between(r, 0, HORIZON - 30)),
-    big: r() < 0.1,
-    color: tints[Math.floor(r() * tints.length)]!,
-    speed: between(r, 0.6, 2.2),
+    y: Math.round(between(r, 0, HORIZON - 34)),
+    big: r() < 0.12,
+    speed: between(r, 0.4, 1.2),
     phase: r() * 10,
   })).filter((s) => Math.hypot(s.x - MOON.x, s.y - MOON.y) > MOON.r + 3);
   // a faint arc of stars, like a thin galaxy band
-  for (let i = 0; i < 40; i++) {
-    const t = i / 40;
-    stars.push({ x: Math.round(90 + t * 166), y: Math.round(10 + 40 * t * t + between(r, -3, 3)), big: false, color: "#d9d4ff", speed: between(r, 0.4, 1.4), phase: r() * 10 });
+  for (let i = 0; i < 34; i++) {
+    const t = i / 34;
+    stars.push({ x: Math.round(90 + t * 166), y: Math.round(10 + 40 * t * t + between(r, -3, 3)), big: false, speed: between(r, 0.3, 0.9), phase: r() * 10 });
   }
   return stars;
 }
 
+/** Stars step through off / dim / bright (big ones flash a cross) like sprite frames. */
 export function drawStars(ctx: Ctx, stars: Star[], t: number) {
   for (const s of stars) {
-    const b = 0.55 + 0.45 * Math.sin(t * s.speed + s.phase);
-    ctx.globalAlpha = s.big ? b : b * 0.8;
-    px(ctx, s.x, s.y, s.color);
-    if (s.big && b > 0.7) {
-      ctx.globalAlpha = (b - 0.7) * 2;
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) px(ctx, s.x + dx, s.y + dy, s.color);
-    }
+    const f = Math.floor((t * s.speed + s.phase) * 2) % 6;
+    if (f === 0) continue;
+    px(ctx, s.x, s.y, f === 3 ? C.star : C.starDim);
+    if (s.big && f === 3) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) px(ctx, s.x + dx, s.y + dy, C.starDim);
   }
-  ctx.globalAlpha = 1;
 }
 
-/** Occasional shooting star; returns state to carry between frames. */
+/** Occasional shooting star: a bright head with a broken, dimmer tail. */
 export function createShootingStar(seed = 9) {
   const r = rng(seed);
   let next = between(r, 4, 9);
@@ -78,10 +73,11 @@ export function createShootingStar(seed = 9) {
       next = t + between(r, 6, 14);
       return;
     }
-    for (let i = 0; i < 10; i++) {
-      ctx.globalAlpha = (1 - i / 10) * (1 - p);
-      px(ctx, from.x - (p * 60 - i), from.y + (p * 60 - i) * 0.45, "#ffffff");
+    const len = p < 0.7 ? 10 : 4;
+    for (let i = 0; i < len; i++) {
+      if (i > 3 && i % 2) continue;
+      const d = Math.round(p * 60) - i;
+      px(ctx, from.x - d, Math.round(from.y + d * 0.45), i < 2 ? C.star : C.starDim);
     }
-    ctx.globalAlpha = 1;
   };
 }

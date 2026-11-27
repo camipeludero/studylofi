@@ -3,7 +3,7 @@ import type { SceneRenderer } from "../SceneCanvas";
 import { drawCity } from "./city";
 import { H, W } from "./layout";
 import { createStars, paintSky } from "./sky";
-import { drawSkyline } from "./skyline";
+import { createSkyline } from "./skyline";
 
 /**
  * Original procedural synthwave flight: gliding forward over an endless night city toward a
@@ -15,11 +15,12 @@ export function startSynthCity(canvas: HTMLCanvasElement, { animate = true } = {
   const sky = layer(W, H);
   paintSky(sky.ctx);
   const stars = createStars();
+  const skyline = createSkyline();
 
   const frame = (t: number) => {
     ctx.drawImage(sky.canvas, 0, 0);
     stars(ctx, t);
-    drawSkyline(ctx, t);
+    skyline(ctx, t);
     drawCity(ctx, t);
   };
 

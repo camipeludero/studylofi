@@ -130,10 +130,10 @@ describe("<Settings />", () => {
   describe("background scenes", () => {
     const scene = () => document.querySelector("[data-scene]");
 
-    it("moss shows the original rainy arches scene by default", () => {
+    it("moss shows the original chalk cliffs scene by default", () => {
       render(<App />);
       expect(scene()?.tagName).toBe("CANVAS");
-      expect(scene()).toHaveAttribute("data-scene", "rainy-arches");
+      expect(scene()).toHaveAttribute("data-scene", "chalk-cliffs");
     });
 
     it("has no third-party (copyrighted) scenes", async () => {
@@ -169,7 +169,7 @@ describe("<Settings />", () => {
       expect(scene()).toHaveAttribute("data-scene", THEME_BACKGROUND.pink);
 
       await userEvent.click(screen.getByRole("radio", { name: "rainy arches" }));
-      expect(scene()).toHaveAttribute("data-scene", "rainy-arches");
+      expect(scene()).toHaveAttribute("data-scene", "chalk-cliffs");
       expect(localStorage.getItem(BACKGROUND_KEY)).toBe('"rainy-arches"');
     });
 

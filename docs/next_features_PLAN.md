@@ -20,6 +20,7 @@ Six features, built one at a time (tests + commit each). All art and names origi
 - [x] Hats / accessories (party hat, beanie, flower, crown, bow) in the shop, worn on the sprite (window + desktop) — `src/components/Games/pet/accessories.ts`
 - [x] More things: rug, lamp (click to turn on/off)
 - [x] Pets hop with a heart when a focus session ends
+- [x] Drag things on the floor (or arrow keys) to place them; remembered and synced (`studylofi.pet.places`) — `src/components/Games/pet/FloorItem.tsx`
 - [x] Tests — pet test files
 
 ## Batch 2

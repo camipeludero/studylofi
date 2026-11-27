@@ -89,3 +89,14 @@ export const ITEMS: Record<ItemId, Item> = {
   lamp: { label: "lamp", price: 35, sprite: LAMP, spot: 0.76, blurb: "click to turn it on and off", cell: 5 },
 };
 export const ITEM_IDS = Object.keys(ITEMS) as ItemId[];
+
+/** Where you dragged things on the floor: left edge as a fraction of the desktop width. */
+export const PLACES_KEY = "studylofi.pet.places";
+export type Places = Partial<Record<ItemId, number>>;
+
+export function cleanPlaces(raw: unknown): Places {
+  if (!raw || typeof raw !== "object") return {};
+  return Object.fromEntries(
+    Object.entries(raw).filter(([id, v]) => id in ITEMS && typeof v === "number" && v >= 0 && v <= 1),
+  ) as Places;
+}

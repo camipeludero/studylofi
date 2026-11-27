@@ -15,6 +15,7 @@ export const SYNCED_KEYS = [
   // pets
   "studylofi.pets",
   "studylofi.pet.wallet",
+  "studylofi.pet.places",
   // look
   "studylofi.theme",
   "studylofi.font",

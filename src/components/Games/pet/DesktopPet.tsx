@@ -4,7 +4,8 @@ import { useWindowManager } from "@/desktop/WindowManager";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useNow } from "@/hooks/useNow";
 import { useGameLoop } from "../useGameLoop";
-import { ITEMS, type ItemId } from "./items";
+import FloorItem from "./FloorItem";
+import { cleanPlaces, ITEMS, PLACES_KEY, type ItemId, type Places } from "./items";
 import { catchUp, cuddle, feed, moodOf, play, rest, stageOf, type Pet } from "./petLogic";
 import { usePets } from "./pets";
 import PetSprite, { PixelArt } from "./PetSprite";
@@ -45,6 +46,8 @@ function Floor() {
   const [hearts, setHearts] = useState<{ id: string; t: number } | null>(null);
   const [wiggle, setWiggle] = useState(0);
   const [lampOn, setLampOn] = useState(false);
+  const [placesRaw, setPlaces] = useLocalStorage<Places>(PLACES_KEY, {});
+  const places = cleanPlaces(placesRaw);
   // a finished focus session: every awake pet hops with a heart
   const [cheer, setCheer] = useState<number | null>(null);
   useEffect(() => {
@@ -60,7 +63,8 @@ function Floor() {
 
   const live = pets.list.map((p) => catchUp(p, now.getTime()));
   const petW = (p: Pet) => Math.round(24 * CELL * stageOf(p).scale);
-  const at = (id: ItemId) => (owned.has(id) ? { x: Math.round(ITEMS[id].spot * width), w: widthOf(id) } : undefined);
+  const at = (id: ItemId) =>
+    owned.has(id) ? { x: Math.round((places[id] ?? ITEMS[id].spot) * width), w: widthOf(id) } : undefined;
   const floor: Floor = {
     width,
     pets: live.map((p) => ({ id: p.id!, asleep: p.asleep, full: p.stats.full, w: petW(p), fedAt: p.fedAt })),
@@ -112,31 +116,33 @@ function Floor() {
         ? { ...ITEMS.bowl.sprite, rows: ITEMS.bowl.sprite.rows.map((r, i) => (i === 0 ? r.replace(/f/g, ".") : r)) }
         : ITEMS[id].sprite;
     const hint = TOY_HINT[id];
-    const style = { left: x, width: widthOf(id) };
-    const art = <PixelArt sprite={sprite} className="block w-full" />;
-    return hint ? (
-      <button
+    const label =
+      id === "lamp"
+        ? lampOn
+          ? "turn the lamp off"
+          : "turn the lamp on"
+        : (hint ?? `${ITEMS[id].label}: drag to move`);
+    return (
+      <FloorItem
         key={id}
-        type="button"
-        data-item={id}
-        aria-label={id === "lamp" ? (lampOn ? "turn the lamp off" : "turn the lamp on") : hint}
-        aria-pressed={id === "lamp" ? lampOn : undefined}
-        title={hint}
-        className={`pointer-events-auto absolute bottom-0 cursor-pointer ${front ? "z-10" : ""}`}
-        style={style}
-        onClick={() => toy(id)}
+        id={id}
+        x={x}
+        w={widthOf(id)}
+        floorWidth={width}
+        label={label}
+        title={`${hint ?? ITEMS[id].label} · drag to move`}
+        pressed={id === "lamp" ? lampOn : undefined}
+        front={front}
+        onActivate={hint ? () => toy(id) : undefined}
+        onPlace={(spot) => setPlaces((p) => ({ ...cleanPlaces(p), [id]: spot }))}
       >
         {id === "lamp" && lampOn && (
           <span aria-hidden="true" className="pet-lamp-glow absolute -top-1/2 left-1/2 size-[200%] -translate-x-1/2" />
         )}
         <div key={id === "plant" ? wiggle : undefined} className={id === "plant" && wiggle ? "pet-wiggle" : ""}>
-          {art}
+          <PixelArt sprite={sprite} className="block w-full" />
         </div>
-      </button>
-    ) : (
-      <div key={id} data-item={id} className={`absolute bottom-0 ${front ? "z-10" : ""}`} style={style}>
-        {art}
-      </div>
+      </FloorItem>
     );
   };
 

@@ -1,10 +1,11 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { WindowManagerProvider } from "@/desktop/WindowManager";
 import DesktopPet, { ROAM_KEY } from "./DesktopPet";
 import { adopt, PET_KEY } from "./petLogic";
 import { PETS_KEY } from "./pets";
+import { PLACES_KEY } from "./items";
 import { FOCUS_DONE_EVENT, WALLET_KEY } from "./wallet";
 
 // happy-dom has no layout: give the floor a width
@@ -118,5 +119,36 @@ describe("<DesktopPet />", () => {
     expect(pet().querySelector("[data-cheering]")).not.toBeNull();
     act(() => vi.advanceTimersByTime(2100));
     expect(pet().querySelector("[data-cheering]")).toBeNull();
+  });
+
+  it("things on the floor can be dragged to a new spot, and it's remembered", () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    localStorage.setItem(PET_KEY, JSON.stringify(adopt("frog", "pickle", Date.now())));
+    localStorage.setItem(WALLET_KEY, JSON.stringify({ coins: 0, owned: ["rug", "lamp"], paid: [] }));
+    renderPet();
+    act(() => vi.advanceTimersByTime(200));
+    const rug = screen.getByRole("button", { name: "rug: drag to move" });
+    expect(rug.style.left).toBe("440px"); // default spot 0.44 of a 1000px floor
+    fireEvent.pointerDown(rug, { clientX: 500, pointerId: 1 });
+    fireEvent.pointerMove(rug, { clientX: 300, pointerId: 1 });
+    fireEvent.pointerUp(rug, { clientX: 300, pointerId: 1 });
+    expect(JSON.parse(localStorage.getItem(PLACES_KEY)!).rug).toBeCloseTo(0.24);
+    expect(screen.getByRole("button", { name: "rug: drag to move" }).style.left).toBe("240px");
+  });
+
+  it("dragging a toy doesn't use it; arrow keys move it too", () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    localStorage.setItem(PET_KEY, JSON.stringify(adopt("frog", "pickle", Date.now())));
+    localStorage.setItem(WALLET_KEY, JSON.stringify({ coins: 0, owned: ["lamp"], paid: [] }));
+    renderPet();
+    act(() => vi.advanceTimersByTime(200));
+    const lamp = screen.getByRole("button", { name: "turn the lamp on" });
+    fireEvent.pointerDown(lamp, { clientX: 760, pointerId: 1 });
+    fireEvent.pointerMove(lamp, { clientX: 800, pointerId: 1 });
+    fireEvent.pointerUp(lamp, { clientX: 800, pointerId: 1 });
+    fireEvent.click(lamp);
+    expect(screen.getByRole("button", { name: "turn the lamp on" })).toBeInTheDocument();
+    fireEvent.keyDown(lamp, { key: "ArrowLeft" });
+    expect(JSON.parse(localStorage.getItem(PLACES_KEY)!).lamp).toBeCloseTo(0.78);
   });
 });

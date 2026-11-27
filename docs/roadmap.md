@@ -57,6 +57,10 @@ Target experience (wireframe): a retro desktop. Themed wallpaper or original ani
 - [x] Clock: date format dropdown + show date toggle
 - [x] Settings: options with more than 2 choices use dropdowns (shared `Select`)
 - [x] Scene thumbnails show one image; minimal video set removed
+- [x] Sticky notes on the desktop; to-do reorder, due dates, focus a task in the pomodoro
+- [x] Pets: accessories to wear, rug and lamp, drag things on the floor, cheer when focus ends, capybara
+- [x] Games: Sudoku, Double Up; Sketch (free-hand paint) widget
+- [x] Maximized windows fit the screen and stay on top
 
 ## Phase 1: desktop foundation ✅
 
@@ -174,7 +178,26 @@ Target experience (wireframe): a retro desktop. Themed wallpaper or original ani
 ## What's next
 
 - Go live: `docs/go_live_PLAN.md` (own Google OAuth client, turn off Allow Localhost, publish the privacy policy)
-- Open for new ideas (e.g. bigger 32×32 Pixel Paint pictures, more games)
+- Batches 1 + 2 (notes, to-do upgrades, pet extras, sudoku, Double Up, Sketch): `docs/next_features_PLAN.md`, done
+
+## Later (planned 2026-11-27)
+
+### Backgrounds
+- [ ] Improve the existing scenes (detail, motion, color per theme)
+- [ ] More original pixel-art backgrounds; refresh the picker
+- [ ] Find suitable images (CC0 / explicitly free to use, credited) and give each theme its own default background
+- [ ] Check every theme against its default (contrast with windows, taskbar and the desktop pets)
+
+### Pets
+- [ ] Better sprites for every pet (frog, bunny, dog, cat, capybara): more detail, more frames (sit, sleep, eat, happy)
+- [ ] Better interactions with the things on the floor: going in and out of the house, sleeping inside, sitting on the rug, using the lamp at night, playing with toys together
+- [ ] Accessories that stay on while sleeping / walking and line up on every frame
+
+### Ideas
+- [ ] Bigger 32×32 Pixel Paint pictures
+- [ ] More games
+- [ ] Focus stats (minutes focused per day/week, streaks)
+- [ ] Keyboard shortcuts (space start/pause, N new task, Esc close)
 
 ## Decisions (2026-11-26)
 

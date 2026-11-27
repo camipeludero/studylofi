@@ -1,5 +1,5 @@
-import { bayer, between, paintPixels, px, ramp, rng, type Ctx } from "../pixel";
-import { C, FUJI, H, HORIZON, SKY, SUN, SUN_RAMP, W } from "./layout";
+import { bayer, between, layer, paintPixels, px, ramp, rng, type Ctx } from "../pixel";
+import { C, CLOUD, FUJI, H, HORIZON, SKY, SUN, SUN_RAMP, W } from "./layout";
 import { hash } from "./mask";
 
 /** Banded pink sky with a stepped halo around the sun. */
@@ -58,16 +58,57 @@ export function drawReflection(ctx: Ctx, t: number) {
   }
 }
 
-/** Small flat pink clouds high up, drifting. */
-export function createClouds(seed = 220) {
-  const r = rng(seed);
-  const clouds = Array.from({ length: 4 }, () => ({ x: between(r, 0, W), y: Math.round(between(r, 8, 56)), w: Math.round(between(r, 24, 48)), s: between(r, 1, 2.5) }));
+type Cloud = { x: number; y: number; w: number; speed: number; seed: number };
+
+const CLOUDS: Cloud[] = [
+  { x: 20, y: 22, w: 46, speed: 1.2, seed: 231 },
+  { x: 250, y: 16, w: 38, speed: 1, seed: 232 },
+  { x: 150, y: 40, w: 30, speed: 1.6, seed: 233 },
+  { x: 270, y: 70, w: 26, speed: 2, seed: 234 },
+];
+
+/**
+ * Puffy cloud sprite: round bumps on a flat base. Pink-white rim on top, a lit band,
+ * body, and a dithered shadow along the flat bottom.
+ */
+function cloudSprite(c: Cloud) {
+  const r = rng(c.seed);
+  const h = Math.round(c.w * 0.45);
+  const { canvas, ctx } = layer(c.w, h);
+  // a tall middle dome with smaller domes stepping down either side
+  const bumps = [
+    [0.14, 0.13],
+    [0.32, 0.21],
+    [0.52, 0.27],
+    [0.72, 0.19],
+    [0.87, 0.12],
+  ].map(([x, rad]) => ({ x: x! * c.w, rad: rad! * c.w * between(r, 0.9, 1.1) }));
+  // each bump: round on top, a wider squashed ellipse below so the base is flat with rounded ends
+  const inside = (x: number, y: number) =>
+    y < h &&
+    y >= 0 &&
+    bumps.some((b) => {
+      const cy = h - 2 - b.rad * 0.35;
+      const dy = y + 0.5 - cy;
+      return Math.hypot(x + 0.5 - b.x, dy < 0 ? dy : (dy / (h - cy)) * b.rad * 0.62) < b.rad;
+    });
+  const [shadow, body, lit, rim] = CLOUD;
+  paintPixels(ctx, 0, 0, c.w, h, (x, y) => {
+    if (!inside(x, y)) return null;
+    let above = 0;
+    while (above < 4 && inside(x, y - above - 1)) above++;
+    if (above === 0) return rim!;
+    if (above <= 2) return lit!;
+    if (y >= h - 2) return y === h - 1 || bayer(x, y) < 0.5 ? shadow! : body!;
+    return above === 3 && bayer(x, y) < 0.5 ? lit! : body!;
+  });
+  return canvas;
+}
+
+/** A few puffy clouds drifting right, wrapping around. */
+export function createClouds() {
+  const sprites = CLOUDS.map((c) => ({ c, canvas: cloudSprite(c) }));
   return (ctx: Ctx, t: number) => {
-    for (const c of clouds) {
-      const x = Math.floor(((c.x + t * c.s) % (W + c.w)) - c.w);
-      px(ctx, x + 6, c.y, C.cloudLit, c.w - 14, 1);
-      px(ctx, x + 2, c.y + 1, C.cloud, c.w - 4, 2);
-      px(ctx, x, c.y + 3, C.cloud, c.w, 1);
-    }
+    for (const { c, canvas } of sprites) ctx.drawImage(canvas, Math.floor(((c.x + t * c.speed) % (W + c.w)) - c.w), c.y);
   };
 }

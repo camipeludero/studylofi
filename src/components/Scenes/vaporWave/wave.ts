@@ -23,29 +23,52 @@ export function waveBody() {
   return body;
 }
 
-/** Crest foam: a band along the back, thickest at the lip, with curling fingers. */
+/** Crest foam thickness at arc position `s` along the back: lumpy, swelling toward the lip. */
+const crestThick = (s: number, x: number, y: number) => {
+  const crest = Math.max(0, Math.min(1, (70 - y) / 30));
+  return 2 + crest * (1.5 + 1.6 * Math.sin(s * 0.21) + 1.1 * Math.sin(s * 0.57 + 1)) + Math.max(0, (x - 140) / 7);
+};
+
+/**
+ * Crest foam: a lumpy band along the back, thickest at the lip. Claws grow bigger and
+ * closer together toward the lip, the big ones sprouting a smaller branch; curled drips
+ * hang under the lip.
+ */
 function waveFoam() {
   const foam = new Mask();
   for (let y = 0; y < H; y++)
     for (let x = 0; x < W; x++) {
       if (!waveBody().has(x, y)) continue;
-      const thick = 2 + (y < 60 ? 2 : 0) + Math.max(0, (x - 140) / 7);
-      if (nearest(BACK, x, y).d < thick) foam.set(x, y);
+      const b = nearest(BACK, x, y);
+      if (b.d < crestThick(b.s, x, y)) foam.set(x, y);
     }
   const r = rng(301);
-  const grow = (line: readonly Pt[], from: number, to: number, gap: [number, number], size: [number, number]) => {
-    for (let s = from; s < to; s += between(r, ...gap)) {
-      const p = along(line, s);
-      let [nx, ny] = [p.ty, -p.tx];
-      if (waveBody().has(Math.round(p.x + nx * 3), Math.round(p.y + ny * 3))) [nx, ny] = [-nx, -ny];
-      const r0 = between(r, ...size);
-      finger(foam, p.x - nx, p.y - ny, Math.atan2(ny, nx) - 0.3, Math.round(r0 * 6), r0, between(r, 0.16, 0.24));
-    }
+  const outward = (line: readonly Pt[], s: number) => {
+    const p = along(line, s);
+    let [nx, ny] = [p.ty, -p.tx];
+    if (waveBody().has(Math.round(p.x + nx * 3), Math.round(p.y + ny * 3))) [nx, ny] = [-nx, -ny];
+    return { ...p, nx, ny };
   };
-  const backLen = lineLength(BACK);
-  grow(BACK, backLen * 0.4, backLen + 2, [7, 12], [1.6, 3.8]);
-  // smaller fingers hanging off the underside of the lip
-  grow(FACE, 4, 46, [6, 8], [1.4, 2]);
+  const len = lineLength(BACK);
+  for (let s = len * 0.36; s < len + 2; ) {
+    const k = (s - len * 0.36) / (len * 0.64);
+    const r0 = (1.3 + 3 * k ** 1.4) * between(r, 0.75, 1.15);
+    if (r() > 0.15) {
+      const p = outward(BACK, s);
+      const a = Math.atan2(p.ny, p.nx) - 0.35;
+      const turn = between(r, 0.15, 0.22);
+      finger(foam, p.x - p.nx, p.y - p.ny, a, Math.round(r0 * 6), r0, turn);
+      // big claws fork: a smaller finger peeling off behind the main one
+      if (r0 > 2.6) finger(foam, p.x - p.nx - p.tx * r0, p.y - p.ny - p.ty * r0, a - 0.5, Math.round(r0 * 4), r0 * 0.55, turn * 1.2);
+    }
+    s += r0 * 2.4 + between(r, 1, 5);
+  }
+  // drips under the lip: short fingers pointing down that curl back toward the face
+  for (let s = 5; s < 44; s += between(r, 8, 12)) {
+    const p = outward(FACE, s);
+    const r0 = between(r, 1.4, 2.2);
+    finger(foam, p.x - p.nx, p.y - p.ny, Math.atan2(p.ny, p.nx) + 0.3, Math.round(r0 * 5), r0, -between(r, 0.14, 0.2));
+  }
   return foam;
 }
 
@@ -56,6 +79,10 @@ function waveFoam() {
 export function paintWave(ctx: Ctx) {
   paintPixels(ctx, 0, 0, W, H, (x, y) => {
     if (!waveBody().has(x, y)) return null;
+    // foam lace just under the crest: broken pale lines parallel to the back
+    const b = nearest(BACK, x, y);
+    const lace = b.d - crestThick(b.s, x, y);
+    if (y < 64 && lace > 0 && lace < 10 && Math.floor(lace) % 3 === 1 && hash(Math.floor(b.s / 6), Math.floor(lace / 3)) > 0.55 - lace * 0.02) return lace < 4 ? C.foamShade : C.teal;
     const f = nearest(FACE, x, y);
     if (f.d < 1.5) return C.aqua;
     // stripes: dense and bright near the face, softer and broken deeper in

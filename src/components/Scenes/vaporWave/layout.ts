@@ -10,10 +10,11 @@ export const SKY = ["#d54bb2", "#e05abd", "#ea6ac7", "#f27dd1", "#f891da", "#fca
 /** Sun bands, top to bottom: pink white into warm yellow. */
 export const SUN_RAMP = ["#fff2fb", "#ffdcf0", "#ffc3d2", "#ffbf96", "#ffd98a"] as const;
 
+/** Cloud ramp [shadow, body, lit, rim]: light tops, shaded flat bottoms. */
+export const CLOUD = ["#ee80d0", "#f8a2de", "#ffc6ec", "#ffe6f7"] as const;
+
 export const C = {
   halo: "#ffc0ea",
-  cloud: "#fbb3e6",
-  cloudLit: "#ffcdf1",
   snow: "#f7f1ff",
   snowShade: "#c4b8ee",
   rock: "#3f7fae",

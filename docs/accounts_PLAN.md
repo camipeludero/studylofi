@@ -12,7 +12,7 @@ Everything lives in one browser: ~30 `studylofi.*` localStorage keys (todos, pet
 
 Optional accounts. The app stays local-first and fully usable signed out; signing in adds cloud backup + sync across devices.
 
-- Auth + DB: Supabase (Auth with Google/GitHub sign-in, Postgres with row-level security), `@supabase/supabase-js` in the SPA, no own API code
+- Auth + DB: Supabase (Auth with Google sign-in only, Postgres with row-level security), `@supabase/supabase-js` in the SPA, no own API code
 - DB: one key-value table per user; RLS lets each user read/write only their own rows
 - Client sync engine listens to the existing storage write event, pushes changed synced keys (debounced), pulls on sign-in / focus / reconnect, last-write-wins per key
 - Must stay free: free tiers only, no paid features for users, graceful degradation if a limit is hit (see "Cost: keep it free")
@@ -28,7 +28,7 @@ Key advantage: no widget rewrites. State already flows through `useLocalStorage`
 - Same todos, pets, coins, settings, game progress on every signed-in device
 - Works offline; queued changes upload on reconnect
 - No data loss on first sign-in (explicit choice when both sides have data)
-- Delete account data on request
+- Delete your account and all its data yourself, instantly (no email to the developer)
 - Signed-out experience unchanged
 
 ### Non-Goals
@@ -45,7 +45,7 @@ Key advantage: no widget rewrites. State already flows through `useLocalStorage`
  browser                                   cloud
 ┌─────────────────────────────┐   HTTPS   ┌───────────────────────────┐
 │ widgets ─ useLocalStorage   │           │ Supabase (free tier)      │
-│        └ writeStorage ──┐   │           │  Auth: Google / GitHub    │
+│        └ writeStorage ──┐   │           │  Auth: Google             │
 │  "studylofi:storage" ev │   │ supabase- │  Postgres: user_state     │
 │ sync engine ◄───────────┘   │──js──────►│   RLS: user_id = auth.uid │
 │  queue (localStorage)       │  user JWT │   select / upsert / delete│
@@ -85,13 +85,21 @@ create policy "own rows" on user_state for all
 alter table user_state add constraint small_value check (pg_column_size(value) < 262144);
 create trigger set_updated_at before insert or update on user_state
   for each row execute function moddatetime(updated_at); -- or a tiny plpgsql trigger
+
+-- self-service account deletion: a signed-in user deletes only themselves;
+-- the cascade on user_state.user_id removes their data
+create function public.delete_my_account() returns void
+  language sql security definer set search_path = ''
+  as $$ delete from auth.users where id = auth.uid(); $$;
+revoke all on function public.delete_my_account() from public, anon;
+grant execute on function public.delete_my_account() to authenticated;
 ```
 
 **Data access** (no own API; `supabase-js` with the signed-in user's session, RLS enforces ownership):
 
 - pull: `select key, value, updated_at from user_state`
 - push: `upsert` changed keys (server trigger sets `updated_at = now()`)
-- delete my data: `delete from user_state` (RLS scopes it to the user); account deletion via a small Supabase Edge Function or the dashboard (open question)
+- delete account (automatic, self-service): `supabase.rpc("delete_my_account")` → removes the auth user; `on delete cascade` removes all their `user_state` rows; then sign out + optionally clear this device
 - key whitelist enforced client-side (registry) and by a `check (key in (...))` constraint or a lookup table
 
 **Cost: keep it free** (free tiers as of Nov 2026; recheck before launch, plans change):
@@ -105,7 +113,7 @@ Rules to stay inside it:
 - push at most every ~10 s per device (debounce), and only changed keys
 - cap value size (256 KB) and key count (registry only)
 - images stay on the device (1 GB storage total would not cover many users)
-- prefer Google/GitHub sign-in: Supabase's built-in email sender is heavily rate-limited (custom SMTP would be another service)
+- Google sign-in only: no emails sent by us, so Supabase's rate-limited built-in email sender is never needed
 - if Supabase is unreachable or a limit hits, sync shows "offline" and the desk keeps working locally
 - the app stays free for users: no paid tiers, no ads (Vercel Hobby is non-commercial)
 
@@ -128,7 +136,7 @@ After applying cloud data on first sign-in: reload once, so the two init-only re
 
 **Sign out**: two choices, "sign out (keep this desk here)" and "sign out and clear this device" (shared computers).
 
-**Account UI**: `account.exe` window (Start menu top-level entry) with our own themed buttons ("sign in with Google", "sign in with GitHub") calling `supabase.auth.signInWithOAuth`, sync status, sign-out options, "delete my data". Small cloud icon in the taskbar next to the clock shows sync status.
+**Account UI**: `account.exe` window (Start menu top-level entry) with our own themed "sign in with Google" button calling `supabase.auth.signInWithOAuth({ provider: "google" })`, sync status, sign-out options, and "delete my account" (two-step confirm, then permanent). Small cloud icon in the taskbar next to the clock shows sync status.
 
 **Config**: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (both public by design; RLS protects data). Without them the app runs exactly as today (no account entry), so forks and local dev without secrets still work.
 
@@ -141,7 +149,7 @@ Phase 1 (prep, no behaviour change):
 - `src/sync/keys.ts` (new directory `src/sync/`) -- synced key list + `isSynced(key)`
 
 Phase 2 (backend, Supabase):
-- `supabase/migrations/0001_user_state.sql` (new directory `supabase/`) -- table, RLS policy, size check, updated_at trigger
+- `supabase/migrations/0001_user_state.sql` (new directory `supabase/`) -- table, RLS policy, size check, updated_at trigger, `delete_my_account()`
 - `vite.config.ts` (lines 28-39) -- workbox: don't cache Supabase API calls (runtimeCaching `NetworkOnly` for the Supabase URL)
 - `.env.example` -- the two public env vars
 - `package.json` (lines 18-22) -- add `@supabase/supabase-js` (check current version before install)
@@ -183,11 +191,11 @@ Tests:
 
 ## Open Questions
 
-- [ ] Sign-in methods: Google + GitHub only (recommended, avoids email limits) or also email?
-- [ ] Account deletion: Supabase Edge Function (free tier) or manual via dashboard on request?
 - [ ] Weather place: device-only (current plan) or synced?
 - [ ] Privacy policy page needed once accounts exist; draft one?
 - [ ] Recheck Supabase/Vercel free limits right before launch
+
+Decided (2026-11-27): Google is the only sign-in method (no GitHub, no email); account deletion is automatic and self-service.
 
 ## Implementation Plan
 
@@ -198,10 +206,10 @@ Tests:
 - [ ] Tests for the registry — `src/sync/keys.test.ts`
 
 ### Phase 2: Backend
-- [ ] Create a free Supabase project; enable Google + GitHub providers (needs your accounts)
+- [ ] Create a free Supabase project; enable the Google provider (Google Cloud OAuth client; needs your accounts)
 - [ ] Add `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` in Vercel + `.env.example`
-- [ ] Migration: table, RLS, size check, trigger — `supabase/migrations/0001_user_state.sql`
-- [ ] RLS test — `supabase/tests/user_state.sql`
+- [ ] Migration: table, RLS, size check, trigger, `delete_my_account()` — `supabase/migrations/0001_user_state.sql`
+- [ ] RLS + deletion tests (user A can't touch B; deleting removes the user and their rows) — `supabase/tests/user_state.sql`
 - [ ] Don't cache Supabase calls in the service worker — `vite.config.ts` (lines 28-39)
 
 ### Phase 3: Client auth
@@ -216,7 +224,7 @@ Tests:
 - [ ] First sign-in decision + dialog — `src/sync/firstSignIn.ts`, `src/account/AccountWindow.tsx`
 - [ ] Mount for signed-in users — `src/sync/useSync.ts`, `src/App.tsx` (lines 8-20)
 - [ ] Taskbar status icon — `src/desktop/Taskbar.tsx` (line 48)
-- [ ] Sign out (keep / clear device), delete my data
+- [ ] Sign out (keep / clear device); delete my account (confirm twice, RPC, sign out, offer to clear this device)
 - [ ] Tests — `src/sync/syncEngine.test.ts`, `src/sync/firstSignIn.test.ts`
 
 ### Phase 5: Polish & Testing

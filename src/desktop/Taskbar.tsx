@@ -1,4 +1,5 @@
 import { useState } from "react";
+import SyncIcon from "@/account/SyncIcon";
 import Clock from "./Clock";
 import StartMenu from "./StartMenu";
 import { useWindowManager } from "./WindowManager";
@@ -45,6 +46,7 @@ export default function Taskbar() {
           );
         })}
       </nav>
+      <SyncIcon />
       <Clock />
       <button
         type="button"

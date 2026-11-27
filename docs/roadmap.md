@@ -140,7 +140,9 @@ Target experience (wireframe): a retro desktop. Themed wallpaper or original ani
 - [x] Settings > games: Snake board size / speed / wrapping walls; Block Drop speed / landing outline
 - [x] Spotify link embed in the music window (done with the radio work)
 - [x] Pixel Pet (`pixel_pet.exe`): virtual pet with 4 original sprites (frog, bunny, lop dachshund, ginger cat); food / fun / energy drift in real time (capped while away), feed / play / pet / sleep, blink + bob animations, mood bubbles
-- [~] Frog as a free-roaming desktop pet: dropped; the Pixel Pet window replaces it
+- [x] Pet lives on the desktop: walks along the taskbar, idles, chases its ball, sits on its cushion, eats at its bowl, sleeps in its house; click to cuddle, double-click opens the window; "lives on the desktop" toggle
+- [x] Coins (10 per finished focus session, 2 per task done once, 5 per daily visit) and a shop: food bowl, ball, cushion, plant, little house
+- [x] Growing up: care earns xp; baby → kid → grown, the pet gets bigger
 
 ## Phase 7: more scenes (background art) ✅
 

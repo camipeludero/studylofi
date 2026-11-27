@@ -2,6 +2,7 @@ import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import Pomodoro from "./Pomodoro";
+import { EMPTY_WALLET, WALLET_KEY } from "@/components/Games/pet/wallet";
 import { LENGTHS_KEY } from "./usePomodoro";
 
 describe("<Pomodoro />", () => {
@@ -95,5 +96,17 @@ describe("<Pomodoro /> upgrades", () => {
       vi.advanceTimersByTime(25 * 60_000 + 500);
     });
     expect(shown).toEqual([{ title: "Break time", body: "5 min break. Stretch and drink some water." }]);
+  });
+
+  it("a finished focus session pays the pet 10 coins", () => {
+    vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+    render(<Pomodoro />);
+    act(() => screen.getByLabelText("Start timer").click());
+    act(() => {
+      vi.advanceTimersByTime(25 * 60_000 + 500);
+    });
+    expect(JSON.parse(localStorage.getItem(WALLET_KEY)!).coins).toBe(EMPTY_WALLET.coins + 10);
+    vi.useRealTimers();
   });
 });

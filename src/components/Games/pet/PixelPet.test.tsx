@@ -3,6 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { adopt, PET_KEY } from "./petLogic";
 import PixelPet from "./PixelPet";
+import { ROAM_KEY } from "./DesktopPet";
+import { WALLET_KEY } from "./wallet";
 
 const stored = () => JSON.parse(localStorage.getItem(PET_KEY)!);
 const meter = (name: string) => Number(screen.getByRole("meter", { name }).getAttribute("aria-valuenow"));
@@ -23,7 +25,7 @@ describe("<PixelPet />", () => {
     await user.click(screen.getByRole("button", { name: "adopt" }));
     expect(stored()).toMatchObject({ species: "bunny", name: "clover" });
     expect(screen.getByText("clover")).toBeInTheDocument();
-    expect(screen.getByText("new today")).toBeInTheDocument();
+    expect(screen.getByText(/baby bunny · new today/)).toBeInTheDocument();
   });
 
   it("an empty name uses the suggested one", async () => {
@@ -84,5 +86,25 @@ describe("<PixelPet />", () => {
     localStorage.setItem(PET_KEY, JSON.stringify({ species: "dragon" }));
     render(<PixelPet />);
     expect(screen.getByText("choose your pixel pet")).toBeInTheDocument();
+  });
+
+  it("the shop sells things for coins and remembers them", async () => {
+    localStorage.setItem(PET_KEY, JSON.stringify(adopt("frog", "pickle", Date.now())));
+    localStorage.setItem(WALLET_KEY, JSON.stringify({ coins: 30, owned: [], paid: [] }));
+    render(<PixelPet />);
+    expect(screen.getByLabelText("Coins")).toHaveTextContent("30");
+    await userEvent.click(screen.getByRole("tab", { name: "shop" }));
+    expect(screen.getByRole("button", { name: "Buy little house for 50 coins" })).toBeDisabled();
+    await userEvent.click(screen.getByRole("button", { name: "Buy ball for 15 coins" }));
+    expect(screen.getByLabelText("Coins")).toHaveTextContent("15");
+    expect(screen.getByRole("button", { name: "ball: owned" })).toBeDisabled();
+    expect(JSON.parse(localStorage.getItem(WALLET_KEY)!).owned).toEqual(["ball"]);
+  });
+
+  it("the desktop toggle is remembered", async () => {
+    localStorage.setItem(PET_KEY, JSON.stringify(adopt("frog", "pickle", Date.now())));
+    render(<PixelPet />);
+    await userEvent.click(screen.getByRole("checkbox", { name: "lives on the desktop" }));
+    expect(localStorage.getItem(ROAM_KEY)).toBe("false");
   });
 });

@@ -1,3 +1,4 @@
+import DesktopPet from "@/components/Games/pet/DesktopPet";
 import { useVideo } from "@/components/Player/VideoContext";
 import VideoSurface from "@/components/Player/VideoSurface";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
@@ -35,6 +36,8 @@ export default function Desktop() {
             <DesktopWindow key={w.id} widget={w} floating={floating} />
           ))}
         </main>
+        {/* the pet walks on the taskbar; not on phones, where windows stack */}
+        {floating && <DesktopPet />}
       </div>
       <Taskbar />
     </div>

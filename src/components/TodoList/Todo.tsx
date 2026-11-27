@@ -1,6 +1,7 @@
 import { useState, type KeyboardEvent } from "react";
 import CustomIcon from "../Basic/CustomIcon";
 import { WindowFooter } from "../Basic/Window";
+import { earn, REWARDS } from "@/components/Games/pet/wallet";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import ListTabs from "./ListTabs";
 import { ACTIVE_LIST_KEY, addList, initialLists, LISTS_KEY, removeList, renameList, updateTodos, type TodoListType } from "./lists";
@@ -88,7 +89,10 @@ export default function Todo() {
           ) : (
             <TodoList
               todos={todos}
-              onToggle={(id) => setTodos((prev) => toggleTodo(prev, id))}
+              onToggle={(id) => {
+                if (todos.find((t) => t.id === id)?.completed === false) earn(REWARDS.todo, `todo:${id}`);
+                setTodos((prev) => toggleTodo(prev, id));
+              }}
               onRemove={(id) => setTodos((prev) => removeTodo(prev, id))}
             />
           )}

@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
+import { EMPTY_WALLET, WALLET_KEY } from "@/components/Games/pet/wallet";
 import { LISTS_KEY } from "./lists";
 import Todo, { HIDE_PROGRESS_KEY } from "./Todo";
 
@@ -207,5 +208,14 @@ describe("<Todo />", () => {
       expect(tabs()).toEqual(["today", "later"]);
       expect(screen.getByRole("tab", { name: "later" })).toHaveAttribute("aria-selected", "true");
     });
+  });
+
+  it("finishing a task pays the pet 2 coins, once per task", async () => {
+    render(<Todo />);
+    const box = screen.getByRole("checkbox");
+    await userEvent.click(box);
+    await userEvent.click(box);
+    await userEvent.click(box);
+    expect(JSON.parse(localStorage.getItem(WALLET_KEY)!).coins).toBe(EMPTY_WALLET.coins + 2);
   });
 });

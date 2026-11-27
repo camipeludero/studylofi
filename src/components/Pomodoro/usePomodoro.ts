@@ -1,4 +1,5 @@
 import { useEffect, useReducer, useRef } from "react";
+import { earn, REWARDS } from "@/components/Games/pet/wallet";
 import { formatCountdown } from "@/lib/time";
 import bellSound from "@/sounds/bell.wav";
 import { createInitialState, getTimeLeft, pomodoroReducer, restoreLengths, type Phase } from "./pomodoroReducer";
@@ -40,6 +41,8 @@ export function usePomodoro() {
   // phase ended: bell + system notification
   useEffect(() => {
     if (state.completed === 0) return;
+    // a finished focus session (now on break) pays the pet a few coins
+    if (state.phase === "break") earn(REWARDS.focus);
     bell.current ??= new Audio(bellSound);
     bell.current.currentTime = 0;
     bell.current.play().catch(() => {

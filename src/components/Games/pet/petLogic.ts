@@ -2,10 +2,25 @@ import { SPECIES, type Species } from "./sprites";
 
 /** 0–100 each. Needs drift with real time, also while the app is closed. */
 export type Stats = { full: number; happy: number; energy: number };
-export type Pet = { species: Species; name: string; born: number; at: number; stats: Stats; asleep: boolean };
+/** `xp` grows with care (older saves have none) */
+export type Pet = { species: Species; name: string; born: number; at: number; stats: Stats; asleep: boolean; xp?: number; fedAt?: number };
 export type Mood = "sleeping" | "hungry" | "sleepy" | "sad" | "happy" | "ok";
 
 export const PET_KEY = "studylofi.pet";
+
+export type Stage = "baby" | "kid" | "grown";
+/** xp needed to reach each stage */
+export const STAGES: { stage: Stage; xp: number; scale: number }[] = [
+  { stage: "baby", xp: 0, scale: 0.6 },
+  { stage: "kid", xp: 40, scale: 0.8 },
+  { stage: "grown", xp: 120, scale: 1 },
+];
+export function stageOf(pet: Pet) {
+  const xp = pet.xp ?? 0;
+  const i = STAGES.findLastIndex((s) => xp >= s.xp);
+  const next = STAGES[i + 1];
+  return { ...STAGES[i]!, next: next ? next.xp - xp : null };
+}
 const HOUR = 3_600_000;
 /** change per hour */
 const AWAKE: Stats = { full: -8, happy: -6, energy: -5 };
@@ -43,8 +58,9 @@ export function moodOf(pet: Pet): Mood {
 }
 
 export type Result = { pet: Pet; say: string; bubble?: "heart" | "apple" | "ball" | "moon" };
-const bump = (pet: Pet, change: Partial<Stats>): Pet => ({
+const bump = (pet: Pet, change: Partial<Stats>, xp = 0): Pet => ({
   ...pet,
+  xp: (pet.xp ?? 0) + xp,
   stats: {
     full: clamp(pet.stats.full + (change.full ?? 0)),
     happy: clamp(pet.stats.happy + (change.happy ?? 0)),
@@ -55,18 +71,18 @@ const bump = (pet: Pet, change: Partial<Stats>): Pet => ({
 export function feed(pet: Pet): Result {
   if (pet.asleep) return { pet, say: `${pet.name} is asleep` };
   if (pet.stats.full >= 95) return { pet, say: `${pet.name} is full` };
-  return { pet: bump(pet, { full: 25, happy: 3 }), say: "yum!", bubble: "apple" };
+  return { pet: { ...bump(pet, { full: 25, happy: 3 }, 4), fedAt: pet.at }, say: "yum!", bubble: "apple" };
 }
 
 export function play(pet: Pet): Result {
   if (pet.asleep) return { pet, say: `${pet.name} is asleep` };
   if (pet.stats.energy < 15) return { pet, say: `${pet.name} is too tired to play` };
-  return { pet: bump(pet, { happy: 18, energy: -10, full: -4 }), say: "wheee!", bubble: "ball" };
+  return { pet: bump(pet, { happy: 18, energy: -10, full: -4 }, 6), say: "wheee!", bubble: "ball" };
 }
 
 export function cuddle(pet: Pet): Result {
   if (pet.asleep) return { pet, say: "shh… sweet dreams" };
-  return { pet: bump(pet, { happy: 6 }), say: "♥", bubble: "heart" };
+  return { pet: bump(pet, { happy: 6 }, pet.stats.happy < 100 ? 1 : 0), say: "♥", bubble: "heart" };
 }
 
 export function toggleSleep(pet: Pet): Result {

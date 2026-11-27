@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adopt, catchUp, cuddle, daysOld, feed, isPet, moodOf, play, toggleSleep, type Pet } from "./petLogic";
+import { adopt, catchUp, cuddle, daysOld, feed, isPet, moodOf, play, stageOf, toggleSleep, type Pet } from "./petLogic";
 import { PET_SPRITES, SPECIES } from "./sprites";
 
 const HOUR = 3_600_000;
@@ -80,5 +80,23 @@ describe("pet logic", () => {
       }
       expect(rows.join("")).toContain("e");
     }
+  });
+
+  it("care earns xp; pets grow from baby to kid to grown", () => {
+    let p = withStats(10, 50, 100);
+    expect(stageOf(p)).toMatchObject({ stage: "baby", next: 40 });
+    for (let i = 0; i < 10; i++) p = feed({ ...p, stats: { ...p.stats, full: 10 } }).pet;
+    expect(p.xp).toBe(40);
+    expect(stageOf(p).stage).toBe("kid");
+    expect(stageOf({ ...p, xp: 500 })).toMatchObject({ stage: "grown", next: null });
+  });
+
+  it("cuddles stop giving xp once happiness is full", () => {
+    expect(cuddle(withStats(50, 100, 50)).pet.xp ?? 0).toBe(0);
+    expect(cuddle(withStats(50, 50, 50)).pet.xp).toBe(1);
+  });
+
+  it("feeding records the meal time", () => {
+    expect(feed(withStats(40, 50, 50)).pet.fedAt).toBe(T0);
   });
 });

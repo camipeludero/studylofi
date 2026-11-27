@@ -12,6 +12,19 @@ function read<T>(key: string, fallback: T): T {
   }
 }
 
+/** Read a stored value outside React. */
+export const readStorage = read;
+
+/** Write a stored value outside React; hook instances using `key` update too. */
+export function writeStorage<T>(key: string, value: T) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    window.dispatchEvent(new CustomEvent(SYNC_EVENT, { detail: key }));
+  } catch {
+    // storage full or blocked
+  }
+}
+
 /**
  * useState that is initialised from and persisted to localStorage. Instances sharing a key
  * (e.g. a widget and its Settings section) stay in sync, as do other tabs.

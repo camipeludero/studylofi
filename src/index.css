@@ -187,6 +187,7 @@
   to { transform: translateY(-60%); opacity: 0; }
 }
 .pet-bob { animation: pet-bob 1.2s steps(1) infinite; }
+.pet-walk { animation: pet-bob 0.36s steps(1) infinite; }
 .pet-blink { animation: pet-blink 4.5s steps(1) infinite; opacity: 0; }
 .pet-rise { animation: pet-rise 1.4s ease-out forwards; }
 

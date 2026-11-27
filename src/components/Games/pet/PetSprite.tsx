@@ -33,9 +33,9 @@ export function PixelArt({ sprite, eyesClosed = false, className = "" }: { sprit
 }
 
 /** The pet: bobs while awake and blinks now and then (CSS, so it stops under reduced motion). */
-export default function PetSprite({ sprite, asleep }: { sprite: Sprite; asleep: boolean }) {
+export default function PetSprite({ sprite, asleep, walking = false }: { sprite: Sprite; asleep: boolean; walking?: boolean }) {
   return (
-    <div className={`relative w-full ${asleep ? "" : "pet-bob"}`}>
+    <div className={`relative w-full ${asleep ? "" : walking ? "pet-walk" : "pet-bob"}`}>
       <PixelArt sprite={sprite} eyesClosed={asleep} className="block w-full" />
       {!asleep && <PixelArt sprite={sprite} eyesClosed className="pet-blink absolute inset-0 block w-full" />}
     </div>

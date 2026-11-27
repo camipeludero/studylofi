@@ -1,9 +1,9 @@
 import { layer, px, type Ctx, type Rng } from "../pixel";
 import type { SceneRenderer } from "../SceneCanvas";
 import { createTraffic, paintForeground } from "./foreground";
-import { H, W } from "./layout";
+import { C, H, W } from "./layout";
 import { createSigns } from "./signs";
-import { createClouds, drawBeams, drawHaze, paintSky } from "./sky";
+import { createClouds, createStars, drawBeams, paintHaze, paintSky } from "./sky";
 import { cityPlan, paintRow, type Tower } from "./towers";
 
 /** A tower row on its own layer, with windows that switch on/off and blinking roof beacons. */
@@ -17,7 +17,13 @@ function createRow(r: Rng, towers: readonly Tower[]) {
       if (l) l.on = !l.on;
     }
     for (const l of lights) if (l.on) px(out, l.x, l.y, l.color);
-    for (const [i, b] of blinkers.entries()) if (Math.sin(t * 2.5 + i * 1.7) > 0.4) px(out, b.x, b.y, b.color);
+    // beacons: off, on, on with a small halo
+    for (const [i, b] of blinkers.entries()) {
+      const f = Math.floor(t * 2 + i * 0.7) % 4;
+      if (f === 0) continue;
+      px(out, b.x, b.y, b.color);
+      if (f === 2) for (const [dx, dy] of [[1, 0], [-1, 0], [0, -1]] as const) px(out, b.x + dx, b.y + dy, C.redDim);
+    }
   };
 }
 
@@ -29,20 +35,24 @@ export function startNeonCity(canvas: HTMLCanvasElement, { animate = true } = {}
   const ctx = canvas.getContext("2d")!;
   const sky = layer(W, H);
   const fg = layer(W, H);
+  const haze = layer(W, H);
   paintSky(sky.ctx);
+  paintHaze(haze.ctx);
   paintForeground(fg.ctx);
   const plan = cityPlan();
   const [far, mid, near] = [plan.far, plan.mid, plan.near].map((row) => createRow(plan.r, row));
+  const stars = createStars();
   const clouds = createClouds();
   const signs = createSigns();
   const traffic = createTraffic();
 
   const frame = (t: number, dt: number) => {
     ctx.drawImage(sky.canvas, 0, 0);
+    stars(ctx, t);
     clouds(ctx, t);
     drawBeams(ctx, t);
     far!(ctx, t, dt);
-    drawHaze(ctx);
+    ctx.drawImage(haze.canvas, 0, 0);
     mid!(ctx, t, dt);
     traffic(ctx, dt);
     near!(ctx, t, dt);

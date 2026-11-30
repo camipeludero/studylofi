@@ -9,7 +9,9 @@ Phones get their own layout: a home screen of live widget tiles (D1 in the mocku
 - Apps open full screen with a title bar (back ◀); browser/Android back goes home
 - Every theme restyles the phone too: tiles and app bars use the existing theme hooks (`.win`, `.bevel-btn`, `.field`, tokens), not new colors
 - Home background: the theme's pattern (dots, grid, stars…), not the animated scene, so tiles stay readable
-- Rearranging/hiding tiles and a second home page: later
+- Home is editable: "edit widgets" → drag (or arrow keys) to move, ✕ to hide, + to add back; layout synced (`studylofi.phone.home`)
+- On phones each app keeps its own settings behind ⚙ (music, clock, habits, weather, games, video); the phone's Settings app holds only global ones (themes, scene, fonts)
+- Second home page: later
 
 ## 1. Shared state first
 - [x] Lift the pomodoro into a `PomodoroProvider` (one timer for the window, the focus tile and the tab title) — `src/components/Pomodoro/PomodoroContext.tsx` (+ tests: a second consumer sees the same countdown; keeps running when the window closes)
@@ -26,7 +28,10 @@ Phones get their own layout: a home screen of live widget tiles (D1 in the mocku
 - [x] `DateWeatherTile`: week strip (Monday first), date, temp + condition from `WeatherContext`; tap → weather app
 - [x] `QuoteTile`: daily quote (`dailyIndex`); tap → quotes
 - [x] `ClockTile`: big clock, respects 12/24h; tap → clock
-- [x] `RadioTile`: play/pause current station via `RadioContext`; long label = station; tap name → radio app
+- [x] `RadioTile`: retro CD player (`radio.exe` title bar, mood art, mood + station dropdowns, volume, ◀◀ ▶ ❚❚ ▶▶)
+- [x] `ImagesTile`: your pictures in an `image.jpg` frame, ◀ ▶ to flip
+- [x] Edit mode: move (drag / keys), hide, add back — `homeLayout.ts` (+ test), `EditableTile.tsx`
+- [x] Per-app settings behind ⚙ — `AppScreen.tsx`, `Settings/sections.tsx`
 - [x] `FocusTile`: countdown, phase, focused task, start/pause from the shared pomodoro
 - [x] `HabitsTile`: today's habits, tick from home (same `tick()` + coins); tap title → habits app
 - [x] `TimeLeftTile`: week + year progress bars (pure helper + test)
@@ -51,6 +56,6 @@ Phones get their own layout: a home screen of live widget tiles (D1 in the mocku
 - [x] Time-left helper
 
 ## Later
-- [ ] Rearrange / hide tiles, second home page (D3)
+- [ ] Second home page (D3)
 - [ ] Dock with favorite apps
 - [ ] PWA polish for phones (theme-color per theme, splash)

@@ -3,7 +3,6 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App, { PHONE_QUERY } from "@/App";
 import { HABITS_KEY } from "@/components/Habits/habitLogic";
-import { OPEN_SECTIONS_KEY } from "@/components/Settings/Settings";
 import { THEME_KEY } from "@/settings/themes";
 
 vi.mock("@/components/Player/youtube", () => ({ loadYouTubeApi: () => new Promise(() => {}) }));
@@ -83,14 +82,40 @@ describe("phone layout", () => {
     expect(within(screen.getByRole("region", { name: "pomodoro.exe" })).getByLabelText("Pause timer")).toBeInTheDocument();
   });
 
-  it("an app that opens another window navigates instead (habits → settings)", async () => {
+  it("apps keep their own settings behind ⚙; habits' edit opens them", async () => {
     seedHabit();
     setPhone(true);
     render(<App />);
     await userEvent.click(screen.getByRole("button", { name: "Open habits" }));
     await userEvent.click(screen.getByRole("button", { name: "edit" }));
-    expect(screen.getByRole("region", { name: "settings.exe" })).toBeInTheDocument();
-    expect(JSON.parse(localStorage.getItem(OPEN_SECTIONS_KEY)!)).toContain("habits");
+    const app = screen.getByRole("region", { name: "habits.exe" });
+    expect(within(app).getByLabelText("Add a habit")).toBeInTheDocument();
+    await userEvent.click(within(app).getByRole("button", { name: "done" }));
+    expect(within(app).getByText("drink water")).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Back to home" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Open clock" }));
+    await userEvent.click(screen.getByRole("button", { name: "clock settings" }));
+    expect(screen.getByRole("region", { name: "clock.exe" })).toHaveTextContent(/24/);
+  });
+
+  it("the phone's Settings app keeps only what isn't in an app (themes, fonts…)", async () => {
+    setPhone(true);
+    render(<App />);
+    await userEvent.click(screen.getByRole("button", { name: "Open Settings" }));
+    const settings = screen.getByRole("region", { name: "settings.exe" });
+    expect(within(settings).getByText("themes", { selector: "summary" })).toBeInTheDocument();
+    expect(within(settings).getByText("fonts", { selector: "summary" })).toBeInTheDocument();
+    for (const moved of ["music", "clock", "habits", "weather", "games", "video"]) {
+      expect(within(settings).queryByText(moved, { selector: "summary" })).not.toBeInTheDocument();
+    }
+  });
+
+  it("other window openers navigate on phones", async () => {
+    setPhone(true);
+    render(<App />);
+    await userEvent.click(screen.getByRole("button", { name: "Open Settings" }));
+    expect(history.state).toEqual({ app: "settings" });
   });
 
   it("the games folder lists the games and opens one", async () => {

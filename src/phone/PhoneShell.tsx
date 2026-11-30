@@ -2,6 +2,7 @@ import { WindowManagerContext } from "@/desktop/windowManager.context";
 import { useWindowManager } from "@/desktop/WindowManager";
 import type { WindowsAction } from "@/desktop/windowsReducer";
 import { WIDGETS } from "@/desktop/widgets";
+import { appSettings } from "@/components/Settings/sections";
 import AppScreen from "./AppScreen";
 import GamesFolder from "./GamesFolder";
 import Home from "./Home";
@@ -29,7 +30,7 @@ export default function PhoneShell() {
             <GamesFolder onOpen={open} />
           </AppScreen>
         ) : widget ? (
-          <AppScreen title={widget.title} onBack={back}>
+          <AppScreen key={widget.id} title={widget.title} onBack={back} settings={appSettings(widget.id)}>
             <widget.Component />
           </AppScreen>
         ) : (

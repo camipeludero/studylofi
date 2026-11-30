@@ -6,6 +6,7 @@ import { WeatherProvider } from "./components/Weather/WeatherContext";
 import Desktop from "./desktop/Desktop";
 import { WindowManagerProvider } from "./desktop/WindowManager";
 import { useMediaQuery } from "./hooks/useMediaQuery";
+import { PhoneContext } from "./phone/phone.context";
 import PhoneShell from "./phone/PhoneShell";
 import { AppearanceProvider } from "./settings/AppearanceContext";
 
@@ -22,7 +23,7 @@ export default function App() {
             <RadioProvider>
               <WeatherProvider>
                 <PomodoroProvider>
-                  {phone ? <PhoneShell /> : <Desktop />}
+                  <PhoneContext value={phone}>{phone ? <PhoneShell /> : <Desktop />}</PhoneContext>
                 </PomodoroProvider>
               </WeatherProvider>
             </RadioProvider>

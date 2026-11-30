@@ -1,5 +1,6 @@
 import { use } from "react";
 import { WindowManagerContext } from "@/desktop/windowManager.context";
+import { AppSettingsContext } from "@/phone/phone.context";
 import { readStorage, writeStorage } from "@/hooks/useLocalStorage";
 import { useNow } from "@/hooks/useNow";
 import { dayKey } from "@/lib/days";
@@ -16,6 +17,7 @@ export default function Habits() {
   const today = dayKey(useNow(60_000));
   const [habits, update] = useHabits();
   const wm = use(WindowManagerContext);
+  const openAppSettings = use(AppSettingsContext);
 
   const active = visible(habits).filter((h) => !h.archived);
   const dueToday = active.filter((h) => isDue(h, today));
@@ -29,6 +31,7 @@ export default function Habits() {
   };
 
   const editInSettings = () => {
+    if (openAppSettings) return openAppSettings();
     const open = readStorage<string[]>(OPEN_SECTIONS_KEY, []);
     writeStorage(OPEN_SECTIONS_KEY, [...new Set([...open, "habits"])]);
     wm?.dispatch({ type: "open", id: "settings" });

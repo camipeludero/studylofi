@@ -80,8 +80,13 @@ describe("habit edits", () => {
 
   it("moves among visible habits", () => {
     const hs = [habit({ id: "a", order: 0 }), habit({ id: "gone", order: 1, deleted: true }), habit({ id: "b", order: 2 })];
-    expect(visible(moveHabit(hs, "b", -1, 5)).map((h) => h.id)).toEqual(["b", "a"]);
-    expect(moveHabit(hs, "a", -1, 5)).toBe(hs);
+    expect(visible(moveHabit(hs, "b", 0, 5)).map((h) => h.id)).toEqual(["b", "a"]);
+    expect(moveHabit(hs, "a", 0, 5)).toBe(hs);
+    const three = [habit({ id: "a", order: 0 }), habit({ id: "b", order: 1 }), habit({ id: "c", order: 2 })];
+    const moved = moveHabit(three, "a", 9, 5);
+    expect(visible(moved).map((h) => h.id)).toEqual(["b", "c", "a"]);
+    expect(moved.every((h) => h.t === 5)).toBe(true);
+    expect(moveHabit(three, "c", 1, 5).find((h) => h.id === "a")!.t).toBe(1); // didn't move
   });
 });
 

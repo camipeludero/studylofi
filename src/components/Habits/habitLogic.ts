@@ -85,16 +85,19 @@ export const archiveHabit = (habits: Habit[], id: string, archived: boolean, now
 export const removeHabit = (habits: Habit[], id: string, now: number) =>
   edit(habits, id, now, { deleted: true, ticks: {} });
 
-/** Swap with the neighbour one step up (-1) or down (+1) among visible habits. */
-export function moveHabit(habits: Habit[], id: string, step: -1 | 1, now: number): Habit[] {
+/** Move to position `to` among visible habits; only habits whose place changed get a new edit time. */
+export function moveHabit(habits: Habit[], id: string, to: number, now: number): Habit[] {
   const list = visible(habits);
-  const i = list.findIndex((h) => h.id === id);
-  const other = list[i + step];
-  if (i < 0 || !other) return habits;
-  const a = list[i]!;
-  return habits.map((h) =>
-    h.id === a.id ? { ...h, order: other.order, t: now } : h.id === other.id ? { ...h, order: a.order, t: now } : h,
-  );
+  const from = list.findIndex((h) => h.id === id);
+  const target = Math.max(0, Math.min(list.length - 1, to));
+  if (from < 0 || target === from) return habits;
+  const ids = list.map((h) => h.id).filter((x) => x !== id);
+  ids.splice(target, 0, id);
+  const order = new Map(ids.map((x, i) => [x, i]));
+  return habits.map((h) => {
+    const o = order.get(h.id);
+    return o === undefined || o === h.order ? h : { ...h, order: o, t: now };
+  });
 }
 
 /** On one of its weekdays (ignores the start day). */

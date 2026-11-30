@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_WALLET, REWARDS, WALLET_KEY } from "@/components/Games/pet/wallet";
@@ -118,7 +118,9 @@ describe("<HabitSettings />", () => {
     expect(stored()[0]!.days).toEqual([0, 2, 3, 4, 5, 6]);
     expect(within(screen.getByRole("list", { name: "Not today" })).getByText("tea")).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: 'Move "read" up' }));
+    // keyboard on the grip (drag and drop is covered below)
+    screen.getByRole("button", { name: 'Reorder "read" (drag, or arrow keys)' }).focus();
+    await userEvent.keyboard("{ArrowUp}");
     expect(within(screen.getByRole("list", { name: "Habits" })).getAllByRole("textbox")[0]).toHaveValue("read");
 
     const item = (n: string) => screen.getByLabelText(`Name of "${n}"`).closest("li")!;
@@ -135,6 +137,25 @@ describe("<HabitSettings />", () => {
     render(<HabitSettings />);
     await userEvent.click(screen.getByRole("button", { name: "+ drink water" }));
     expect(stored()[0]).toMatchObject({ name: "drink water", start: "2026-11-30" });
+  });
+
+  it("reorders by dragging a habit onto another", () => {
+    seed({ name: "a" }, { name: "b" }, { name: "c" });
+    render(<HabitSettings />);
+    const data = new Map<string, string>();
+    const dataTransfer = {
+      setData: (k: string, v: string) => data.set(k, v),
+      getData: (k: string) => data.get(k) ?? "",
+      get types() {
+        return [...data.keys()];
+      },
+      effectAllowed: "",
+    };
+    fireEvent.dragStart(screen.getByRole("button", { name: 'Reorder "c" (drag, or arrow keys)' }), { dataTransfer });
+    const target = screen.getByLabelText('Name of "a"').closest("li")!;
+    fireEvent.dragOver(target, { dataTransfer });
+    fireEvent.drop(target, { dataTransfer });
+    expect(within(screen.getByRole("list", { name: "Habits" })).getAllByRole("textbox").map((i) => (i as HTMLInputElement).value)).toEqual(["c", "a", "b"]);
   });
 
   it("adds a habit", async () => {

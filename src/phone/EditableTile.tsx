@@ -1,11 +1,13 @@
 import type { KeyboardEvent, PointerEvent, ReactNode } from "react";
-import type { TileId } from "./homeLayout";
+import type { TileId, TileSize } from "./homeLayout";
 
 type Props = {
   id: TileId;
   label: string;
   index: number;
-  wide: boolean;
+  size: TileSize;
+  /** null when the tile has only one size */
+  onResize: (() => void) | null;
   editing: boolean;
   dragging: boolean;
   onDragStart: (id: TileId) => void;
@@ -16,9 +18,9 @@ type Props = {
   children: ReactNode;
 };
 
-/** A tile in the home grid. While editing: drag (touch or mouse) or arrow keys to move, ✕ to hide. */
+/** A tile in the home grid. While editing: drag (touch or mouse) or arrow keys to move, ⤡ to resize, ✕ to hide. */
 export default function EditableTile(props: Props) {
-  const { id, label, index, wide, editing, dragging, children } = props;
+  const { id, label, index, size, editing, dragging, children } = props;
 
   const down = (e: PointerEvent<HTMLButtonElement>) => {
     e.currentTarget.setPointerCapture?.(e.pointerId);
@@ -37,7 +39,7 @@ export default function EditableTile(props: Props) {
   };
 
   return (
-    <div data-tile={id} className={`relative ${wide ? "col-span-2" : ""} ${editing ? "tile-wiggle" : ""} ${dragging ? "z-30 scale-[1.03] opacity-80" : ""}`}>
+    <div data-tile={id} className={`relative ${size === "small" ? "" : "col-span-2"} ${editing ? "tile-wiggle" : ""} ${dragging ? "z-30 scale-[1.03] opacity-80" : ""}`}>
       {children}
       {editing && (
         <>
@@ -59,6 +61,16 @@ export default function EditableTile(props: Props) {
           >
             ✕
           </button>
+          {props.onResize && (
+            <button
+              type="button"
+              aria-label={`Resize ${label} (now ${size})`}
+              onClick={props.onResize}
+              className="bevel-btn absolute -right-2 -bottom-2 z-30 flex size-7 items-center justify-center rounded-full border-2 border-border bg-surface text-xs text-ink"
+            >
+              ⤡
+            </button>
+          )}
         </>
       )}
     </div>

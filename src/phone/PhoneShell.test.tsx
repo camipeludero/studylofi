@@ -174,6 +174,20 @@ describe("phone layout", () => {
       expect(order().indexOf("pet")).toBe(2);
     });
 
+    it("resizes a widget through the sizes it supports; saved with the layout", async () => {
+      setPhone(true);
+      render(<App />);
+      await userEvent.click(screen.getByRole("button", { name: "edit widgets" }));
+      await userEvent.click(screen.getByRole("button", { name: "Resize radio (now wide)" }));
+      const radio = screen.getByRole("region", { name: "radio" });
+      expect(within(radio).queryByRole("combobox", { name: "Mood" })).not.toBeInTheDocument();
+      expect(within(radio).getByRole("button", { name: "Play" })).toBeInTheDocument();
+      expect(JSON.parse(localStorage.getItem(HOME_KEY)!).sizes).toEqual({ radio: "small" });
+
+      await userEvent.click(screen.getByRole("button", { name: "Resize images (now small)" }));
+      expect(screen.getByRole("button", { name: "Resize images (now wide)" })).toBeInTheDocument();
+    });
+
     it("tiles don't open apps while editing", async () => {
       setPhone(true);
       render(<App />);

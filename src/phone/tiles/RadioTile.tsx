@@ -1,13 +1,14 @@
 import MaskIcon from "@/components/Basic/MaskIcon";
 import { useRadio } from "@/components/Radio/RadioContext";
 import { MOODS, type MoodId } from "@/components/Radio/stations";
+import type { TileSize } from "../homeLayout";
 import Tile from "./Tile";
 
 const FIELD = "field min-w-0 flex-1 truncate border-2 border-border bg-surface px-1 py-0.5 text-[0.7rem] text-ink";
 const KEY = "bevel-btn flex h-7 flex-1 items-center justify-center rounded-[2px] border-2 border-border bg-surface text-[0.65rem] text-ink disabled:opacity-40";
 
-/** The radio as a little retro CD player: mood, station, volume, transport. */
-export default function RadioTile({ onOpen }: { onOpen: () => void }) {
+/** The radio as a little retro CD player: mood, station, volume, transport (small: just station + transport). */
+export default function RadioTile({ size, onOpen }: { size: TileSize; onOpen: () => void }) {
   const r = useRadio();
   const on = r.status === "playing" || r.status === "loading";
   const mood = MOODS.find((m) => m.id === r.moodId);
@@ -17,6 +18,31 @@ export default function RadioTile({ onOpen }: { onOpen: () => void }) {
     ...(r.spotify ? [{ id: "spotify" as const, label: "spotify" }] : []),
   ];
   const status = r.status === "loading" ? "tuning in…" : r.status === "error" ? (r.error ?? "can't play this one") : r.status;
+
+  if (size === "small") {
+    return (
+      <Tile label="radio" windowTitle="radio.exe" onOpen={onOpen} className="h-28 gap-1 p-2">
+        <div className="flex items-center gap-1.5">
+          {mood ? <MaskIcon src={mood.icon} className={`size-7 shrink-0 text-primary ${on ? "pet-bob" : ""}`} /> : <span>♪</span>}
+          <div className="flex min-w-0 flex-col leading-tight">
+            <span className="truncate text-xs font-bold">{r.station.name}</span>
+            <span className="text-[0.6rem] opacity-80">{status}</span>
+          </div>
+        </div>
+        <div className="mt-auto flex gap-1">
+          <button type="button" aria-label="Previous station" className={KEY} onClick={r.prev}>
+            ◀◀
+          </button>
+          <button type="button" aria-label={on ? "Pause" : "Play"} className={KEY} onClick={r.togglePlay}>
+            {on ? "❚❚" : "▶"}
+          </button>
+          <button type="button" aria-label="Next station" className={KEY} onClick={r.next}>
+            ▶▶
+          </button>
+        </div>
+      </Tile>
+    );
+  }
 
   return (
     <Tile label="radio" windowTitle="radio.exe" onOpen={onOpen} className="flex-row gap-2 p-2">

@@ -5,7 +5,20 @@ import type { WidgetId } from "@/desktop/windowsReducer";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import AppIcon from "./AppIcon";
 import EditableTile from "./EditableTile";
-import { addTile, cleanLayout, DEFAULT_LAYOUT, hiddenTiles, HOME_KEY, moveTile, removeTile, type HomeLayout, type TileId } from "./homeLayout";
+import {
+  addTile,
+  cleanLayout,
+  cycleSize,
+  DEFAULT_LAYOUT,
+  hiddenTiles,
+  HOME_KEY,
+  moveTile,
+  removeTile,
+  sizeOf,
+  TILE_SIZES,
+  type HomeLayout,
+  type TileId,
+} from "./homeLayout";
 import { TILE_DEFS } from "./HomeTiles";
 import type { Route } from "./usePhoneRoute";
 
@@ -26,14 +39,15 @@ export default function Home({ onOpen }: { onOpen: (route: Exclude<Route, null>)
   return (
     <main className="flex min-h-full flex-col gap-2.5 px-3.5 pt-4 pb-6">
       <h1 className="sr-only">studylofi</h1>
-      <div className="grid grid-cols-2 gap-2.5" aria-label="Widgets" role="group">
+      <div className="grid grid-flow-row-dense grid-cols-2 gap-2.5" aria-label="Widgets" role="group">
         {layout.tiles.map((id, i) => (
           <EditableTile
             key={id}
             id={id}
             label={TILE_DEFS[id].label}
             index={i}
-            wide={TILE_DEFS[id].wide ?? false}
+            size={sizeOf(layout, id)}
+            onResize={TILE_SIZES[id].length > 1 ? () => update((l) => cycleSize(l, id)) : null}
             editing={editing}
             dragging={dragging === id}
             onDragStart={setDragging}
@@ -42,7 +56,7 @@ export default function Home({ onOpen }: { onOpen: (route: Exclude<Route, null>)
             onMove={(tile, to) => update((l) => moveTile(l, tile, to))}
             onRemove={(tile) => update((l) => removeTile(l, tile))}
           >
-            {TILE_DEFS[id].render(onOpen)}
+            {TILE_DEFS[id].render(onOpen, sizeOf(layout, id))}
           </EditableTile>
         ))}
       </div>

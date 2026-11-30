@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { addHabit, archiveHabit, moveHabit, removeHabit, renameHabit, setDays, visible, type Habit } from "../Habits/habitLogic";
-import { useHabits } from "../Habits/habitsStore";
+import { SUGGESTIONS, useHabits } from "../Habits/habitsStore";
 import { dayKey } from "@/lib/days";
 
 const BTN = "bevel-btn border-2 border-primary bg-surface px-1.5 py-0.5 text-xs text-ink disabled:opacity-40";
@@ -85,10 +85,25 @@ export default function HabitSettings() {
   const [habits, update] = useHabits();
   const [draft, setDraft] = useState("");
   const list = visible(habits);
+  const add = (name: string) => {
+    update((hs) => addHabit(hs, name, crypto.randomUUID(), dayKey(new Date()), Date.now()));
+    setDraft("");
+  };
 
   return (
     <div className="flex flex-col gap-2">
-      {list.length === 0 && <p className="text-xs opacity-70">No habits yet.</p>}
+      {list.length === 0 && (
+        <div className="flex flex-col gap-1">
+          <p className="text-xs opacity-70">No habits yet. Pick one to start, or add your own:</p>
+          <div className="flex flex-wrap gap-1">
+            {SUGGESTIONS.map((name) => (
+              <button key={name} type="button" className={BTN} onClick={() => add(name)}>
+                + {name}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <ul className="flex flex-col gap-2" aria-label="Habits">
         {list.map((h, i) => (
           <HabitEditor key={h.id} habit={h} first={i === 0} last={i === list.length - 1} update={update} />
@@ -98,8 +113,7 @@ export default function HabitSettings() {
         className="flex gap-1"
         onSubmit={(e) => {
           e.preventDefault();
-          update((hs) => addHabit(hs, draft, crypto.randomUUID(), dayKey(new Date()), Date.now()));
-          setDraft("");
+          add(draft);
         }}
       >
         <input

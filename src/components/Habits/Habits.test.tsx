@@ -22,19 +22,19 @@ const seed = (...habits: Partial<Habit>[]) =>
   );
 
 describe("<Habits />", () => {
-  it("suggests habits when empty and adds one in a click", async () => {
+  it("points to Settings when empty; no add field in the window", () => {
     render(<Habits />);
     expect(screen.getByText("No habits yet")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "+ drink water" }));
-    expect(screen.getByText("drink water")).toBeInTheDocument();
-    expect(stored()[0]).toMatchObject({ name: "drink water", start: "2026-11-30" });
+    expect(screen.getByText("Add them in Settings > habits")).toBeInTheDocument();
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
   });
 
-  it("adds a habit from the field", async () => {
+  it("shows today's progress below the habits", () => {
+    seed({ name: "water", ticks: { "2026-11-30": { done: true, t: 1 } } }, { name: "read" });
     render(<Habits />);
-    await userEvent.type(screen.getByLabelText("New habit"), "journal{Enter}");
-    expect(screen.getByText("journal")).toBeInTheDocument();
-    expect(screen.getByLabelText("New habit")).toHaveValue("");
+    const bar = screen.getByRole("progressbar", { name: "Habits done today" });
+    expect(bar).toHaveAttribute("aria-valuenow", "1");
+    expect(screen.getByRole("list", { name: "Today" }).compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("ticks today, pays coins once, and a bonus when all are done", async () => {
@@ -55,18 +55,30 @@ describe("<Habits />", () => {
     expect(stored()[1]!.ticks["2026-11-30"]).toMatchObject({ done: true });
   });
 
-  it("fixes a past day up to 6 days back and shows the streak", async () => {
-    seed({ name: "water", ticks: { "2026-11-28": { done: true, t: 1 } } });
+  it("shows this week Monday first; fixes past days, not future ones; shows the streak", async () => {
+    vi.setSystemTime(new Date(2026, 11, 3, 12)); // Thursday
+    seed({ name: "water", ticks: { "2026-12-01": { done: true, t: 1 } } });
     render(<Habits />);
-    const week = screen.getByRole("group", { name: "water, last 7 days" });
+    const week = screen.getByRole("group", { name: "water, this week" });
     const days = within(week).getAllByRole("button");
-    expect(days).toHaveLength(7);
-    expect(days[0]).toHaveAccessibleName("Tue 11-24");
+    expect(days.map((d) => d.textContent)).toEqual(["M", "T", "W", "T", "F", "S", "S"]);
+    expect(days[0]).toHaveAccessibleName("Mon 11-30");
     expect(days[0]).toBeEnabled();
+    expect(days[4]).toBeDisabled(); // Friday, still ahead
 
-    await userEvent.click(within(week).getByRole("button", { name: "Sun 11-29" }));
-    expect(within(week).getByRole("button", { name: "Sun 11-29" })).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(within(week).getByRole("button", { name: "Wed 12-02" }));
+    expect(within(week).getByRole("button", { name: "Wed 12-02" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByText("2d streak")).toBeInTheDocument();
+  });
+
+  it("a habit added today can log earlier days this week", async () => {
+    vi.setSystemTime(new Date(2026, 11, 3, 12)); // Thursday
+    seed({ name: "steps", start: "2026-12-03" });
+    render(<Habits />);
+    const monday = within(screen.getByRole("group", { name: "steps, this week" })).getByRole("button", { name: "Mon 11-30" });
+    expect(monday).toBeEnabled();
+    await userEvent.click(monday);
+    expect(stored()[0]!.start).toBe("2026-11-30");
   });
 
   it("habits not due today sit apart, without a checkbox", () => {
@@ -117,6 +129,12 @@ describe("<HabitSettings />", () => {
     await userEvent.click(within(item("read")).getByRole("button", { name: "sure? click to delete" }));
     expect(screen.queryByLabelText('Name of "read"')).not.toBeInTheDocument();
     expect(stored().find((h) => h.name === "read")!.deleted).toBe(true);
+  });
+
+  it("suggests habits when empty and adds one in a click", async () => {
+    render(<HabitSettings />);
+    await userEvent.click(screen.getByRole("button", { name: "+ drink water" }));
+    expect(stored()[0]).toMatchObject({ name: "drink water", start: "2026-11-30" });
   });
 
   it("adds a habit", async () => {

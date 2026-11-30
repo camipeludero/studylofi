@@ -23,6 +23,7 @@ Target experience (wireframe): a retro desktop. Themed wallpaper or original ani
 | Clock | taskbar clock + tool toggle | done (widget + 12/24h) |
 | Soundboard (ref) | ambient mixer with per-sound volume | dropped |
 | Spotify playlist (ref) | paste playlist URL, track list | done as an optional Spotify link (official embed) |
+| Habit tracker | (new) | done: `habits.exe` + Settings > habits |
 | Games | minesweeper-style reference | done: Bee Sweeper, Pixel Paint, Snake, Block Drop |
 | Pixel icons + mascots | pixel icon set, frog mascots | icons done (Figma + pixelarticons + own); mascots live in Pixel Pet |
 
@@ -61,6 +62,7 @@ Target experience (wireframe): a retro desktop. Themed wallpaper or original ani
 - [x] Pets: accessories to wear, rug and lamp, drag things on the floor, cheer when focus ends, capybara
 - [x] Games: Sudoku, Double Up; Sketch (free-hand paint) widget
 - [x] Maximized windows fit the screen and stay on top
+- [x] Habit tracker (`habits.exe`): daily or weekday habits, streaks, last-7-days fixes, edited in Settings > habits, ticks merge across devices, coins; see `docs/habits_PLAN.md`
 
 ## Phase 1: desktop foundation ✅
 

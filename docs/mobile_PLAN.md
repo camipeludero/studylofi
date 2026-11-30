@@ -8,10 +8,11 @@ Phones get their own layout: a home screen of live widget tiles (D1 in the mocku
 - Home (D1): date + weather, quote, clock, radio play, focus, habits, time-left bars + pet; app icons for the rest
 - Apps open full screen with a title bar (back ◀); browser/Android back goes home
 - Every theme restyles the phone too: tiles and app bars use the existing theme hooks (`.win`, `.bevel-btn`, `.field`, tokens), not new colors
+- Home background: the theme's pattern (dots, grid, stars…), not the animated scene, so tiles stay readable
 - Rearranging/hiding tiles and a second home page: later
 
 ## 1. Shared state first
-- [ ] Lift the pomodoro into a `PomodoroProvider` (one timer for the window, the focus tile and the tab title) — `src/components/Pomodoro/` (+ tests: window and a second consumer see the same countdown)
+- [x] Lift the pomodoro into a `PomodoroProvider` (one timer for the window, the focus tile and the tab title) — `src/components/Pomodoro/PomodoroContext.tsx` (+ tests: a second consumer sees the same countdown; keeps running when the window closes)
 - [ ] Check other widget state that lives inside a window (radio already in context; weather in context; pets/habits/todos via storage hooks)
 
 ## 2. Shell switch — `src/phone/`
@@ -29,7 +30,7 @@ Phones get their own layout: a home screen of live widget tiles (D1 in the mocku
 - [ ] `FocusTile`: countdown, phase, focused task, start/pause from the shared pomodoro
 - [ ] `HabitsTile`: today's habits, tick from home (same `tick()` + coins); tap title → habits app
 - [ ] `TimeLeftTile`: week + year progress bars (pure helper + test)
-- [ ] `PetTile`: active pet sprite + mood; tap → pet app
+- [ ] `PetTile`: active pet sprite + status bars (food / fun / energy) + mood; tap → pet app
 - [ ] App icon grid: every widget not covered by a tile (todo, notes, sketch, images, video, games, pet, settings, about/account), from `WIDGETS`
 
 ## 4. Apps full screen — `src/phone/AppScreen.tsx`
@@ -39,7 +40,7 @@ Phones get their own layout: a home screen of live widget tiles (D1 in the mocku
 - [ ] Games submenu → games app with a list of games
 
 ## 5. Pet on phone
-- [ ] No roaming desktop pet; pet lives in its tile and app; focus-done cheer shows on the tile
+- [ ] No roaming desktop pet; pet lives in its tile (with status bars) and app; focus-done cheer shows on the tile
 
 ## 6. Tests
 - [ ] Shell picks phone vs desktop by width

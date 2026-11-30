@@ -12,6 +12,8 @@ export const SYNCED_KEYS = [
   "studylofi.todo.focus",
   // notes
   "studylofi.notes",
+  // habits
+  "studylofi.habits",
   // pets
   "studylofi.pets",
   "studylofi.pet.wallet",

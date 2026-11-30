@@ -62,7 +62,7 @@ Target experience (wireframe): a retro desktop. Themed wallpaper or original ani
 - [x] Pets: accessories to wear, rug and lamp, drag things on the floor, cheer when focus ends, capybara
 - [x] Games: Sudoku, Double Up; Sketch (free-hand paint) widget
 - [x] Maximized windows fit the screen and stay on top
-- [x] Habit tracker (`habits.exe`): daily or weekday habits, streaks, last-7-days fixes, edited in Settings > habits, ticks merge across devices, coins; see `docs/habits_PLAN.md`
+- [x] Habit tracker (`habits.exe`): daily or weekday habits, streaks, this-week view (Monday first), edited in Settings > habits, ticks merge across devices, coins; see `docs/habits_PLAN.md`
 
 ## Phase 1: desktop foundation ✅
 

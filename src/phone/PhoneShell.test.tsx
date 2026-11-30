@@ -1,9 +1,11 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App, { PHONE_QUERY } from "@/App";
 import { HABITS_KEY } from "@/components/Habits/habitLogic";
+import { MOOD_KEY } from "@/components/Radio/RadioContext";
 import { THEME_KEY } from "@/settings/themes";
+import { HOME_KEY } from "./homeLayout";
 
 vi.mock("@/components/Player/youtube", () => ({ loadYouTubeApi: () => new Promise(() => {}) }));
 
@@ -39,7 +41,7 @@ describe("phone layout", () => {
   it("phones get the home screen: tiles and app icons, no taskbar", () => {
     setPhone(true);
     render(<App />);
-    for (const tile of ["weather", "quote", "clock", "radio", "focus", "habits", "time left", "pet"]) {
+    for (const tile of ["weather", "quote", "clock", "radio", "focus", "habits", "images", "time left", "pet"]) {
       expect(screen.getByRole("region", { name: tile })).toBeInTheDocument();
     }
     const apps = screen.getByRole("navigation", { name: "Apps" });
@@ -131,5 +133,69 @@ describe("phone layout", () => {
     setPhone(true);
     render(<App />);
     expect(document.documentElement.dataset.theme).toBe("midnight");
+  });
+
+  describe("editing home", () => {
+    const order = () => within(screen.getByRole("group", { name: "Widgets" })).getAllByRole("region").map((r) => r.getAttribute("aria-label"));
+
+    it("hides a widget and adds it back; the layout is saved", async () => {
+      setPhone(true);
+      render(<App />);
+      await userEvent.click(screen.getByRole("button", { name: "edit widgets" }));
+      await userEvent.click(screen.getByRole("button", { name: "Hide quote" }));
+      expect(order()).not.toContain("quote");
+      expect(JSON.parse(localStorage.getItem(HOME_KEY)!).tiles).not.toContain("quote");
+
+      await userEvent.click(within(screen.getByRole("region", { name: "Hidden widgets" })).getByRole("button", { name: "+ quote" }));
+      expect(order().at(-1)).toBe("quote");
+      await userEvent.click(screen.getByRole("button", { name: "done" }));
+      expect(screen.queryByRole("button", { name: "Hide clock" })).not.toBeInTheDocument();
+    });
+
+    it("moves a widget with the arrow keys", async () => {
+      setPhone(true);
+      render(<App />);
+      await userEvent.click(screen.getByRole("button", { name: "edit widgets" }));
+      screen.getByRole("button", { name: "Move quote (drag, or arrow keys)" }).focus();
+      await userEvent.keyboard("{ArrowLeft}");
+      expect(order().slice(0, 2)).toEqual(["quote", "weather"]);
+    });
+
+    it("drags a widget onto another to move it", async () => {
+      setPhone(true);
+      render(<App />);
+      await userEvent.click(screen.getByRole("button", { name: "edit widgets" }));
+      const pet = screen.getByRole("button", { name: "Move pet (drag, or arrow keys)" });
+      const clockTile = screen.getByRole("region", { name: "clock" });
+      document.elementFromPoint = () => clockTile;
+      fireEvent.pointerDown(pet, { pointerId: 1 });
+      fireEvent.pointerMove(pet, { pointerId: 1, clientX: 10, clientY: 10 });
+      fireEvent.pointerUp(pet, { pointerId: 1 });
+      expect(order().indexOf("pet")).toBe(2);
+    });
+
+    it("tiles don't open apps while editing", async () => {
+      setPhone(true);
+      render(<App />);
+      await userEvent.click(screen.getByRole("button", { name: "edit widgets" }));
+      await userEvent.click(screen.getByRole("button", { name: "Move clock (drag, or arrow keys)" }));
+      expect(screen.queryByRole("region", { name: "clock.exe" })).not.toBeInTheDocument();
+    });
+  });
+
+  it("the radio tile is a little CD player: pick a mood and station from home", async () => {
+    setPhone(true);
+    render(<App />);
+    const radio = screen.getByRole("region", { name: "radio" });
+    expect(within(radio).getByText("radio.exe")).toBeInTheDocument();
+    await userEvent.selectOptions(within(radio).getByRole("combobox", { name: "Mood" }), "jazz");
+    expect(JSON.parse(localStorage.getItem(MOOD_KEY)!)).toBe("jazz");
+    expect(within(radio).getByRole("button", { name: "Pause" })).toBeDisabled();
+  });
+
+  it("the images tile shows the poster", () => {
+    setPhone(true);
+    render(<App />);
+    expect(within(screen.getByRole("region", { name: "images" })).getByRole("img", { name: "It is all a part of the process" })).toBeInTheDocument();
   });
 });

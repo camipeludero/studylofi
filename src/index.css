@@ -187,6 +187,12 @@
   to { transform: translateY(-60%); opacity: 0; }
 }
 .pet-bob { animation: pet-bob 1.2s steps(1) infinite; }
+/* phone home: tiles wiggle while you arrange them */
+@keyframes tile-wiggle {
+  0%, 100% { transform: rotate(-0.6deg); }
+  50% { transform: rotate(0.6deg); }
+}
+.tile-wiggle { animation: tile-wiggle 0.5s steps(2) infinite; }
 @keyframes pet-frame {
   50% { opacity: 0; }
 }

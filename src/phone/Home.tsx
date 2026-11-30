@@ -1,43 +1,66 @@
+import { useState } from "react";
 import gamepadIcon from "@/assets/icons/game/gamepad.svg";
 import { WIDGETS } from "@/desktop/widgets";
 import type { WidgetId } from "@/desktop/windowsReducer";
+import { useLocalStorage } from "@/hooks/useLocalStorage";
 import AppIcon from "./AppIcon";
-import ClockTile from "./tiles/ClockTile";
-import DateWeatherTile from "./tiles/DateWeatherTile";
-import FocusTile from "./tiles/FocusTile";
-import HabitsTile from "./tiles/HabitsTile";
-import PetTile from "./tiles/PetTile";
-import QuoteTile from "./tiles/QuoteTile";
-import RadioTile from "./tiles/RadioTile";
-import TimeLeftTile from "./tiles/TimeLeftTile";
+import EditableTile from "./EditableTile";
+import { addTile, cleanLayout, DEFAULT_LAYOUT, hiddenTiles, HOME_KEY, moveTile, removeTile, type HomeLayout, type TileId } from "./homeLayout";
+import { TILE_DEFS } from "./HomeTiles";
 import type { Route } from "./usePhoneRoute";
 
 /** Apps with an icon on home (the rest open from their tile, or from the games folder). */
 const ICON_APPS: WidgetId[] = ["todo", "sketch", "images", "video", "pet", "settings", "account", "about"];
+const SMALL_BTN = "bevel-btn rounded-[3px] border-2 border-border bg-surface px-3 py-1 text-xs text-ink";
 
-/** Phone home: live widget tiles, then app icons. */
+/** Phone home: live widget tiles (yours to arrange), then app icons. */
 export default function Home({ onOpen }: { onOpen: (route: Exclude<Route, null>) => void }) {
+  const [raw, setRaw] = useLocalStorage<unknown>(HOME_KEY, DEFAULT_LAYOUT);
+  const layout = cleanLayout(raw);
+  const update = (fn: (l: HomeLayout) => HomeLayout) => setRaw((r: unknown) => fn(cleanLayout(r)));
+  const [editing, setEditing] = useState(false);
+  const [dragging, setDragging] = useState<TileId | null>(null);
   const icons = WIDGETS.filter((w) => ICON_APPS.includes(w.id));
+  const hidden = hiddenTiles(layout);
+
   return (
     <main className="flex min-h-full flex-col gap-2.5 px-3.5 pt-4 pb-6">
       <h1 className="sr-only">studylofi</h1>
-      <div className="grid grid-cols-2 gap-2.5">
-        <DateWeatherTile onOpen={() => onOpen("weather")} />
-        <QuoteTile onOpen={() => onOpen("quotes")} />
+      <div className="grid grid-cols-2 gap-2.5" aria-label="Widgets" role="group">
+        {layout.tiles.map((id, i) => (
+          <EditableTile
+            key={id}
+            id={id}
+            label={TILE_DEFS[id].label}
+            index={i}
+            wide={TILE_DEFS[id].wide ?? false}
+            editing={editing}
+            dragging={dragging === id}
+            onDragStart={setDragging}
+            onDragOver={(target) => update((l) => moveTile(l, dragging ?? id, l.tiles.indexOf(target)))}
+            onDragEnd={() => setDragging(null)}
+            onMove={(tile, to) => update((l) => moveTile(l, tile, to))}
+            onRemove={(tile) => update((l) => removeTile(l, tile))}
+          >
+            {TILE_DEFS[id].render(onOpen)}
+          </EditableTile>
+        ))}
       </div>
-      <div className="flex gap-2.5">
-        <ClockTile onOpen={() => onOpen("clock")} />
-        <RadioTile onOpen={() => onOpen("music")} />
+      {editing && hidden.length > 0 && (
+        <section aria-label="Hidden widgets" className="flex flex-wrap gap-1.5 rounded-[12px] border-2 border-dashed border-border bg-surface/70 p-2">
+          {hidden.map((id) => (
+            <button key={id} type="button" className={SMALL_BTN} onClick={() => update((l) => addTile(l, id))}>
+              + {TILE_DEFS[id].label}
+            </button>
+          ))}
+        </section>
+      )}
+      <div className="flex justify-end">
+        <button type="button" className={SMALL_BTN} aria-pressed={editing} onClick={() => setEditing((e) => !e)}>
+          {editing ? "done" : "edit widgets"}
+        </button>
       </div>
-      <div className="grid grid-cols-2 gap-2.5">
-        <FocusTile onOpen={() => onOpen("pomodoro")} />
-        <HabitsTile onOpen={() => onOpen("habits")} />
-      </div>
-      <div className="grid grid-cols-2 gap-2.5">
-        <TimeLeftTile />
-        <PetTile onOpen={() => onOpen("pet")} />
-      </div>
-      <nav aria-label="Apps" className="mt-3 grid grid-cols-4 gap-x-2 gap-y-3">
+      <nav aria-label="Apps" className="mt-1 grid grid-cols-4 gap-x-2 gap-y-3">
         {icons.map((w) => (
           <AppIcon key={w.id} label={w.label} icon={w.icon} onOpen={() => onOpen(w.id)} />
         ))}

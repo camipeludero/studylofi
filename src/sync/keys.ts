@@ -14,6 +14,8 @@ export const SYNCED_KEYS = [
   "studylofi.notes",
   // habits
   "studylofi.habits",
+  // phone home screen
+  "studylofi.phone.home",
   // pets
   "studylofi.pets",
   "studylofi.pet.wallet",

@@ -1,0 +1,118 @@
+import { useState } from "react";
+import { addHabit, archiveHabit, moveHabit, removeHabit, renameHabit, setDays, visible, type Habit } from "../Habits/habitLogic";
+import { useHabits } from "../Habits/habitsStore";
+import { dayKey } from "@/lib/days";
+
+const BTN = "bevel-btn border-2 border-primary bg-surface px-1.5 py-0.5 text-xs text-ink disabled:opacity-40";
+// Monday first; values are Date.getDay()
+const WEEK = [
+  [1, "M", "Monday"],
+  [2, "T", "Tuesday"],
+  [3, "W", "Wednesday"],
+  [4, "T", "Thursday"],
+  [5, "F", "Friday"],
+  [6, "S", "Saturday"],
+  [0, "S", "Sunday"],
+] as const;
+const ALL = WEEK.map(([d]) => d);
+
+/** Empty `days` means every day; dropping the last day isn't allowed. */
+function nextDays(days: number[], day: number) {
+  const on = days.length ? days : ALL;
+  const next = on.includes(day) ? on.filter((d) => d !== day) : [...on, day];
+  if (!next.length) return days;
+  return next.length === ALL.length ? [] : next;
+}
+
+type Edit = (fn: (habits: Habit[]) => Habit[]) => void;
+
+function HabitEditor({ habit, first, last, update }: { habit: Habit; first: boolean; last: boolean; update: Edit }) {
+  const [confirm, setConfirm] = useState(false);
+  const now = Date.now;
+  const days = habit.days.length ? habit.days : ALL;
+  return (
+    <li className={`flex flex-col gap-1 border-b border-dashed border-primary/30 pb-2 ${habit.archived ? "opacity-60" : ""}`}>
+      <input
+        key={habit.name}
+        aria-label={`Name of "${habit.name}"`}
+        defaultValue={habit.name}
+        className="field border-2 border-primary bg-surface px-2 py-0.5 text-ink"
+        onBlur={(e) => update((hs) => renameHabit(hs, habit.id, e.target.value, now()))}
+        onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+      />
+      <div className="flex flex-wrap items-center gap-1">
+        <div className="flex gap-0.5" role="group" aria-label={`Days for "${habit.name}"`}>
+          {WEEK.map(([d, short, long]) => (
+            <button
+              key={d}
+              type="button"
+              aria-label={long}
+              aria-pressed={days.includes(d)}
+              className={`size-6 border-2 border-primary text-xs ${days.includes(d) ? "bg-primary text-surface" : "bg-surface text-ink"}`}
+              onClick={() => update((hs) => setDays(hs, habit.id, nextDays(habit.days, d), now()))}
+            >
+              {short}
+            </button>
+          ))}
+        </div>
+        <span className="text-[0.625rem] opacity-70">{habit.days.length ? `${habit.days.length}× a week` : "every day"}</span>
+      </div>
+      <div className="flex flex-wrap gap-1">
+        <button type="button" className={BTN} aria-label={`Move "${habit.name}" up`} disabled={first} onClick={() => update((hs) => moveHabit(hs, habit.id, -1, now()))}>
+          ↑
+        </button>
+        <button type="button" className={BTN} aria-label={`Move "${habit.name}" down`} disabled={last} onClick={() => update((hs) => moveHabit(hs, habit.id, 1, now()))}>
+          ↓
+        </button>
+        <button type="button" className={BTN} onClick={() => update((hs) => archiveHabit(hs, habit.id, !habit.archived, now()))}>
+          {habit.archived ? "unarchive" : "archive"}
+        </button>
+        <button
+          type="button"
+          className={BTN}
+          onBlur={() => setConfirm(false)}
+          onClick={() => (confirm ? update((hs) => removeHabit(hs, habit.id, now())) : setConfirm(true))}
+        >
+          {confirm ? "sure? click to delete" : "delete"}
+        </button>
+      </div>
+    </li>
+  );
+}
+
+/** Settings > habits: add, rename, weekdays, order, archive, delete. Ticking lives in habits.exe. */
+export default function HabitSettings() {
+  const [habits, update] = useHabits();
+  const [draft, setDraft] = useState("");
+  const list = visible(habits);
+
+  return (
+    <div className="flex flex-col gap-2">
+      {list.length === 0 && <p className="text-xs opacity-70">No habits yet.</p>}
+      <ul className="flex flex-col gap-2" aria-label="Habits">
+        {list.map((h, i) => (
+          <HabitEditor key={h.id} habit={h} first={i === 0} last={i === list.length - 1} update={update} />
+        ))}
+      </ul>
+      <form
+        className="flex gap-1"
+        onSubmit={(e) => {
+          e.preventDefault();
+          update((hs) => addHabit(hs, draft, crypto.randomUUID(), dayKey(new Date()), Date.now()));
+          setDraft("");
+        }}
+      >
+        <input
+          aria-label="Add a habit"
+          placeholder="New habit..."
+          className="field min-w-0 flex-1 border-2 border-primary bg-surface px-2 py-0.5 text-ink placeholder:text-primary"
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+        />
+        <button type="submit" className={BTN} aria-label="Add habit">
+          add
+        </button>
+      </form>
+    </div>
+  );
+}

@@ -180,6 +180,7 @@ Target experience (wireframe): a retro desktop. Themed wallpaper or original ani
 
 ## What's next
 
+- Phone layout (widget home + full-screen apps, same data and sync): `docs/mobile_PLAN.md`
 - Go live: `docs/go_live_PLAN.md` (own Google OAuth client, turn off Allow Localhost, publish the privacy policy)
 - Batches 1 + 2 (notes, to-do upgrades, pet extras, sudoku, Double Up, Sketch): `docs/next_features_PLAN.md`, done
 

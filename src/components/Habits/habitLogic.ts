@@ -97,11 +97,13 @@ export function moveHabit(habits: Habit[], id: string, step: -1 | 1, now: number
   );
 }
 
-export const isDue = (h: Habit, day: string) => day >= h.start && (h.days.length === 0 || h.days.includes(weekday(day)));
+/** On one of its weekdays (ignores the start day). */
+export const isScheduled = (h: Habit, day: string) => h.days.length === 0 || h.days.includes(weekday(day));
+export const isDue = (h: Habit, day: string) => day >= h.start && isScheduled(h, day);
 export const isDone = (h: Habit, day: string) => h.ticks[day]?.done === true;
-/** Today and up to FIX_DAYS back, on days the habit is due. */
+/** Today and up to FIX_DAYS back, on its weekdays; also days before it was added (ticking one moves the start back). */
 export const canTick = (h: Habit, day: string, today: string) =>
-  isDue(h, day) && day <= today && day >= addDays(today, -FIX_DAYS);
+  isScheduled(h, day) && day <= today && day >= addDays(today, -FIX_DAYS);
 
 /** Flip a day's tick; old ticks are dropped. */
 export function toggleDay(habits: Habit[], id: string, day: string, now: number, today: string): Habit[] {
@@ -109,7 +111,9 @@ export function toggleDay(habits: Habit[], id: string, day: string, now: number,
   return habits.map((h) => {
     if (h.id !== id) return h;
     const ticks = Object.fromEntries(Object.entries(h.ticks).filter(([d]) => d >= oldest));
-    return { ...h, ticks: { ...ticks, [day]: { done: !isDone(h, day), t: now } } };
+    const tick = { done: !isDone(h, day), t: now };
+    const start = day < h.start ? { start: day, t: now } : {};
+    return { ...h, ...start, ticks: { ...ticks, [day]: tick } };
   });
 }
 

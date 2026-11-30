@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, dayKey, weekday } from "@/lib/days";
+import { addDays, dayKey, weekday, weekStart } from "@/lib/days";
 import {
   addHabit,
   archiveHabit,
@@ -45,6 +45,9 @@ describe("days", () => {
     expect(addDays("2026-03-28", 2)).toBe("2026-03-30");
     expect(addDays("2026-11-01", -1)).toBe("2026-10-31");
     expect(weekday(TODAY)).toBe(1);
+    expect(weekStart(TODAY)).toBe(TODAY);
+    expect(weekStart("2026-12-06")).toBe(TODAY); // Sunday ends the week
+    expect(weekStart("2026-12-03")).toBe(TODAY);
   });
 });
 
@@ -96,6 +99,15 @@ describe("due days and ticks", () => {
     expect(canTick(h, "2026-11-24", TODAY)).toBe(true);
     expect(canTick(h, "2026-11-23", TODAY)).toBe(false);
     expect(canTick(h, "2026-12-01", TODAY)).toBe(false);
+  });
+
+  it("can tick days before it was added; that moves the start back", () => {
+    const h = habit({ start: TODAY, days: [1, 2, 3, 4, 5, 6] });
+    expect(canTick(h, "2026-11-28", TODAY)).toBe(true);
+    expect(canTick(h, "2026-11-29", TODAY)).toBe(false); // Sunday isn't one of its days
+    const [moved] = toggleDay([h], "h", "2026-11-28", 5, TODAY);
+    expect(moved).toMatchObject({ start: "2026-11-28", t: 5 });
+    expect(streak(moved!, TODAY)).toBe(1);
   });
 
   it("toggles a day with a timestamp and drops very old ticks", () => {

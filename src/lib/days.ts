@@ -16,5 +16,8 @@ export function addDays(day: string, n: number) {
   return dayKey(d);
 }
 
+/** Monday of the week `day` is in. */
+export const weekStart = (day: string) => addDays(day, -((weekday(day) + 6) % 7));
+
 /** 0 = Sunday */
 export const weekday = (day: string) => parse(day).getDay();

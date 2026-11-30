@@ -2,26 +2,27 @@ import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import Pomodoro from "./Pomodoro";
+import { PomodoroProvider, usePomodoro } from "./PomodoroContext";
 import { EMPTY_WALLET, WALLET_KEY } from "@/components/Games/pet/wallet";
 import { LENGTHS_KEY } from "./usePomodoro";
 
 describe("<Pomodoro />", () => {
   it("shows lengths in minutes", () => {
-    render(<Pomodoro />);
+    render(<Pomodoro />, { wrapper: PomodoroProvider });
     expect(screen.getByLabelText("Session minutes")).toHaveTextContent("25");
     expect(screen.getByLabelText("Break minutes")).toHaveTextContent("5");
     expect(screen.getByRole("timer")).toHaveTextContent("25:00");
   });
 
   it("adjusting session length updates the paused clock", async () => {
-    render(<Pomodoro />);
+    render(<Pomodoro />, { wrapper: PomodoroProvider });
     await userEvent.click(screen.getByLabelText("Increase Session"));
     expect(screen.getByLabelText("Session minutes")).toHaveTextContent("26");
     expect(screen.getByRole("timer")).toHaveTextContent("26:00");
   });
 
   it("toggles start/pause label", async () => {
-    render(<Pomodoro />);
+    render(<Pomodoro />, { wrapper: PomodoroProvider });
     await userEvent.click(screen.getByLabelText("Start timer"));
     expect(screen.getByLabelText("Pause timer")).toBeInTheDocument();
   });
@@ -35,13 +36,13 @@ describe("<Pomodoro /> upgrades", () => {
   });
 
   it("remembers session/break lengths and reset keeps them", async () => {
-    const { unmount } = render(<Pomodoro />);
+    const { unmount } = render(<Pomodoro />, { wrapper: PomodoroProvider });
     await userEvent.click(screen.getByLabelText("Increase Session"));
     await userEvent.click(screen.getByLabelText("Increase Break"));
     expect(JSON.parse(localStorage.getItem(LENGTHS_KEY)!)).toEqual({ session: 26, break: 6 });
     unmount();
 
-    render(<Pomodoro />);
+    render(<Pomodoro />, { wrapper: PomodoroProvider });
     expect(screen.getByLabelText("Session minutes")).toHaveTextContent("26");
     await userEvent.click(screen.getByLabelText("Reset"));
     expect(screen.getByLabelText("Session minutes")).toHaveTextContent("26");
@@ -49,7 +50,7 @@ describe("<Pomodoro /> upgrades", () => {
   });
 
   it("shows the remaining time in the tab title while running", async () => {
-    render(<Pomodoro />);
+    render(<Pomodoro />, { wrapper: PomodoroProvider });
     await userEvent.click(screen.getByLabelText("Start timer"));
     expect(document.title).toBe("25:00 · session · studylofi");
     await userEvent.click(screen.getByLabelText("Pause timer"));
@@ -62,6 +63,7 @@ describe("<Pomodoro /> upgrades", () => {
         <input aria-label="elsewhere" />
         <Pomodoro />
       </>,
+      { wrapper: PomodoroProvider },
     );
     await userEvent.keyboard(" ");
     expect(screen.getByLabelText("Pause timer")).toBeInTheDocument();
@@ -87,7 +89,7 @@ describe("<Pomodoro /> upgrades", () => {
     vi.stubGlobal("Notification", FakeNotification);
     vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
 
-    render(<Pomodoro />);
+    render(<Pomodoro />, { wrapper: PomodoroProvider });
     act(() => screen.getByLabelText("Start timer").click());
     expect(requestPermission).toHaveBeenCalledOnce();
 
@@ -101,12 +103,42 @@ describe("<Pomodoro /> upgrades", () => {
   it("a finished focus session pays the pet 10 coins", () => {
     vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
     vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
-    render(<Pomodoro />);
+    render(<Pomodoro />, { wrapper: PomodoroProvider });
     act(() => screen.getByLabelText("Start timer").click());
     act(() => {
       vi.advanceTimersByTime(25 * 60_000 + 500);
     });
     expect(JSON.parse(localStorage.getItem(WALLET_KEY)!).coins).toBe(EMPTY_WALLET.coins + 10);
     vi.useRealTimers();
+  });
+});
+
+describe("PomodoroProvider", () => {
+  function Peek() {
+    const { timeLeft, isRunning } = usePomodoro();
+    return <output aria-label="peek">{`${isRunning ? "running" : "paused"} ${timeLeft}`}</output>;
+  }
+
+  it("every consumer shares one timer, and it keeps running without the window", async () => {
+    const { rerender } = render(
+      <PomodoroProvider>
+        <Pomodoro />
+        <Peek />
+      </PomodoroProvider>,
+    );
+    await userEvent.click(screen.getByLabelText("Start timer"));
+    expect(screen.getByLabelText("peek")).toHaveTextContent(/^running/);
+
+    rerender(
+      <PomodoroProvider>
+        <Peek />
+      </PomodoroProvider>,
+    );
+    expect(screen.getByLabelText("peek")).toHaveTextContent(/^running/);
+  });
+
+  it("usePomodoro needs the provider", () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(() => render(<Peek />)).toThrow("usePomodoro must be used inside PomodoroProvider");
   });
 });

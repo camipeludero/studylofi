@@ -3,7 +3,7 @@ import { WindowFooter } from "../Basic/Window";
 import FocusTask from "./FocusTask";
 import LengthControl from "./LengthControl";
 import TimeLeft from "./TimeLeft";
-import { usePomodoro } from "./usePomodoro";
+import { usePomodoro } from "./PomodoroContext";
 
 export default function Pomodoro() {
   const { phase, lengths, timeLeft, isRunning, toggle, reset, adjust } = usePomodoro();

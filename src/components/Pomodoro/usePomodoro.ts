@@ -19,7 +19,8 @@ function loadState() {
 
 const canNotify = () => typeof window !== "undefined" && "Notification" in window;
 
-export function usePomodoro() {
+/** The one running timer; mounted once by PomodoroProvider. */
+export function usePomodoroTimer() {
   const [state, dispatch] = useReducer(pomodoroReducer, undefined, loadState);
   const bell = useRef<HTMLAudioElement | null>(null);
   const isRunning = state.endAt !== null;

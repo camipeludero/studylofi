@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { EMPTY_WALLET, WALLET_KEY } from "@/components/Games/pet/wallet";
 import { LISTS_KEY } from "./lists";
 import Pomodoro from "@/components/Pomodoro/Pomodoro";
+import { PomodoroProvider } from "@/components/Pomodoro/PomodoroContext";
 import { FOCUS_KEY } from "./focus";
 import Todo, { HIDE_PROGRESS_KEY } from "./Todo";
 
@@ -322,6 +323,7 @@ describe("<Todo />", () => {
           <Todo />
           <Pomodoro />
         </>,
+        { wrapper: PomodoroProvider },
       );
       await user.click(screen.getByLabelText('Edit "second"'));
       await user.click(screen.getByRole("button", { name: "focus on this" }));

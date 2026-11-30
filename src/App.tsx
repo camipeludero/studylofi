@@ -1,5 +1,6 @@
 import { AccountProvider } from "./account/AccountContext";
 import { VideoProvider } from "./components/Player/VideoContext";
+import { PomodoroProvider } from "./components/Pomodoro/PomodoroContext";
 import { RadioProvider } from "./components/Radio/RadioContext";
 import { WeatherProvider } from "./components/Weather/WeatherContext";
 import Desktop from "./desktop/Desktop";
@@ -14,7 +15,9 @@ export default function App() {
           <VideoProvider>
             <RadioProvider>
               <WeatherProvider>
-                <Desktop />
+                <PomodoroProvider>
+                  <Desktop />
+                </PomodoroProvider>
               </WeatherProvider>
             </RadioProvider>
           </VideoProvider>

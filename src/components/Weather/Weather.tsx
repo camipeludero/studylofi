@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import refreshIcon from "@/assets/icons/refresh.svg";
 import { formatClock } from "@/lib/time";
 import { useAppearance } from "@/settings/AppearanceContext";
@@ -6,38 +6,15 @@ import MaskIcon from "../Basic/MaskIcon";
 import { WindowFooter } from "../Basic/Window";
 import PlaceForm from "./PlaceForm";
 import { useWeatherPrefs } from "./WeatherContext";
-import { describeWeather, fetchConditions, type Conditions } from "./weatherApi";
-
-const REFRESH_MS = 15 * 60_000;
-type Reading = Conditions & { at: Date };
+import { useConditions } from "./useConditions";
+import { describeWeather } from "./weatherApi";
 
 /** Current conditions from Open-Meteo (free, no API key). Unit and location live in Settings. */
 export default function Weather() {
   const { place, setPlace, unit } = useWeatherPrefs();
-  const [reading, setReading] = useState<Reading | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const [refreshes, setRefreshes] = useState(0);
+  const { reading, error } = useConditions(place, unit, refreshes);
   const { hour12 } = useAppearance();
-
-  useEffect(() => {
-    if (!place) return;
-    const controller = new AbortController();
-    const load = () =>
-      fetchConditions(place, unit, controller.signal)
-        .then((c) => {
-          setReading({ ...c, at: new Date() });
-          setError(null);
-        })
-        .catch((e: unknown) => {
-          if (!controller.signal.aborted) setError(e instanceof Error ? e.message : "Couldn't load the weather");
-        });
-    void load();
-    const id = setInterval(load, REFRESH_MS);
-    return () => {
-      controller.abort();
-      clearInterval(id);
-    };
-  }, [place, unit, refreshes]);
 
   if (!place) {
     return (

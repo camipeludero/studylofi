@@ -1,30 +1,17 @@
-import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
-import poster from "@/assets/images/process-poster.png";
+import { useRef, useState, type ChangeEvent } from "react";
 import CustomIcon from "../Basic/CustomIcon";
 import { WindowFooter } from "../Basic/Window";
-import { addImage, listImages, removeImage, type StoredImage } from "./imageStore";
+import { addImage, removeImage, type StoredImage } from "./imageStore";
+import { DEFAULT_IMAGE as DEFAULT, useImages } from "./useImages";
 
 const BTN = "win-btn inline-flex size-[22px] shrink-0 items-center justify-center rounded-[3px] border-2 border-border bg-surface p-0.5 disabled:opacity-40";
-const DEFAULT = { id: "default", name: "It is all a part of the process", src: poster };
 
 /** image.jpg: the Figma affirmation poster plus your own images (stored locally). */
 export default function Images() {
-  const [stored, setStored] = useState<StoredImage[]>([]);
+  const { images, setStored, error, setError } = useImages();
   const [index, setIndex] = useState(0);
-  const [error, setError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    listImages()
-      .then(setStored)
-      .catch(() => setError("Couldn't load your images"));
-  }, []);
-
-  // object URLs for stored blobs, revoked when the list changes
-  const custom = useMemo(() => stored.map((img) => ({ id: img.id, name: img.name, src: URL.createObjectURL(img.blob) })), [stored]);
-  useEffect(() => () => custom.forEach((c) => URL.revokeObjectURL(c.src)), [custom]);
-
-  const images = [DEFAULT, ...custom];
   const current = images[Math.min(index, images.length - 1)]!;
   const step = (delta: number) => setIndex((i) => (i + delta + images.length) % images.length);
 

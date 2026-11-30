@@ -83,7 +83,7 @@ export default function Shop({ pet, onWear }: { pet: Pet; onWear: (wear: Accesso
       </ul>
 
       <p className="opacity-70">
-        earn coins by focusing: {REWARDS.focus} per finished focus session, {REWARDS.todo} per task done, {REWARDS.daily} for visiting each day.
+        earn coins by focusing: {REWARDS.focus} per finished focus session, {REWARDS.todo} per task done, {REWARDS.habit} per habit ticked (+{REWARDS.allHabits} when all are done), {REWARDS.daily} for visiting each day.
         things for the desktop appear there; anything to wear can go on any of your pets.
       </p>
     </div>

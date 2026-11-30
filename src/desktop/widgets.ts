@@ -15,6 +15,7 @@ import pomodoroIcon from "@/assets/icons/pomodoro.svg";
 import quotesIcon from "@/assets/icons/quotes.svg";
 import sketchIcon from "@/assets/icons/sketch/pencil.svg";
 import settingsIcon from "@/assets/icons/settings.png";
+import habitsIcon from "@/assets/icons/habits.svg";
 import todoIcon from "@/assets/icons/todo.svg";
 import videoIcon from "@/assets/icons/video.svg";
 import weatherIcon from "@/assets/icons/weather.svg";
@@ -26,6 +27,7 @@ import PixelPet from "@/components/Games/pet/PixelPet";
 import PixelPaint from "@/components/Games/pixelPaint/PixelPaint";
 import Snake from "@/components/Games/snake/Snake";
 import Sudoku from "@/components/Games/sudoku/Sudoku";
+import Habits from "@/components/Habits/Habits";
 import Images from "@/components/Images/Images";
 import Quotes from "@/components/Quotes/Quotes";
 import Sketch from "@/components/Sketch/Sketch";
@@ -95,6 +97,17 @@ export const WIDGETS: Widget[] = [
     minSize: { width: 240, height: 200 },
     defaultPosition: (a) => ({ x: a.width * 0.5, y: a.height * 0.35 }),
     Component: Todo,
+  },
+  {
+    id: "habits",
+    title: "habits.exe",
+    label: "Habits",
+    icon: habitsIcon,
+    menu: "widgets",
+    width: 340,
+    minSize: { width: 260, height: 180 },
+    defaultPosition: (a) => ({ x: a.width * 0.5 - 170, y: a.height * 0.2 }),
+    Component: Habits,
   },
   {
     id: "sketch",

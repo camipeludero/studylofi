@@ -16,7 +16,7 @@ export const WALLET_KEY = "studylofi.pet.wallet";
 export const EMPTY_WALLET: Wallet = { coins: 10, owned: [], wardrobe: [], paid: [] };
 const KEEP_PAID = 500;
 
-export const REWARDS = { focus: 10, todo: 2, daily: 5 } as const;
+export const REWARDS = { focus: 10, todo: 2, daily: 5, habit: 2, allHabits: 5 } as const;
 
 /** Tolerates missing or broken storage. */
 export function cleanWallet(v: unknown): Wallet {

@@ -1,10 +1,10 @@
 /** "n / total" bar. */
-export default function TodoProgress({ done, total }: { done: number; total: number }) {
+export default function TodoProgress({ done, total, label = "Tasks done" }: { done: number; total: number; label?: string }) {
   return (
     <>
       <div
         role="progressbar"
-        aria-label="Tasks done"
+        aria-label={label}
         aria-valuemin={0}
         aria-valuemax={total}
         aria-valuenow={done}

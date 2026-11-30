@@ -13,41 +13,42 @@ Phones get their own layout: a home screen of live widget tiles (D1 in the mocku
 
 ## 1. Shared state first
 - [x] Lift the pomodoro into a `PomodoroProvider` (one timer for the window, the focus tile and the tab title) — `src/components/Pomodoro/PomodoroContext.tsx` (+ tests: a second consumer sees the same countdown; keeps running when the window closes)
-- [ ] Check other widget state that lives inside a window (radio already in context; weather in context; pets/habits/todos via storage hooks)
+- [x] Check other widget state that lives inside a window (radio + weather prefs in context; weather readings via shared `useConditions`; pets/habits/todos via storage hooks)
 
 ## 2. Shell switch — `src/phone/`
-- [ ] `App.tsx`: same providers; renders `PhoneShell` when `(max-width: 639px)`, else `Desktop`
+- [x] `App.tsx`: same providers; renders `PhoneShell` when `(max-width: 639px)`, else `Desktop`
 - [ ] Remove the non-floating branch from `Desktop.tsx` / `Window.tsx` once the phone shell covers it
-- [ ] `PhoneShell.tsx`: home or one open app; open app kept in `history.state` so back works; device-only, nothing new synced
+- [x] `PhoneShell.tsx`: home or one open app; open app kept in `history.state` so back works; device-only, nothing new synced
 - [ ] Safe-area insets (`env(safe-area-inset-*)`), `h-dvh`, no horizontal scroll
 
 ## 3. Home tiles — `src/phone/tiles/`
-- [ ] `Tile.tsx`: bordered tile with offset shadow, theme-styled; tap target opens its app
-- [ ] `DateWeatherTile`: week strip (Monday first), date, temp + condition from `WeatherContext`; tap → weather app
-- [ ] `QuoteTile`: daily quote (`dailyIndex`); tap → quotes
-- [ ] `ClockTile`: big clock, respects 12/24h + date format settings; tap → clock
-- [ ] `RadioTile`: play/pause current station via `RadioContext`; long label = station; tap name → radio app
-- [ ] `FocusTile`: countdown, phase, focused task, start/pause from the shared pomodoro
-- [ ] `HabitsTile`: today's habits, tick from home (same `tick()` + coins); tap title → habits app
-- [ ] `TimeLeftTile`: week + year progress bars (pure helper + test)
-- [ ] `PetTile`: active pet sprite + status bars (food / fun / energy) + mood; tap → pet app
-- [ ] App icon grid: every widget not covered by a tile (todo, notes, sketch, images, video, games, pet, settings, about/account), from `WIDGETS`
+- [x] `Tile.tsx`: bordered tile with offset shadow, theme-styled; tap target opens its app
+- [x] `DateWeatherTile`: week strip (Monday first), date, temp + condition from `WeatherContext`; tap → weather app
+- [x] `QuoteTile`: daily quote (`dailyIndex`); tap → quotes
+- [x] `ClockTile`: big clock, respects 12/24h; tap → clock
+- [x] `RadioTile`: play/pause current station via `RadioContext`; long label = station; tap name → radio app
+- [x] `FocusTile`: countdown, phase, focused task, start/pause from the shared pomodoro
+- [x] `HabitsTile`: today's habits, tick from home (same `tick()` + coins); tap title → habits app
+- [x] `TimeLeftTile`: week + year progress bars (pure helper + test)
+- [x] `PetTile`: active pet sprite + status bars (food / fun / energy) + mood; tap → pet app
+- [x] App icon grid: todo, sketch, images, video, pet, settings, account, about + games folder, from `WIDGETS`
+- [ ] Notes icon (after the notes app below)
 
 ## 4. Apps full screen — `src/phone/AppScreen.tsx`
-- [ ] Title bar (◀ back, `name.exe`), body renders the widget's `Component` at full size (container queries already scale them)
+- [x] Title bar (◀ back, `name.exe`), body renders the widget's `Component` at full size (container queries already scale them)
 - [ ] Check each widget at 360–430px wide: todo, habits, pomodoro, radio, video, images, sketch, games (on-screen pads), pet, settings, account
 - [ ] Sticky notes: a notes app listing notes as cards (add / edit / color / delete), same `studylofi.notes`
-- [ ] Games submenu → games app with a list of games
+- [x] Games submenu → games app with a list of games
 
 ## 5. Pet on phone
 - [ ] No roaming desktop pet; pet lives in its tile (with status bars) and app; focus-done cheer shows on the tile
 
 ## 6. Tests
-- [ ] Shell picks phone vs desktop by width
-- [ ] Open app / back (button and `popstate`)
-- [ ] Tiles read and write the same keys as desktop widgets (tick a habit on home → `studylofi.habits`; theme switch restyles tiles)
-- [ ] Shared pomodoro: start on the tile, window shows it running
-- [ ] Time-left helper
+- [x] Shell picks phone vs desktop by width
+- [x] Open app / back (button and `popstate`)
+- [x] Tiles read and write the same keys as desktop widgets (tick a habit on home → `studylofi.habits`; saved theme applies)
+- [x] Shared pomodoro: start on the tile, window shows it running
+- [x] Time-left helper
 
 ## Later
 - [ ] Rearrange / hide tiles, second home page (D3)

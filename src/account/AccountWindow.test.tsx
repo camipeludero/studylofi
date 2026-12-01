@@ -108,11 +108,14 @@ describe("<AccountWindow />", () => {
     signedInBefore();
     localStorage.setItem("studylofi.theme", JSON.stringify("pink"));
     localStorage.setItem("studylofi.windows", JSON.stringify({}));
+    localStorage.setItem("studylofi.calendar.google", JSON.stringify({ token: "tok", expires: Date.now() + 60_000 }));
     const { onReplaced } = renderWindow(fakeAuth(ANA));
     await userEvent.click(await screen.findByRole("button", { name: "sign out and clear this device" }));
     expect(await screen.findByRole("button", { name: "sign in with Google" })).toBeInTheDocument();
     expect(localStorage.getItem("studylofi.theme")).toBeNull();
     expect(localStorage.getItem("studylofi.windows")).not.toBeNull();
+    // access to the last person's Google Calendar goes too
+    expect(localStorage.getItem("studylofi.calendar.google")).toBeNull();
     expect(readMeta().userId).toBeNull();
     expect(onReplaced).toHaveBeenCalled();
   });

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { applyLocal, readLocal, readMeta, watchLocal, writeMeta } from "@/sync/localDoc";
+import { disconnectGoogle, GOOGLE_KEY, type GoogleLink } from "@/components/Calendar/googleCalendar";
+import { readStorage } from "@/hooks/useLocalStorage";
 import { SYNCED_KEYS } from "@/sync/keys";
 import { getClient, neonConfigured } from "@/sync/neon";
 import { neonRemote, type Remote } from "@/sync/remote";
@@ -86,6 +88,9 @@ export function AccountProvider({ children, api = neonAuth, makeRemote = neonRem
     setSync({ status: null, at: null });
     if (clearDevice) {
       for (const key of SYNCED_KEYS) localStorage.removeItem(key);
+      // a shared computer shouldn't keep access to the last person's Google Calendar either
+      disconnectGoogle(readStorage<GoogleLink | null>(GOOGLE_KEY, null));
+      localStorage.removeItem(GOOGLE_KEY);
       onReplaced();
     }
   };

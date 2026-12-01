@@ -180,6 +180,68 @@ describe("<Desktop />", () => {
     });
   });
 
+  describe("widget settings (⚙)", () => {
+    const panel = () => screen.queryByRole("region", { name: "radio.exe · settings" });
+    const gear = () => screen.getByRole("button", { name: "radio.exe settings" });
+
+    it("opens the widget's own settings in a window next to it", async () => {
+      render(<App />);
+      expect(panel()).not.toBeInTheDocument();
+      await userEvent.click(gear());
+
+      const radio = screen.getByRole("region", { name: "radio.exe" });
+      const settings = within(panel()!);
+      expect(settings.getByRole("radiogroup", { name: "Mood" })).toBeInTheDocument();
+      // just this widget's settings
+      expect(settings.queryByText("themes")).not.toBeInTheDocument();
+      expect(settings.queryByLabelText("YouTube link")).not.toBeInTheDocument();
+      // to the right of the radio, just above it in the stack
+      const x = (el: HTMLElement) => Number(/translate\((-?\d+)px/.exec(el.style.transform)?.[1]);
+      expect(x(panel()!)).toBe(x(radio) + parseInt(radio.style.width) + 12);
+      expect(Number(panel()!.style.zIndex)).toBe(Number(radio.style.zIndex) + 1);
+    });
+
+    it("⚙ toggles it; it also has its own close button", async () => {
+      render(<App />);
+      await userEvent.click(gear());
+      expect(gear()).toHaveAttribute("aria-pressed", "true");
+      await userEvent.click(gear());
+      expect(panel()).not.toBeInTheDocument();
+
+      await userEvent.click(gear());
+      await userEvent.click(screen.getByLabelText("Close radio.exe · settings"));
+      expect(panel()).not.toBeInTheDocument();
+      expect(screen.getByRole("region", { name: "radio.exe" })).toBeInTheDocument();
+    });
+
+    it("hides with its widget when minimized and closes with it", async () => {
+      render(<App />);
+      await userEvent.click(gear());
+      await userEvent.click(screen.getByLabelText("Minimize radio.exe"));
+      expect(document.querySelector('section[aria-label="radio.exe · settings"]')).not.toBeVisible();
+
+      await userEvent.click(taskbar().getByRole("button", { name: "radio.exe" }));
+      expect(panel()).toBeVisible();
+      await userEvent.click(screen.getByLabelText("Close radio.exe"));
+      expect(panel()).not.toBeInTheDocument();
+      expect(taskbar().getAllByRole("button")).toHaveLength(3);
+    });
+
+    it("widgets without settings have no ⚙", () => {
+      render(<App />);
+      expect(screen.queryByRole("button", { name: "todo_list.exe settings" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "pomodoro.exe settings" })).not.toBeInTheDocument();
+    });
+
+    it("habits' edit button opens the habits settings", async () => {
+      render(<App />);
+      await openStartWidget("Habits");
+      await userEvent.click(screen.getByRole("button", { name: "add habits" }));
+      const settings = screen.getByRole("region", { name: "habits.exe · settings" });
+      expect(within(settings).getByLabelText("Add a habit")).toBeInTheDocument();
+    });
+  });
+
   it("a maximized window stays above the other windows and the desktop pets", async () => {
     render(<App />);
     const z = (title: string) => Number(screen.getByRole("region", { name: title }).style.zIndex);

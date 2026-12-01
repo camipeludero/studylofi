@@ -118,6 +118,14 @@ export function clampPosition(p: Point, area: { width: number; height: number })
   };
 }
 
+/** Where a helper window (a widget's settings) opens: right of its window, left when there's no room. */
+export function beside(anchor: Point, anchorWidth: number, width: number, area: { width: number }, gap = 12): Point {
+  const right = anchor.x + anchorWidth + gap;
+  const left = anchor.x - width - gap;
+  const x = right + width <= area.width ? right : left >= 0 ? left : Math.max(0, area.width - width);
+  return { x: Math.round(x), y: anchor.y };
+}
+
 const clamp = (n: number, min: number, max: number) => Math.round(Math.min(Math.max(n, min), Math.max(min, max)));
 
 /** New size after dragging a resize handle by (dx, dy), kept within min/max. */

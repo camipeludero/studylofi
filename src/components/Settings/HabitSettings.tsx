@@ -115,7 +115,7 @@ function HabitEditor({ habit, index, update }: EditorProps) {
   );
 }
 
-/** Settings > habits: add, rename, weekdays, order, archive, delete. Ticking lives in habits.exe. */
+/** habits.exe ⚙: add, rename, weekdays, order, archive, delete. Ticking lives in habits.exe. */
 export default function HabitSettings() {
   const [habits, update] = useHabits();
   const [draft, setDraft] = useState("");

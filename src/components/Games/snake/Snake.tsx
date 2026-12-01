@@ -18,7 +18,7 @@ const KEYS: Record<string, Dir> = {
 // chevron.svg points right
 const ROTATE: Record<Dir, string> = { up: "-rotate-90", down: "rotate-90", left: "rotate-180", right: "" };
 
-/** snake.exe: eat the hearts, don't bite yourself. Arrow keys / WASD, space pauses. Options in Settings > games. */
+/** snake.exe: eat the hearts, don't bite yourself. Arrow keys / WASD, space pauses. Options in its ⚙ settings. */
 export default function Snake({ random }: { random?: () => number }) {
   const [stored] = useLocalStorage<SnakeOptions>(SNAKE_OPTIONS_KEY, SNAKE_DEFAULTS);
   const options = cleanSnake(stored);

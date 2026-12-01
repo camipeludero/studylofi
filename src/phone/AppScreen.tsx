@@ -9,7 +9,7 @@ type AppScreenProps = {
   title: string;
   onBack: () => void;
   /** this app's own settings, behind ⚙ in the title bar */
-  settings?: { title: string; content: ReactNode };
+  settings?: ReactNode;
   children: ReactNode;
 };
 
@@ -26,7 +26,7 @@ export default function AppScreen({ title, onBack, settings, children }: AppScre
         {settings && (
           <button
             type="button"
-            aria-label={`${settings.title} settings`}
+            aria-label={`${title} settings`}
             aria-pressed={showSettings}
             onClick={() => setShowSettings((s) => !s)}
             className={BAR_BTN}
@@ -37,7 +37,7 @@ export default function AppScreen({ title, onBack, settings, children }: AppScre
       </div>
       {showSettings && settings ? (
         <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 text-sm text-ink">
-          {settings.content}
+          {settings}
           <button type="button" onClick={() => setShowSettings(false)} className="bevel-btn mt-2 self-end rounded-[3px] border-2 border-border bg-surface px-3 py-1 text-xs">
             done
           </button>

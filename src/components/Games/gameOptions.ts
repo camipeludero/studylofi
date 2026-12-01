@@ -1,4 +1,4 @@
-/** Snake + Block Drop options (Settings > games). Changing them starts a new game. */
+/** Snake + Block Drop options (each game's ⚙ settings). Changing them starts a new game. */
 export type Pace = "relaxed" | "normal" | "fast";
 export const PACES: Pace[] = ["relaxed", "normal", "fast"];
 /** multiplier on tick length: bigger = slower */

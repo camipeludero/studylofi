@@ -22,10 +22,10 @@ const seed = (...habits: Partial<Habit>[]) =>
   );
 
 describe("<Habits />", () => {
-  it("points to Settings when empty; no add field in the window", () => {
+  it("points to its settings when empty; no add field in the window", () => {
     render(<Habits />);
     expect(screen.getByText("No habits yet")).toBeInTheDocument();
-    expect(screen.getByText("Add them in Settings > habits")).toBeInTheDocument();
+    expect(screen.getByText("Add them in ⚙ settings")).toBeInTheDocument();
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
   });
 

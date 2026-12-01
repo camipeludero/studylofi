@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import BeeSweeper from "./BeeSweeper";
 import { BEST_KEY, DIFFICULTY_KEY } from "./gameStorage";
-import GameSettings from "../Settings/GameSettings";
+import { SweeperSettings } from "../Settings/GameSettings";
 import { createBoard, placeBees } from "./sweeper";
 
 const seeded = (seed: number) => () => {
@@ -75,10 +75,10 @@ describe("<BeeSweeper />", () => {
     expect(JSON.parse(localStorage.getItem(BEST_KEY)!)).toHaveProperty("small");
   });
 
-  it("board size is chosen in Settings > games and starts a new, remembered game", async () => {
+  it("board size is chosen in its settings and starts a new, remembered game", async () => {
     render(
       <>
-        <GameSettings />
+        <SweeperSettings />
         <BeeSweeper random={seeded(1)} />
       </>,
     );

@@ -32,8 +32,12 @@ type WindowProps = {
   /** false on small screens: windows stack instead of floating */
   floating: boolean;
   onFocus: () => void;
-  onMinimize: () => void;
-  onToggleMaximize: () => void;
+  /** shows ⚙ in the title bar (the widget has its own settings) */
+  onSettings?: () => void;
+  settingsOpen?: boolean;
+  /** left out for helper windows (a widget's settings): no minimize / maximize buttons */
+  onMinimize?: () => void;
+  onToggleMaximize?: () => void;
   onClose: () => void;
   onMove: (position: Point) => void;
   onResize: (size: Size) => void;
@@ -50,6 +54,8 @@ export default function Window({
   maximized,
   floating,
   onFocus,
+  onSettings,
+  settingsOpen,
   onMinimize,
   onToggleMaximize,
   onClose,
@@ -90,10 +96,23 @@ export default function Window({
         >
           <p className="truncate">{title}</p>
           <div className="flex shrink-0">
-            <button type="button" className={HEADER_BTN} aria-label={`Minimize ${title}`} onClick={onMinimize}>
-              <CustomIcon name="min" color={HEADER_ICON} />
-            </button>
-            {floating && (
+            {onSettings && (
+              <button
+                type="button"
+                className={HEADER_BTN}
+                aria-label={`${title} settings`}
+                aria-pressed={settingsOpen}
+                onClick={onSettings}
+              >
+                <CustomIcon name="gear" color={HEADER_ICON} />
+              </button>
+            )}
+            {onMinimize && (
+              <button type="button" className={HEADER_BTN} aria-label={`Minimize ${title}`} onClick={onMinimize}>
+                <CustomIcon name="min" color={HEADER_ICON} />
+              </button>
+            )}
+            {floating && onToggleMaximize && (
               <button
                 type="button"
                 className={HEADER_BTN}

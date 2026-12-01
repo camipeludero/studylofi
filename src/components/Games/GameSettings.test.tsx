@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
-import GameSettings from "../Settings/GameSettings";
+import { BlocksSettings, SnakeSettings } from "../Settings/GameSettings";
 import BlockDrop from "./blocks/BlockDrop";
 import { BLOCKS_OPTIONS_KEY, SNAKE_OPTIONS_KEY } from "./gameOptions";
 import Snake from "./snake/Snake";
@@ -14,13 +14,13 @@ async function pick(label: string, option: string | RegExp) {
 
 const snakeCells = () => screen.getByRole("application", { name: "Snake board" }).children.length;
 
-describe("Settings > games options", () => {
+describe("game ⚙ settings", () => {
   afterEach(() => localStorage.clear());
 
   it("snake board size and wrap apply to the open game", async () => {
     render(
       <>
-        <GameSettings />
+        <SnakeSettings />
         <Snake random={() => 0} />
       </>,
     );
@@ -32,7 +32,12 @@ describe("Settings > games options", () => {
   });
 
   it("speed choices are saved per game", async () => {
-    render(<GameSettings />);
+    render(
+      <>
+        <SnakeSettings />
+        <BlocksSettings />
+      </>,
+    );
     await pick("Snake speed", "relaxed");
     await pick("Block Drop speed", "fast");
     expect(JSON.parse(localStorage.getItem(SNAKE_OPTIONS_KEY)!).pace).toBe("relaxed");
@@ -42,7 +47,7 @@ describe("Settings > games options", () => {
   it("the landing outline can be turned off", async () => {
     render(
       <>
-        <GameSettings />
+        <BlocksSettings />
         <BlockDrop random={() => 0} />
       </>,
     );

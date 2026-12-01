@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
-import GameSettings from "../../Settings/GameSettings";
+import { SudokuSettings } from "../../Settings/GameSettings";
 import Sudoku from "./Sudoku";
 import { SUDOKU_BEST_KEY, SUDOKU_GAME_KEY, type SudokuGame } from "./sudokuGame";
 
@@ -64,10 +64,10 @@ describe("<Sudoku />", () => {
     expect(JSON.parse(localStorage.getItem(SUDOKU_BEST_KEY)!).easy).toBeGreaterThanOrEqual(0);
   });
 
-  it("changing the level in Settings starts a new puzzle at that level", async () => {
+  it("changing the level in its settings starts a new puzzle at that level", async () => {
     render(
       <>
-        <GameSettings />
+        <SudokuSettings />
         <Sudoku random={seeded(5)} />
       </>,
     );

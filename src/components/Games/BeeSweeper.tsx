@@ -27,7 +27,7 @@ function describeCell(cell: Cell, index: number, width: number) {
   return `${where}: ${cell.adjacent ? `${cell.adjacent} bee${cell.adjacent > 1 ? "s" : ""} nearby` : "empty"}`;
 }
 
-/** bee_sweeper.exe: find every bee hiding in the garden. Board size lives in Settings > games. */
+/** bee_sweeper.exe: find every bee hiding in the garden. Board size lives in its ⚙ settings. */
 export default function BeeSweeper({ random }: { random?: () => number }) {
   const [stored] = useLocalStorage<Difficulty>(DIFFICULTY_KEY, "small");
   const difficulty: Difficulty = isDifficulty(stored) ? stored : "small";

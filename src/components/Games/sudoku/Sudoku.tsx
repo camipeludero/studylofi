@@ -35,7 +35,7 @@ const ARROWS: Record<string, [number, number]> = {
 export default function Sudoku({ random }: { random?: () => number }) {
   const [stored] = useLocalStorage<Level>(SUDOKU_LEVEL_KEY, "easy");
   const level = LEVELS.includes(stored) ? stored : "easy";
-  // a level change (Settings > games) starts a new puzzle
+  // a level change (⚙ settings) starts a new puzzle
   return <Game key={level} level={level} random={random} />;
 }
 

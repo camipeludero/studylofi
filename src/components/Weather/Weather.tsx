@@ -9,7 +9,7 @@ import { useWeatherPrefs } from "./WeatherContext";
 import { useConditions } from "./useConditions";
 import { describeWeather } from "./weatherApi";
 
-/** Current conditions from Open-Meteo (free, no API key). Unit and location live in Settings. */
+/** Current conditions from Open-Meteo (free, no API key). Unit and location live in its ⚙ settings. */
 export default function Weather() {
   const { place, setPlace, unit } = useWeatherPrefs();
   const [refreshes, setRefreshes] = useState(0);

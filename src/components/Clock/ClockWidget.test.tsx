@@ -10,9 +10,9 @@ vi.mock("@/components/Player/youtube", async (importOriginal) => ({
   loadYouTubeApi: () => new Promise(() => {}),
 }));
 
-const openFromStart = async (label: string, top = false) => {
+const openFromStart = async (label: string) => {
   await userEvent.click(screen.getByRole("button", { name: "Start" }));
-  if (!top) await userEvent.click(screen.getByRole("menuitem", { name: /Widgets/ }));
+  await userEvent.click(screen.getByRole("menuitem", { name: /Widgets/ }));
   await userEvent.click(screen.getByRole("menuitem", { name: label }));
 };
 
@@ -31,7 +31,7 @@ describe("clock", () => {
     await openFromStart("Clock");
     expect(screen.getByLabelText("Current time").textContent).toMatch(/AM|PM/);
 
-    await openFromStart("Settings", true);
+    await userEvent.click(screen.getByRole("button", { name: "clock.exe settings" }));
     await userEvent.click(screen.getByRole("radio", { name: "24hr" }));
     expect(screen.getByLabelText("Current time").textContent).not.toMatch(/AM|PM/);
     expect(document.querySelector("footer time")!.textContent).not.toMatch(/AM|PM/);
@@ -45,7 +45,7 @@ describe("clock", () => {
     const today = new Date();
     const pad = (n: number) => String(n).padStart(2, "0");
 
-    await openFromStart("Settings", true);
+    await userEvent.click(screen.getByRole("button", { name: "clock.exe settings" }));
     await userEvent.click(screen.getByRole("button", { name: "Date format" }));
     await userEvent.click(screen.getByRole("option", { name: "2026-11-26" }));
     expect(clock).toHaveTextContent(`${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`);

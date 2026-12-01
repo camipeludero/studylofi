@@ -4,7 +4,7 @@ import { useVideo } from "./VideoContext";
 import VideoControls from "./VideoControls";
 import VideoSurface from "./VideoSurface";
 
-/** video_player.exe: YouTube videos (link and video sets in Settings > video), independent from the radio. */
+/** video_player.exe: YouTube videos (link and video sets in its ⚙ settings), independent from the radio. */
 export default function VideoWindow() {
   const { wallpaper, title } = useVideo();
   return (

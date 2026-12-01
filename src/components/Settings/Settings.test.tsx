@@ -51,7 +51,7 @@ describe("<Settings />", () => {
       render(<App />);
       await openSettings();
       expect(details("themes")).toHaveAttribute("open");
-      for (const t of ["music", "fonts", "clock", "video"]) expect(details(t)).not.toHaveAttribute("open");
+      expect(details("fonts")).not.toHaveAttribute("open");
     });
 
     it("opens and closes sections and remembers them", async () => {
@@ -97,15 +97,14 @@ describe("<Settings />", () => {
       await userEvent.click(screen.getByRole("menuitem", { name: "Weather" }));
     };
 
-    it("unit and location live in Settings and update the widget", async () => {
+    it("unit and location live in the widget's settings and update it", async () => {
       vi.stubGlobal("fetch", fetchMock);
       localStorage.setItem(PLACE_KEY, JSON.stringify({ name: "Here", latitude: 1, longitude: 2 }));
       render(<App />);
       await openWeather();
       expect(await screen.findByLabelText("Temperature")).toHaveTextContent("20°C");
 
-      await openSettings();
-      await userEvent.click(screen.getByText("weather", { selector: "summary" }));
+      await userEvent.click(screen.getByRole("button", { name: "weather.exe settings" }));
       await userEvent.click(screen.getByRole("radio", { name: "°F" }));
       expect(await screen.findByText("68°F")).toBeInTheDocument();
 
@@ -187,10 +186,10 @@ describe("<Settings />", () => {
     });
   });
 
-  describe("video sets (Settings > video)", () => {
+  describe("video sets (video_player.exe ⚙)", () => {
     it("switches the video set and remembers it", async () => {
       const { unmount } = render(<App />);
-      await openSettings();
+      await userEvent.click(screen.getByRole("button", { name: "video_player.exe settings" }));
       await userEvent.click(screen.getByRole("radio", { name: "games" }));
       expect(screen.getByTestId("video-cover").style.backgroundImage).toContain("YqU0N7N9JSs");
       expect(localStorage.getItem(SCENE_KEY)).toBe('"games"');
@@ -201,10 +200,10 @@ describe("<Settings />", () => {
     });
   });
 
-  describe("music (Settings > music)", () => {
+  describe("music (radio.exe ⚙)", () => {
     it("is internet radio with mood icons, independent from the video", async () => {
       render(<App />);
-      await openSettings();
+      await userEvent.click(screen.getByRole("button", { name: "radio.exe settings" }));
       await userEvent.click(screen.getByRole("radio", { name: "jazz" }));
       expect(screen.getByLabelText("Now playing")).toHaveTextContent("Radio Swiss Jazz");
       // the video set is untouched
@@ -241,15 +240,18 @@ describe("<Settings />", () => {
 
   it("video wallpaper checkbox mirrors the player toggle", async () => {
     render(<App />);
-    await openSettings();
-    const checkbox = screen.getByRole("checkbox", { name: "play video as wallpaper" });
-    await userEvent.click(checkbox);
+    await userEvent.click(screen.getByRole("button", { name: "video_player.exe settings" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: "play video as wallpaper" }));
     expect(document.querySelector("[data-video-surface]")).toHaveAttribute("data-video-surface", "wallpaper");
+    // the video window tucks away (minimized), and its settings with it
+    expect(screen.getByRole("button", { name: "Video as wallpaper", hidden: true })).toHaveAttribute("aria-pressed", "true");
+  });
 
-    // turning it off reopens the video window even if it was closed
-    await userEvent.click(screen.getByLabelText("Close video_player.exe"));
-    await userEvent.click(checkbox);
-    expect(screen.getByRole("region", { name: "video_player.exe" })).toBeVisible();
+  it("keeps only the global settings; widgets have their own", async () => {
+    render(<App />);
+    const settings = await openSettings();
+    const titles = [...settings.querySelectorAll("summary")].map((s) => s.textContent);
+    expect(titles).toEqual(["themes", "scene", "fonts"]);
   });
 
   describe("fonts", () => {

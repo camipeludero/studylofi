@@ -1,11 +1,8 @@
 import { use } from "react";
-import { WindowManagerContext } from "@/desktop/windowManager.context";
 import { AppSettingsContext } from "@/phone/phone.context";
-import { readStorage, writeStorage } from "@/hooks/useLocalStorage";
 import { useNow } from "@/hooks/useNow";
 import { dayKey } from "@/lib/days";
 import { WindowFooter } from "../Basic/Window";
-import { OPEN_SECTIONS_KEY } from "../Settings/Settings";
 import TodoProgress from "../TodoList/TodoProgress";
 import { isDue, todayProgress, visible } from "./habitLogic";
 import HabitRow from "./HabitRow";
@@ -16,7 +13,6 @@ const SMALL_BTN = "bevel-btn border-2 border-primary bg-surface px-2 py-0.5 text
 export default function Habits() {
   const today = dayKey(useNow(60_000));
   const [habits, update] = useHabits();
-  const wm = use(WindowManagerContext);
   const openAppSettings = use(AppSettingsContext);
 
   const active = visible(habits).filter((h) => !h.archived);
@@ -30,13 +26,6 @@ export default function Habits() {
     update(() => next);
   };
 
-  const editInSettings = () => {
-    if (openAppSettings) return openAppSettings();
-    const open = readStorage<string[]>(OPEN_SECTIONS_KEY, []);
-    writeStorage(OPEN_SECTIONS_KEY, [...new Set([...open, "habits"])]);
-    wm?.dispatch({ type: "open", id: "settings" });
-  };
-
   const footer =
     total === 0 ? (active.length ? "Rest day ♥" : "Small steps, every day ♥") : done === total ? "All done today ♥" : `${total - done} to go today`;
 
@@ -46,7 +35,7 @@ export default function Habits() {
         {active.length === 0 ? (
           <div className="flex flex-auto flex-col items-center justify-center gap-1 py-4 text-center">
             <p className="font-bold">No habits yet</p>
-            <p className="text-xs opacity-70">Add them in Settings &gt; habits</p>
+            <p className="text-xs opacity-70">Add them in ⚙ settings</p>
           </div>
         ) : (
           <div className="min-h-0 flex-auto overflow-y-auto">
@@ -69,8 +58,8 @@ export default function Habits() {
         )}
         <div className="flex items-center gap-2 text-xs">
           {total > 0 && <TodoProgress done={done} total={total} label="Habits done today" />}
-          {wm && (
-            <button type="button" className={`${SMALL_BTN} ml-auto`} onClick={editInSettings}>
+          {openAppSettings && (
+            <button type="button" className={`${SMALL_BTN} ml-auto`} onClick={openAppSettings}>
               {active.length ? "edit" : "add habits"}
             </button>
           )}

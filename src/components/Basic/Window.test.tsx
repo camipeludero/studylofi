@@ -41,6 +41,23 @@ describe("<Window />", () => {
     expect(h.onClose).toHaveBeenCalledOnce();
   });
 
+  it("shows ⚙ only for windows with settings", async () => {
+    const onSettings = vi.fn();
+    setup({ onSettings, settingsOpen: true });
+    const gear = screen.getByRole("button", { name: "demo settings" });
+    expect(gear).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(gear);
+    expect(onSettings).toHaveBeenCalledOnce();
+  });
+
+  it("has no ⚙, minimize or maximize without their handlers", () => {
+    setup({ onMinimize: undefined, onToggleMaximize: undefined });
+    expect(screen.queryByRole("button", { name: "demo settings" })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Minimize demo")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Maximize demo")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Close demo")).toBeInTheDocument();
+  });
+
   it("focuses on pointer down", async () => {
     const h = setup();
     await userEvent.click(screen.getByText("body"));

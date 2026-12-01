@@ -18,7 +18,6 @@ import Select from "../Basic/Select";
 import { LEVELS, type Level } from "../Games/sudoku/sudokuLogic";
 import { SUDOKU_LEVEL_KEY } from "../Games/sudoku/Sudoku";
 
-const HEADING = "tracking-wider text-primary uppercase";
 const CHECK = "accent-[var(--color-primary)]";
 
 /** A labelled dropdown row: "speed  [normal ▾]". */
@@ -50,92 +49,95 @@ function Choice<T extends string>({
   );
 }
 
-/** Per-game options; changing size or speed starts a new game. */
-export default function GameSettings() {
+const BOX = "flex flex-col gap-2 text-xs";
+
+/** bee_sweeper.exe ⚙. A new board size starts a new game. */
+export function SweeperSettings() {
   const [stored, setStored] = useLocalStorage<Difficulty>(DIFFICULTY_KEY, "small");
   const difficulty: Difficulty = isDifficulty(stored) ? stored : "small";
-  const [snakeStored, setSnake] = useLocalStorage<SnakeOptions>(SNAKE_OPTIONS_KEY, SNAKE_DEFAULTS);
-  const snake = cleanSnake(snakeStored);
-  const [blocksStored, setBlocks] = useLocalStorage<BlocksOptions>(BLOCKS_OPTIONS_KEY, BLOCKS_DEFAULTS);
-  const blocks = cleanBlocks(blocksStored);
-  const [sudokuStored, setSudokuLevel] = useLocalStorage<Level>(SUDOKU_LEVEL_KEY, "easy");
-  const sudokuLevel: Level = LEVELS.includes(sudokuStored) ? sudokuStored : "easy";
-
   return (
-    <div className="flex flex-col gap-3 text-xs">
-      <div className="flex flex-col gap-2">
-        <p className={HEADING}>bee sweeper board</p>
-        <Choice
-          title="board"
-          label="Board size"
-          options={Object.keys(DIFFICULTIES) as Difficulty[]}
-          value={difficulty}
-          onChange={setStored}
-          text={(d) => `${DIFFICULTIES[d].label} · ${DIFFICULTIES[d].bees} bees`}
-        />
-      </div>
+    <div className={BOX}>
+      <Choice
+        title="board"
+        label="Board size"
+        options={Object.keys(DIFFICULTIES) as Difficulty[]}
+        value={difficulty}
+        onChange={setStored}
+        text={(d) => `${DIFFICULTIES[d].label} · ${DIFFICULTIES[d].bees} bees`}
+      />
+    </div>
+  );
+}
 
-      <div className="flex flex-col gap-2">
-        <p className={HEADING}>snake</p>
-        <Choice
-          title="board"
-          label="Snake board size"
-          options={Object.keys(SNAKE_SIZES) as SnakeSize[]}
-          value={snake.size}
-          onChange={(size) => setSnake({ ...snake, size })}
-          text={(s) => `${s} · ${SNAKE_SIZES[s]}×${SNAKE_SIZES[s]}`}
+/** snake.exe ⚙. Changing size or speed starts a new game. */
+export function SnakeSettings() {
+  const [stored, setSnake] = useLocalStorage<SnakeOptions>(SNAKE_OPTIONS_KEY, SNAKE_DEFAULTS);
+  const snake = cleanSnake(stored);
+  return (
+    <div className={BOX}>
+      <Choice
+        title="board"
+        label="Snake board size"
+        options={Object.keys(SNAKE_SIZES) as SnakeSize[]}
+        value={snake.size}
+        onChange={(size) => setSnake({ ...snake, size })}
+        text={(s) => `${s} · ${SNAKE_SIZES[s]}×${SNAKE_SIZES[s]}`}
+      />
+      <Choice
+        title="speed"
+        label="Snake speed"
+        options={PACES}
+        value={snake.pace}
+        onChange={(pace) => setSnake({ ...snake, pace })}
+        text={(p) => p}
+      />
+      <label className="flex cursor-pointer items-center gap-2">
+        <input
+          type="checkbox"
+          className={CHECK}
+          checked={snake.wrap}
+          onChange={(e) => setSnake({ ...snake, wrap: e.target.checked })}
         />
-        <Choice
-          title="speed"
-          label="Snake speed"
-          options={PACES}
-          value={snake.pace}
-          onChange={(pace) => setSnake({ ...snake, pace })}
-          text={(p) => p}
-        />
-        <label className="flex cursor-pointer items-center gap-2">
-          <input
-            type="checkbox"
-            className={CHECK}
-            checked={snake.wrap}
-            onChange={(e) => setSnake({ ...snake, wrap: e.target.checked })}
-          />
-          walls wrap around
-        </label>
-      </div>
+        walls wrap around
+      </label>
+    </div>
+  );
+}
 
-      <div className="flex flex-col gap-2">
-        <p className={HEADING}>block drop</p>
-        <Choice
-          title="speed"
-          label="Block Drop speed"
-          options={PACES}
-          value={blocks.pace}
-          onChange={(pace) => setBlocks({ ...blocks, pace })}
-          text={(p) => p}
+/** block_drop.exe ⚙. Changing the speed starts a new game. */
+export function BlocksSettings() {
+  const [stored, setBlocks] = useLocalStorage<BlocksOptions>(BLOCKS_OPTIONS_KEY, BLOCKS_DEFAULTS);
+  const blocks = cleanBlocks(stored);
+  return (
+    <div className={BOX}>
+      <Choice
+        title="speed"
+        label="Block Drop speed"
+        options={PACES}
+        value={blocks.pace}
+        onChange={(pace) => setBlocks({ ...blocks, pace })}
+        text={(p) => p}
+      />
+      <label className="flex cursor-pointer items-center gap-2">
+        <input
+          type="checkbox"
+          className={CHECK}
+          checked={blocks.ghost}
+          onChange={(e) => setBlocks({ ...blocks, ghost: e.target.checked })}
         />
-        <label className="flex cursor-pointer items-center gap-2">
-          <input
-            type="checkbox"
-            className={CHECK}
-            checked={blocks.ghost}
-            onChange={(e) => setBlocks({ ...blocks, ghost: e.target.checked })}
-          />
-          show where pieces land
-        </label>
-      </div>
+        show where pieces land
+      </label>
+    </div>
+  );
+}
 
-      <div className="flex flex-col gap-2">
-        <p className={HEADING}>sudoku</p>
-        <Choice
-          title="level"
-          label="Sudoku level"
-          options={LEVELS}
-          value={sudokuLevel}
-          onChange={setSudokuLevel}
-          text={(l) => l}
-        />
-      </div>
+/** sudoku.exe ⚙. A new level starts a new puzzle. */
+export function SudokuSettings() {
+  const [stored, setLevel] = useLocalStorage<Level>(SUDOKU_LEVEL_KEY, "easy");
+  const level: Level = LEVELS.includes(stored) ? stored : "easy";
+  return (
+    <div className={BOX}>
+      <Choice title="level" label="Sudoku level" options={LEVELS} value={level} onChange={setLevel} text={(l) => l} />
     </div>
   );
 }

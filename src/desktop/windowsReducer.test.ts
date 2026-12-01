@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  beside,
   clampPosition,
   resizeBy,
   createInitialState,
@@ -145,5 +146,21 @@ describe("resizeBy", () => {
 
   it("min wins when the desktop is smaller than the minimum", () => {
     expect(resizeBy(start, { dx: 0, dy: 0 }, "se", min, { width: 100, height: 100 })).toEqual({ width: 220, height: 150 });
+  });
+});
+
+describe("beside", () => {
+  const area = { width: 1000 };
+
+  it("opens to the right of the window", () => {
+    expect(beside({ x: 100, y: 40 }, 300, 300, area)).toEqual({ x: 412, y: 40 });
+  });
+
+  it("opens to the left when the right side has no room", () => {
+    expect(beside({ x: 600, y: 40 }, 300, 300, area)).toEqual({ x: 288, y: 40 });
+  });
+
+  it("stays on screen when neither side has room", () => {
+    expect(beside({ x: 200, y: 40 }, 700, 300, area)).toEqual({ x: 700, y: 40 });
   });
 });

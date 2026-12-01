@@ -97,7 +97,7 @@ describe("phone layout", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Back to home" }));
     await userEvent.click(await screen.findByRole("button", { name: "Open clock" }));
-    await userEvent.click(screen.getByRole("button", { name: "clock settings" }));
+    await userEvent.click(screen.getByRole("button", { name: "clock.exe settings" }));
     expect(screen.getByRole("region", { name: "clock.exe" })).toHaveTextContent(/24/);
   });
 

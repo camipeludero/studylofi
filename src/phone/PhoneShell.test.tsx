@@ -201,7 +201,7 @@ describe("phone layout", () => {
     setPhone(true);
     render(<App />);
     const radio = screen.getByRole("region", { name: "radio" });
-    expect(within(radio).getByText("radio.exe")).toBeInTheDocument();
+    expect(within(radio).getByText("music.exe")).toBeInTheDocument();
     await userEvent.selectOptions(within(radio).getByRole("combobox", { name: "Mood" }), "jazz");
     expect(JSON.parse(localStorage.getItem(MOOD_KEY)!)).toBe("jazz");
     expect(within(radio).getByRole("button", { name: "Pause" })).toBeDisabled();

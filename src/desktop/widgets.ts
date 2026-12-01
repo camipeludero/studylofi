@@ -66,7 +66,7 @@ export type Widget = {
 export const WIDGETS: Widget[] = [
   {
     id: "music",
-    title: "radio.exe",
+    title: "music.exe",
     label: "Music",
     icon: musicIcon,
     menu: "widgets",

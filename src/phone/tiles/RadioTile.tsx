@@ -21,7 +21,7 @@ export default function RadioTile({ size, onOpen }: { size: TileSize; onOpen: ()
 
   if (size === "small") {
     return (
-      <Tile label="radio" windowTitle="radio.exe" onOpen={onOpen} className="h-28 gap-1 p-2">
+      <Tile label="radio" windowTitle="music.exe" onOpen={onOpen} className="h-28 gap-1 p-2">
         <div className="flex items-center gap-1.5">
           {mood ? <MaskIcon src={mood.icon} className={`size-7 shrink-0 text-primary ${on ? "pet-bob" : ""}`} /> : <span>♪</span>}
           <div className="flex min-w-0 flex-col leading-tight">
@@ -45,7 +45,7 @@ export default function RadioTile({ size, onOpen }: { size: TileSize; onOpen: ()
   }
 
   return (
-    <Tile label="radio" windowTitle="radio.exe" onOpen={onOpen} className="flex-row gap-2 p-2">
+    <Tile label="radio" windowTitle="music.exe" onOpen={onOpen} className="flex-row gap-2 p-2">
       <div className="sunken flex size-[5.5rem] shrink-0 flex-col items-center justify-center gap-1 border-2 border-border bg-highlight text-primary">
         {mood ? <MaskIcon src={mood.icon} className={`size-10 ${on ? "pet-bob" : ""}`} /> : <span className="text-2xl">♪</span>}
         <span className="text-[0.55rem] text-ink">{status}</span>

@@ -6,7 +6,7 @@ const WIDTH = 300;
 const MIN_SIZE = { width: 240, height: 140 };
 
 type SettingsWindowProps = {
-  /** the widget's window title, e.g. radio.exe */
+  /** the widget's window title, e.g. music.exe */
   title: string;
   /** the widget's window: the settings open next to it */
   anchor: { position: Point; width: number };

@@ -154,7 +154,7 @@ describe("stations", () => {
   });
 });
 
-describe("radio.exe footer", () => {
+describe("music.exe footer", () => {
   it("spans the window (not inside the padded content)", () => {
     render(
       <RadioProvider>

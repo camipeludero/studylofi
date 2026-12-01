@@ -2,7 +2,7 @@
 
 Source: Figma moodboard `studylofi` (moodboard, icons, themes, widgets, scenes, settings, wireframe pages).
 
-Target experience (wireframe): a retro desktop. Themed wallpaper or original animated scene, draggable `.exe` windows, a taskbar with Start menu, open-window tabs and a clock. Music is internet radio (`radio.exe`); YouTube lives in its own player window, optionally as the wallpaper.
+Target experience (wireframe): a retro desktop. Themed wallpaper or original animated scene, draggable `.exe` windows, a taskbar with Start menu, open-window tabs and a clock. Music is internet radio (`music.exe`); YouTube lives in its own player window, optionally as the wallpaper.
 
 ## Feature inventory (from Figma)
 
@@ -14,7 +14,7 @@ Target experience (wireframe): a retro desktop. Themed wallpaper or original ani
 | Themes | pink/lilac, classic grey, beige/brown, midnight (stars), moss | done: 6 themes (moss, pink, classic/early Mac, beige, midnight, vaporwave), each restyled from references |
 | Scenes | anime, games, cottage-core, nature, city, minimal | done: 6 original animated scenes (one per theme) + YouTube video sets |
 | Settings window | tool toggles, themes, scenes | done: collapsible themes, scene, music, fonts, clock, weather, games, video |
-| Music player window | URL bar, video, progress + time, like, prev/play-pause/next, shuffle, fullscreen | done, split: `radio.exe` (internet radio, moods, favorites) + `video_player.exe` (YouTube, wallpaper) |
+| Music player window | URL bar, video, progress + time, like, prev/play-pause/next, shuffle, fullscreen | done, split: `music.exe` (internet radio, moods, favorites) + `video_player.exe` (YouTube, wallpaper) |
 | Pomodoro | pixel clock, play/reset, session/break steppers | done, scales into focus mode; pixel fonts via font picker |
 | Todo | checklist, add/clear, footer; ref: progress bar, multiple lists | done: empty state, progress bar, multiple lists |
 | Images widget | `image.jpg` window (affirmation poster) | done |
@@ -127,7 +127,7 @@ Target experience (wireframe): a retro desktop. Themed wallpaper or original ani
 
 ## Music → internet radio (2026-11-26)
 
-- [x] Music widget (`radio.exe`) plays internet radio: 28 curated https stations from radio-browser.info in 6 moods (lofi, chillhop, jazz, ambient, synthwave, classical) + favorite stations
+- [x] Music widget (`music.exe`) plays internet radio: 28 curated https stations from radio-browser.info in 6 moods (lofi, chillhop, jazz, ambient, synthwave, classical) + favorite stations
 - [x] Mood picker with pixelarticons icons, station list, favorites in Settings > music; volume + mute in the widget
 - [x] Video player independent from music: YouTube link bar, title, progress, play/pause, stop, volume, wallpaper; video sets in Settings > video
 - [x] Spotify evaluated: embeds give full songs only to logged-in desktop listeners (30 s previews otherwise) and can't be restyled; the full SDK needs Premium for every listener and is capped at 5 users. Not used.
@@ -205,7 +205,7 @@ Target experience (wireframe): a retro desktop. Themed wallpaper or original ani
 
 ## Decisions (2026-11-26)
 
-- Music = internet radio (`radio.exe`); video = YouTube (`video_player.exe`), independent; optional video wallpaper
+- Music = internet radio (`music.exe`); video = YouTube (`video_player.exe`), independent; optional video wallpaper
 - (2026-11-27) For studying and working, not only studying. Name stays "studylofi" ("lofi desk" was tried and reverted: lofidesk.vercel.app is taken). Storage keys keep the `studylofi.` prefix so saved data survives
 - Moss is the default theme
 - (2026-11-27) Optional accounts, free tiers only: Neon Auth (Google + email) + Data API; the app stays fully usable without signing in

@@ -200,10 +200,10 @@ describe("<Settings />", () => {
     });
   });
 
-  describe("music (radio.exe ⚙)", () => {
+  describe("music (music.exe ⚙)", () => {
     it("is internet radio with mood icons, independent from the video", async () => {
       render(<App />);
-      await userEvent.click(screen.getByRole("button", { name: "radio.exe settings" }));
+      await userEvent.click(screen.getByRole("button", { name: "music.exe settings" }));
       await userEvent.click(screen.getByRole("radio", { name: "jazz" }));
       expect(screen.getByLabelText("Now playing")).toHaveTextContent("Radio Swiss Jazz");
       // the video set is untouched

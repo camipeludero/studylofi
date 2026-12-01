@@ -9,7 +9,7 @@ type TileProps = {
   children: ReactNode;
   className?: string;
   dark?: boolean;
-  /** shows a little window title bar, e.g. "radio.exe" */
+  /** shows a little window title bar, e.g. "music.exe" */
   windowTitle?: string;
   /** tapping the tile (outside its own controls) opens this */
   onOpen?: () => void;

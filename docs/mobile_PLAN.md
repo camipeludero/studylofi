@@ -28,7 +28,7 @@ Phones get their own layout: a home screen of live widget tiles (D1 in the mocku
 - [x] `DateWeatherTile`: week strip (Monday first), date, temp + condition from `WeatherContext`; tap → weather app
 - [x] `QuoteTile`: daily quote (`dailyIndex`); tap → quotes
 - [x] `ClockTile`: big clock, respects 12/24h; tap → clock
-- [x] `RadioTile`: retro CD player (`radio.exe` title bar, mood art, mood + station dropdowns, volume, ◀◀ ▶ ❚❚ ▶▶)
+- [x] `RadioTile`: retro CD player (`music.exe` title bar, mood art, mood + station dropdowns, volume, ◀◀ ▶ ❚❚ ▶▶)
 - [x] `ImagesTile`: your pictures in an `image.jpg` frame, ◀ ▶ to flip
 - [x] Edit mode: move (drag / keys), hide, add back — `homeLayout.ts` (+ test), `EditableTile.tsx`
 - [x] Resize: ⤡ cycles small / wide / big (per tile what fits); radio small = compact player, habits big = up to 8, images and quote big = taller; saved with the layout

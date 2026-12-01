@@ -5,7 +5,7 @@ import { spotifyEmbedUrl } from "../Radio/spotify";
 
 const ICON_BTN = "bevel-btn flex shrink-0 items-center justify-center border-none bg-transparent text-primary";
 
-/** radio.exe: internet radio (prev / play-pause / next, station, volume) or the user's Spotify embed. */
+/** music.exe: internet radio (prev / play-pause / next, station, volume) or the user's Spotify embed. */
 export default function MusicPlayer() {
   const r = useRadio();
   return (

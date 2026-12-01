@@ -21,7 +21,7 @@ describe("<Desktop />", () => {
   it("opens video, music, todo and pomodoro by default with taskbar tabs", () => {
     render(<App />);
     expect(screen.getByRole("region", { name: "video_player.exe" })).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "radio.exe" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "music.exe" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "todo_list.exe" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "pomodoro.exe" })).toBeInTheDocument();
     expect(taskbar().getAllByRole("button")).toHaveLength(4);
@@ -109,7 +109,7 @@ describe("<Desktop />", () => {
       }),
     );
     render(<App />);
-    const music = screen.getByRole("region", { name: "radio.exe" });
+    const music = screen.getByRole("region", { name: "music.exe" });
     expect(music.style.width).toBe("260px");
     expect(music.style.maxHeight).toBe("min(180px, 100%)");
     // a cap, not a fixed height: shorter content shrinks the window
@@ -165,7 +165,7 @@ describe("<Desktop />", () => {
       render(<App />);
       await userEvent.click(screen.getByLabelText("Close video_player.exe"));
       expect(surface()).toBeUndefined();
-      expect(screen.getByRole("region", { name: "radio.exe" })).toBeInTheDocument();
+      expect(screen.getByRole("region", { name: "music.exe" })).toBeInTheDocument();
       expect(screen.getByLabelText("Now playing")).toHaveTextContent("Hunter.FM Lo-Fi");
     });
 
@@ -181,15 +181,15 @@ describe("<Desktop />", () => {
   });
 
   describe("widget settings (⚙)", () => {
-    const panel = () => screen.queryByRole("region", { name: "radio.exe · settings" });
-    const gear = () => screen.getByRole("button", { name: "radio.exe settings" });
+    const panel = () => screen.queryByRole("region", { name: "music.exe · settings" });
+    const gear = () => screen.getByRole("button", { name: "music.exe settings" });
 
     it("opens the widget's own settings in a window next to it", async () => {
       render(<App />);
       expect(panel()).not.toBeInTheDocument();
       await userEvent.click(gear());
 
-      const radio = screen.getByRole("region", { name: "radio.exe" });
+      const radio = screen.getByRole("region", { name: "music.exe" });
       const settings = within(panel()!);
       expect(settings.getByRole("radiogroup", { name: "Mood" })).toBeInTheDocument();
       // just this widget's settings
@@ -209,20 +209,20 @@ describe("<Desktop />", () => {
       expect(panel()).not.toBeInTheDocument();
 
       await userEvent.click(gear());
-      await userEvent.click(screen.getByLabelText("Close radio.exe · settings"));
+      await userEvent.click(screen.getByLabelText("Close music.exe · settings"));
       expect(panel()).not.toBeInTheDocument();
-      expect(screen.getByRole("region", { name: "radio.exe" })).toBeInTheDocument();
+      expect(screen.getByRole("region", { name: "music.exe" })).toBeInTheDocument();
     });
 
     it("hides with its widget when minimized and closes with it", async () => {
       render(<App />);
       await userEvent.click(gear());
-      await userEvent.click(screen.getByLabelText("Minimize radio.exe"));
-      expect(document.querySelector('section[aria-label="radio.exe · settings"]')).not.toBeVisible();
+      await userEvent.click(screen.getByLabelText("Minimize music.exe"));
+      expect(document.querySelector('section[aria-label="music.exe · settings"]')).not.toBeVisible();
 
-      await userEvent.click(taskbar().getByRole("button", { name: "radio.exe" }));
+      await userEvent.click(taskbar().getByRole("button", { name: "music.exe" }));
       expect(panel()).toBeVisible();
-      await userEvent.click(screen.getByLabelText("Close radio.exe"));
+      await userEvent.click(screen.getByLabelText("Close music.exe"));
       expect(panel()).not.toBeInTheDocument();
       expect(taskbar().getAllByRole("button")).toHaveLength(3);
     });

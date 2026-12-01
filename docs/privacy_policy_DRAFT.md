@@ -43,6 +43,7 @@ Some features load content from other services. They see what any website you vi
 | Vercel | hosting the app | standard web request data (IP address, browser) |
 | Neon | accounts and sync (only when signed in) | your account and synced data |
 | Google | signing in (only if you use it) | the sign-in itself |
+| Google Calendar | showing your events in the calendar (only if you connect it) | a read-only request for your main calendar's events; they stay in your browser and are never sent to us |
 | YouTube | the video player and its thumbnails | the videos you play |
 | radio-browser.info and radio stations | finding and playing radio streams | the station you tune in to |
 | Spotify | the Spotify player (only if you add a link) | the playlist you play |

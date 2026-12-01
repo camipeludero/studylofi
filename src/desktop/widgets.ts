@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import aboutIcon from "@/assets/icons/streamline/about.svg";
 import accountIcon from "@/assets/icons/streamline/account.svg";
+import calendarIcon from "@/assets/icons/streamline/calendar.svg";
 import clockIcon from "@/assets/icons/streamline/clock.svg";
 import blocksIcon from "@/assets/icons/streamline/blocks.svg";
 import bugIcon from "@/assets/icons/streamline/bug.svg";
@@ -19,6 +20,7 @@ import habitsIcon from "@/assets/icons/streamline/habits.svg";
 import todoIcon from "@/assets/icons/streamline/todo.svg";
 import videoIcon from "@/assets/icons/streamline/video.svg";
 import weatherIcon from "@/assets/icons/streamline/weather.svg";
+import Calendar from "@/components/Calendar/Calendar";
 import ClockWidget from "@/components/Clock/ClockWidget";
 import BeeSweeper from "@/components/Games/BeeSweeper";
 import BlockDrop from "@/components/Games/blocks/BlockDrop";
@@ -141,6 +143,17 @@ export const WIDGETS: Widget[] = [
     minSize: { width: 200, height: 160 },
     defaultPosition: (a) => ({ x: a.width - 300, y: a.height - 260 }),
     Component: ClockWidget,
+  },
+  {
+    id: "calendar",
+    title: "calendar.exe",
+    label: "Calendar",
+    icon: calendarIcon,
+    menu: "widgets",
+    width: 300,
+    minSize: { width: 260, height: 300 },
+    defaultPosition: (a) => ({ x: a.width * 0.5 - 150, y: 56 }),
+    Component: Calendar,
   },
   {
     id: "quotes",

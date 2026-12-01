@@ -28,3 +28,4 @@ They are drawn on a 21x21 pixel grid inside a 32x32 box.
 | blocks.svg | coding-apps-websites-module |
 | sudoku.svg | interface-essential-dial-pad-1 |
 | double.svg | entertainment-events-hobbies-board-game-dice |
+| calendar.svg | interface-essential-calendar-appointment |

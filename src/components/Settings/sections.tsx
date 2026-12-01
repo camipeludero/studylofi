@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { WidgetId } from "@/desktop/windowsReducer";
 import { BACKGROUNDS } from "@/settings/backgrounds";
 import BackgroundPicker from "./BackgroundPicker";
+import CalendarSettings from "./CalendarSettings";
 import ClockFormat from "./ClockFormat";
 import FontPicker from "./FontPicker";
 import { BlocksSettings, SnakeSettings, SudokuSettings, SweeperSettings } from "./GameSettings";
@@ -26,6 +27,7 @@ export const APP_SETTINGS: Partial<Record<WidgetId, ReactNode>> = {
   music: <MusicSettings />,
   video: <VideoSettings />,
   clock: <ClockFormat />,
+  calendar: <CalendarSettings />,
   habits: <HabitSettings />,
   weather: <WeatherSettings />,
   games: <SweeperSettings />,

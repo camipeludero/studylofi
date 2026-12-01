@@ -1,4 +1,4 @@
-export const WIDGET_IDS = ["music", "video", "pomodoro", "todo", "habits", "sketch", "clock", "quotes", "images", "weather", "games", "paint", "snake", "blocks", "sudoku", "double", "pet", "account", "settings", "about"] as const;
+export const WIDGET_IDS = ["music", "video", "pomodoro", "todo", "habits", "sketch", "clock", "calendar", "quotes", "images", "weather", "games", "paint", "snake", "blocks", "sudoku", "double", "pet", "account", "settings", "about"] as const;
 export type WidgetId = (typeof WIDGET_IDS)[number];
 
 export type Point = { x: number; y: number };

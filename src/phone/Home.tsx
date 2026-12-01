@@ -23,7 +23,7 @@ import { TILE_DEFS } from "./HomeTiles";
 import type { Route } from "./usePhoneRoute";
 
 /** Apps with an icon on home (the rest open from their tile, or from the games folder). */
-const ICON_APPS: WidgetId[] = ["todo", "sketch", "images", "video", "pet", "settings", "account", "about"];
+const ICON_APPS: WidgetId[] = ["todo", "calendar", "sketch", "images", "video", "pet", "settings", "account", "about"];
 const SMALL_BTN = "bevel-btn rounded-[3px] border-2 border-border bg-surface px-3 py-1 text-xs text-ink";
 
 /** Phone home: live widget tiles (yours to arrange), then app icons. */

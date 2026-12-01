@@ -1,5 +1,5 @@
 /** Which home tiles show, in order. Synced, so every phone shows the same home. */
-export const TILES = ["weather", "quote", "clock", "radio", "focus", "habits", "images", "pet", "timeLeft"] as const;
+export const TILES = ["weather", "quote", "clock", "radio", "focus", "habits", "calendar", "images", "pet", "timeLeft"] as const;
 export type TileId = (typeof TILES)[number];
 
 /** small = half width, wide = full width, big = full width and taller. */
@@ -12,6 +12,7 @@ export const TILE_SIZES: Record<TileId, TileSize[]> = {
   radio: ["wide", "small"],
   focus: ["small", "wide"],
   habits: ["small", "wide", "big"],
+  calendar: ["small", "wide", "big"],
   images: ["small", "wide", "big"],
   pet: ["small", "wide"],
   timeLeft: ["wide", "small"],

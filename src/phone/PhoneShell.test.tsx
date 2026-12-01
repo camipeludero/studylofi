@@ -41,7 +41,7 @@ describe("phone layout", () => {
   it("phones get the home screen: tiles and app icons, no taskbar", () => {
     setPhone(true);
     render(<App />);
-    for (const tile of ["weather", "quote", "clock", "radio", "focus", "habits", "images", "time left", "pet"]) {
+    for (const tile of ["weather", "quote", "clock", "radio", "focus", "habits", "calendar", "images", "time left", "pet"]) {
       expect(screen.getByRole("region", { name: tile })).toBeInTheDocument();
     }
     const apps = screen.getByRole("navigation", { name: "Apps" });
@@ -205,6 +205,30 @@ describe("phone layout", () => {
     await userEvent.selectOptions(within(radio).getByRole("combobox", { name: "Mood" }), "jazz");
     expect(JSON.parse(localStorage.getItem(MOOD_KEY)!)).toBe("jazz");
     expect(within(radio).getByRole("button", { name: "Pause" })).toBeDisabled();
+  });
+
+  it("the calendar tile shows today and its Google Calendar events, and opens the calendar", async () => {
+    setPhone(true);
+    localStorage.setItem("studylofi.calendar.google", JSON.stringify({ token: "tok", expires: Date.now() + 3_600_000 }));
+    const now = new Date();
+    const at = (h: number) => new Date(now.getFullYear(), now.getMonth(), now.getDate(), h).toISOString();
+    const items = [
+      { id: "a", summary: "Standup", start: { dateTime: at(9) } },
+      { id: "b", summary: "Lunch", start: { dateTime: at(13) } },
+    ];
+    vi.stubGlobal("fetch", vi.fn((url: string) => Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(url.includes("googleapis.com/calendar") ? { items } : {}) } as Response)));
+    try {
+      render(<App />);
+      const tile = screen.getByRole("region", { name: "calendar" });
+      expect(within(tile).getByText(String(now.getDate()))).toBeInTheDocument();
+      // small tile: the first event, and how many more
+      expect(await within(tile).findByText("Standup")).toBeInTheDocument();
+      expect(within(tile).getByText("+1 more")).toBeInTheDocument();
+      await userEvent.click(within(tile).getByRole("button", { name: "Open calendar" }));
+      expect(screen.getByRole("region", { name: "calendar.exe" })).toBeInTheDocument();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("the images tile shows the poster", () => {

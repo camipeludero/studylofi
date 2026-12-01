@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { TileId, TileSize } from "./homeLayout";
+import CalendarTile from "./tiles/CalendarTile";
 import ClockTile from "./tiles/ClockTile";
 import DateWeatherTile from "./tiles/DateWeatherTile";
 import FocusTile from "./tiles/FocusTile";
@@ -22,6 +23,7 @@ export const TILE_DEFS: Record<TileId, TileDef> = {
   radio: { label: "radio", render: (open, size) => <RadioTile size={size} onOpen={() => open("music")} /> },
   focus: { label: "focus", render: (open) => <FocusTile onOpen={() => open("pomodoro")} /> },
   habits: { label: "habits", render: (open, size) => <HabitsTile size={size} onOpen={() => open("habits")} /> },
+  calendar: { label: "calendar", render: (open, size) => <CalendarTile size={size} onOpen={() => open("calendar")} /> },
   images: { label: "images", render: (open, size) => <ImagesTile size={size} onOpen={() => open("images")} /> },
   pet: { label: "pet", render: (open) => <PetTile onOpen={() => open("pet")} /> },
   timeLeft: { label: "time left", render: () => <TimeLeftTile /> },

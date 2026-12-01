@@ -33,6 +33,7 @@ Phones get their own layout: a home screen of live widget tiles (D1 in the mocku
 - [x] Edit mode: move (drag / keys), hide, add back — `homeLayout.ts` (+ test), `EditableTile.tsx`
 - [x] Resize: ⤡ cycles small / wide / big (per tile what fits); radio small = compact player, habits big = up to 8, images and quote big = taller; saved with the layout
 - [x] Per-app settings behind ⚙ — `AppScreen.tsx`, `Settings/sections.tsx`
+- [x] `CalendarTile`: today's date + today's Google Calendar events (when connected); big adds a mini month; tap → calendar
 - [x] `FocusTile`: countdown, phase, focused task, start/pause from the shared pomodoro
 - [x] `HabitsTile`: today's habits, tick from home (same `tick()` + coins); tap title → habits app
 - [x] `TimeLeftTile`: week + year progress bars (pure helper + test)

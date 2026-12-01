@@ -192,7 +192,7 @@ export const WIDGETS: Widget[] = [
     label: "Pixel Paint",
     icon: brushIcon,
     menu: "games",
-    width: 360,
+    width: 420,
     minSize: { width: 280, height: 360 },
     defaultPosition: (a) => ({ x: a.width / 2 - 180, y: 48 }),
     Component: PixelPaint,

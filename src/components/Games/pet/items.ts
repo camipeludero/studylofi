@@ -1,18 +1,26 @@
-import { PATTERNS } from "../pixelPaint/patterns";
 import { BUBBLES, type Sprite } from "./sprites";
 
-/** Pixel Paint's potted plant, reused as desktop decor */
-function fromPattern(id: string): Sprite {
-  const p = PATTERNS.find((x) => x.id === id)!;
-  const palette = Object.fromEntries(p.palette.map((c, i) => [String(i + 1), c]));
-  const rows = Array.from({ length: p.height }, (_, y) =>
-    p.grid
-      .slice(y * p.width, (y + 1) * p.width)
-      .map((c) => (c ? String(c) : "."))
-      .join(""),
-  );
-  return { palette, rows };
-}
+const PLANT: Sprite = {
+  palette: { 1: "#6fa86a", 2: "#3f7a4f", 3: "#c8754d", 4: "#9c5537", 5: "#2f3a28" },
+  rows: [
+    ".......11.......",
+    "......1221......",
+    "..11..1221..11..",
+    ".1221..11..1221.",
+    ".12211.22.11221.",
+    "..1121.22.1211..",
+    "....12122212....",
+    ".....2222222....",
+    "......22222.....",
+    ".......22.......",
+    "...5555555555...",
+    "...5333333335...",
+    "....53333335....",
+    "....53344335....",
+    ".....533345.....",
+    "......5555......",
+  ],
+};
 
 const HOUSE: Sprite = {
   palette: { o: "#4a2e1f", r: "#c8754d", d: "#9c5537", w: "#f4ead8", y: "#f6e7a4", k: "#8d5a44" },
@@ -83,7 +91,7 @@ export const ITEMS: Record<ItemId, Item> = {
   bowl: { label: "food bowl", price: 10, sprite: BOWL, spot: 0.32, blurb: "your pet eats here", cell: 5 },
   ball: { label: "ball", price: 15, sprite: BUBBLES.ball, spot: 0.5, blurb: "something to chase", cell: 4 },
   cushion: { label: "cushion", price: 20, sprite: CUSHION, spot: 0.62, blurb: "a comfy spot to sit", cell: 5 },
-  plant: { label: "plant", price: 25, sprite: fromPattern("plant"), spot: 0.9, blurb: "a bit of green", cell: 5 },
+  plant: { label: "plant", price: 25, sprite: PLANT, spot: 0.9, blurb: "a bit of green", cell: 5 },
   house: { label: "little house", price: 50, sprite: HOUSE, spot: 0.12, blurb: "sleeps inside at night", cell: 8 },
   rug: { label: "rug", price: 30, sprite: RUG, spot: 0.44, blurb: "cozy under your pets' paws", cell: 5 },
   lamp: { label: "lamp", price: 35, sprite: LAMP, spot: 0.76, blurb: "click to turn it on and off", cell: 5 },

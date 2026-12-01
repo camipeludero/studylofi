@@ -25,6 +25,7 @@ export default function PixelPaint() {
   const [progress, setProgress] = useLocalStorage<Record<string, Painted>>(PAINT_PROGRESS_KEY, {});
   const pattern = PATTERNS.find((p) => p.id === pictureId) ?? PATTERNS[0]!;
   const painted = sanitize(pattern, progress[pattern.id]);
+  const paintedSet = new Set(painted);
   const [code, setCode] = useState(1);
   const dragging = useRef(false);
   const done = isComplete(pattern, painted);
@@ -72,7 +73,7 @@ export default function PixelPaint() {
                   setCode(1);
                 }}
               >
-                <Thumbnail pattern={p} painted={sanitize(p, progress[p.id])} />
+                <Thumbnail pattern={p} saved={progress[p.id]} />
               </button>
             ))}
           </div>
@@ -91,7 +92,13 @@ export default function PixelPaint() {
           role="group"
           aria-label={`${pattern.label} canvas`}
           className="sunken fit-board grid touch-none border-2 border-primary select-none"
-          style={{ gridTemplateColumns: `repeat(${pattern.width}, minmax(0, 1fr))`, ["--reserve" as string]: "10rem" }}
+          style={{
+            gridTemplateColumns: `repeat(${pattern.width}, minmax(0, 1fr))`,
+            // numbers shrink with the cells: bigger pictures have smaller ones
+            fontSize: `clamp(0.4rem, ${42 / pattern.width}cqmin, 1rem)`,
+            ["--reserve" as string]: "10rem",
+            ["--ratio" as string]: pattern.width / pattern.height,
+          }}
           onPointerDown={(e) => {
             const i = cellFromPoint(e);
             if (i === null) return;
@@ -109,7 +116,7 @@ export default function PixelPaint() {
               // outside the picture: checkerboard, like a bead chart
               return <span key={i} aria-hidden="true" className={`aspect-square ${(i + Math.floor(i / pattern.width)) % 2 ? "bg-black/5" : ""}`} />;
             }
-            const isPainted = painted.includes(i);
+            const isPainted = paintedSet.has(i);
             const active = !isPainted && c === code;
             return (
               <button
@@ -118,7 +125,7 @@ export default function PixelPaint() {
                 data-cell={i}
                 aria-label={`cell ${i + 1}: colour ${c}${isPainted ? ", painted" : ""}`}
                 onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), paintAt(i))}
-                className={`flex aspect-square min-w-0 items-center justify-center border border-primary/15 text-[clamp(0.45rem,2.6cqmin,1rem)] leading-none ${
+                className={`flex aspect-square min-w-0 items-center justify-center border border-primary/15 leading-none ${
                   isPainted ? "" : active ? "bg-highlight text-ink" : "bg-surface text-ink/50"
                 }`}
                 style={isPainted ? { background: pattern.palette[c - 1] } : undefined}

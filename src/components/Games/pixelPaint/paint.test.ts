@@ -29,10 +29,11 @@ describe("paint-by-number", () => {
 });
 
 describe("patterns", () => {
-  it("are well-formed 16×16 pictures with valid colour numbers", () => {
+  it("are well-formed pictures with valid colour numbers", () => {
     expect(PATTERNS.length).toBeGreaterThanOrEqual(4);
     for (const p of PATTERNS) {
       expect(p.grid).toHaveLength(p.width * p.height);
+      expect(p.palette.every((c) => /^#[0-9a-f]{6}$/.test(c))).toBe(true);
       expect(p.grid.every((c) => c >= 0 && c <= p.palette.length)).toBe(true);
       // every palette colour is used
       p.palette.forEach((_, i) => expect(p.grid).toContain(i + 1));

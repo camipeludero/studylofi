@@ -1,9 +1,10 @@
-import type { Painted } from "./paint";
+import { memo } from "react";
+import { sanitize } from "./paint";
 import type { Pattern } from "./patterns";
 
-/** Tiny preview: painted cells in colour, the rest as a faint silhouette. */
-export default function Thumbnail({ pattern, painted }: { pattern: Pattern; painted: Painted }) {
-  const done = new Set(painted);
+/** Tiny preview: painted cells in full colour, the rest faded. `saved` is the stored progress, as is. */
+export default memo(function Thumbnail({ pattern, saved }: { pattern: Pattern; saved: unknown }) {
+  const done = new Set(sanitize(pattern, saved));
   return (
     <svg viewBox={`0 0 ${pattern.width} ${pattern.height}`} className="size-full" shapeRendering="crispEdges" aria-hidden="true">
       {pattern.grid.map((code, i) =>
@@ -14,11 +15,11 @@ export default function Thumbnail({ pattern, painted }: { pattern: Pattern; pain
             y={Math.floor(i / pattern.width)}
             width={1}
             height={1}
-            fill={done.has(i) ? pattern.palette[code - 1] : "currentColor"}
-            fillOpacity={done.has(i) ? 1 : 0.18}
+            fill={pattern.palette[code - 1]}
+            fillOpacity={done.has(i) ? 1 : 0.3}
           />
         ),
       )}
     </svg>
   );
-}
+});

@@ -1,4 +1,4 @@
-Weather icons, clock.svg, refresh.svg, more.svg and video.svg (in src/assets/icons) are from pixelarticons (https://github.com/halfmage/pixelarticons), MIT License.
+Weather icons, refresh.svg and more.svg (in src/assets/icons) are from pixelarticons (https://github.com/halfmage/pixelarticons), MIT License.
 cloud-rain.svg is derived from pixelarticons' cloud.svg (raindrops added).
 
 MIT License

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import gamepadIcon from "@/assets/icons/game/gamepad.svg";
+import gamepadIcon from "@/assets/icons/streamline/games.svg";
 import { WIDGETS } from "@/desktop/widgets";
 import type { WidgetId } from "@/desktop/windowsReducer";
 import { useLocalStorage } from "@/hooks/useLocalStorage";

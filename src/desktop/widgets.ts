@@ -1,24 +1,24 @@
 import type { ComponentType } from "react";
-import aboutIcon from "@/assets/icons/about.svg";
-import accountIcon from "@/assets/icons/account.svg";
-import clockIcon from "@/assets/icons/clock.svg";
-import blocksIcon from "@/assets/icons/game/blocks.svg";
-import bugIcon from "@/assets/icons/game/bug.svg";
-import doubleIcon from "@/assets/icons/game/double.svg";
-import brushIcon from "@/assets/icons/game/brush.svg";
-import pawIcon from "@/assets/icons/game/paw.svg";
+import aboutIcon from "@/assets/icons/streamline/about.svg";
+import accountIcon from "@/assets/icons/streamline/account.svg";
+import clockIcon from "@/assets/icons/streamline/clock.svg";
+import blocksIcon from "@/assets/icons/streamline/blocks.svg";
+import bugIcon from "@/assets/icons/streamline/bug.svg";
+import doubleIcon from "@/assets/icons/streamline/double.svg";
+import brushIcon from "@/assets/icons/streamline/paint.svg";
+import pawIcon from "@/assets/icons/streamline/pet.svg";
 import snakeIcon from "@/assets/icons/game/snake.svg";
-import sudokuIcon from "@/assets/icons/game/sudoku.svg";
-import imagesIcon from "@/assets/icons/images.svg";
-import musicIcon from "@/assets/icons/music.svg";
-import pomodoroIcon from "@/assets/icons/pomodoro.svg";
-import quotesIcon from "@/assets/icons/quotes.svg";
-import sketchIcon from "@/assets/icons/sketch/pencil.svg";
-import settingsIcon from "@/assets/icons/settings.png";
-import habitsIcon from "@/assets/icons/habits.svg";
-import todoIcon from "@/assets/icons/todo.svg";
-import videoIcon from "@/assets/icons/video.svg";
-import weatherIcon from "@/assets/icons/weather.svg";
+import sudokuIcon from "@/assets/icons/streamline/sudoku.svg";
+import imagesIcon from "@/assets/icons/streamline/images.svg";
+import musicIcon from "@/assets/icons/streamline/music.svg";
+import pomodoroIcon from "@/assets/icons/streamline/pomodoro.svg";
+import quotesIcon from "@/assets/icons/streamline/quotes.svg";
+import sketchIcon from "@/assets/icons/streamline/sketch.svg";
+import settingsIcon from "@/assets/icons/streamline/settings.svg";
+import habitsIcon from "@/assets/icons/streamline/habits.svg";
+import todoIcon from "@/assets/icons/streamline/todo.svg";
+import videoIcon from "@/assets/icons/streamline/video.svg";
+import weatherIcon from "@/assets/icons/streamline/weather.svg";
 import ClockWidget from "@/components/Clock/ClockWidget";
 import BeeSweeper from "@/components/Games/BeeSweeper";
 import BlockDrop from "@/components/Games/blocks/BlockDrop";
@@ -52,7 +52,7 @@ export type Widget = {
   title: string;
   /** Start menu label */
   label: string;
-  /** Start menu icon (Figma pixel icon) */
+  /** Start menu + phone app icon (Streamline Pixel, 32px grid; snake is our own) */
   icon: string;
   /** Start menu placement: a submenu, or a top-level entry */
   menu: StartMenuGroup;

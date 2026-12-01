@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import chevronIcon from "@/assets/icons/chevron.svg";
-import gamepadIcon from "@/assets/icons/game/gamepad.svg";
-import notesIcon from "@/assets/icons/notes.svg";
-import widgetsIcon from "@/assets/icons/widgets.svg";
+import gamepadIcon from "@/assets/icons/streamline/games.svg";
+import notesIcon from "@/assets/icons/streamline/notes.svg";
+import widgetsIcon from "@/assets/icons/streamline/widgets.svg";
 import CustomIcon from "@/components/Basic/CustomIcon";
 import MaskIcon from "@/components/Basic/MaskIcon";
 import { newNote } from "@/components/Notes/notesStore";
@@ -10,6 +10,8 @@ import { useWindowManager } from "./WindowManager";
 import { WIDGETS, type StartMenuGroup } from "./widgets";
 import type { WidgetId } from "./windowsReducer";
 
+/** app icons are drawn on a 32px grid: shown at 32px so the pixels stay sharp */
+const APP_ICON = "size-8";
 const PANEL = "start-panel absolute flex min-w-40 flex-col border-3 border-border bg-surface py-1 text-sm text-ink";
 const SUBMENUS: { group: Exclude<StartMenuGroup, "top">; label: string; icon: string }[] = [
   { group: "widgets", label: "Widgets", icon: widgetsIcon },
@@ -78,7 +80,7 @@ export default function StartMenu() {
                 className={ITEM}
                 onClick={() => setSubmenu(group)}
               >
-                <MaskIcon src={icon} />
+                <MaskIcon src={icon} className={APP_ICON} />
                 <span className="flex-1">{label}</span>
                 <MaskIcon src={chevronIcon} className="size-4" />
               </button>
@@ -86,7 +88,7 @@ export default function StartMenu() {
                 <div role="menu" aria-label={label} className={`bottom-0 left-full ${PANEL}`}>
                   {WIDGETS.filter((w) => w.menu === group).map((w) => (
                     <button key={w.id} type="button" role="menuitem" className={ITEM} onClick={() => launch(w.id)}>
-                      <MaskIcon src={w.icon} />
+                      <MaskIcon src={w.icon} className={APP_ICON} />
                       {w.label}
                     </button>
                   ))}
@@ -100,7 +102,7 @@ export default function StartMenu() {
                         close();
                       }}
                     >
-                      <MaskIcon src={notesIcon} />
+                      <MaskIcon src={notesIcon} className={APP_ICON} />
                       Sticky Note
                     </button>
                   )}
@@ -110,7 +112,7 @@ export default function StartMenu() {
           ))}
           {WIDGETS.filter((w) => w.menu === "top").map((w) => (
             <button key={w.id} type="button" role="menuitem" className={ITEM} onClick={() => launch(w.id)}>
-              <MaskIcon src={w.icon} />
+              <MaskIcon src={w.icon} className={APP_ICON} />
               {w.label}
             </button>
           ))}

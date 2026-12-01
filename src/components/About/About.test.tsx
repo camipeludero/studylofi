@@ -10,4 +10,10 @@ describe("<About />", () => {
     expect(link).toHaveAttribute("target", "_blank");
     expect(link).toHaveAttribute("rel", "noreferrer");
   });
+
+  it("credits the icon sets (Streamline's licence requires it)", () => {
+    render(<About />);
+    expect(screen.getByRole("link", { name: "Streamline" })).toHaveAttribute("href", "https://www.streamlinehq.com");
+    expect(screen.getByText(/CC BY 4\.0/)).toBeInTheDocument();
+  });
 });

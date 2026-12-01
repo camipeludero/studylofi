@@ -52,7 +52,7 @@ export type Widget = {
   title: string;
   /** Start menu label */
   label: string;
-  /** Start menu + phone app icon (Streamline Pixel, 32px grid; snake is our own) */
+  /** Start menu + phone app icon (Streamline Pixel; snake is drawn on the same grid) */
   icon: string;
   /** Start menu placement: a submenu, or a top-level entry */
   menu: StartMenuGroup;

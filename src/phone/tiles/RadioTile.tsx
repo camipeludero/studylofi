@@ -23,7 +23,7 @@ export default function RadioTile({ size, onOpen }: { size: TileSize; onOpen: ()
     return (
       <Tile label="radio" windowTitle="music.exe" onOpen={onOpen} className="h-28 gap-1 p-2">
         <div className="flex items-center gap-1.5">
-          {mood ? <MaskIcon src={mood.icon} className={`size-7 shrink-0 text-primary ${on ? "pet-bob" : ""}`} /> : <span>♪</span>}
+          {mood ? <MaskIcon src={mood.icon} className={`size-8 shrink-0 text-primary ${on ? "pet-bob" : ""}`} /> : <span>♪</span>}
           <div className="flex min-w-0 flex-col leading-tight">
             <span className="truncate text-xs font-bold">{r.station.name}</span>
             <span className="text-[0.6rem] opacity-80">{status}</span>

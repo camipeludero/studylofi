@@ -40,7 +40,7 @@ export default function MusicSettings() {
                 onChange={() => r.setMood(m.id)}
               />
               <span aria-hidden="true" className={TILE}>
-                <MaskIcon src={m.icon} className="size-7" />
+                <MaskIcon src={m.icon} className="size-8" />
               </span>
               <span className="text-xs">{m.label}</span>
             </label>

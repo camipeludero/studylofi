@@ -1,5 +1,1 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="scale">
-<path id="Union" d="M21.0001 3H21H19.0001H13V5L17.0001 5V7H19.0001V11H21.0001V3ZM16.9999 7H14.9999V9L13 9V11H15V9L16.9999 9V7ZM9.00012 15H11.0001V13H9.00006V15H7.00012V17H9.00012V15ZM5 13V17H6.99988V19H5V19H11.0001V21H5H3.00006H3V13H5Z" fill-rule="evenodd" clip-rule="evenodd" fill="black"/>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><path d="M32 0h-9.15v1.52h6.1v1.53h1.52v6.09H32zM27.42 3.05h1.53v1.52h-1.53ZM25.9 4.57h1.52v1.52H25.9Zm-1.52 1.52h1.52v1.53h-1.52Zm-1.53 1.53h1.53v1.52h-1.53Zm-1.52 1.52h1.52v1.53h-1.52Zm-1.53 1.53h1.53v1.52H19.8Zm-1.52 1.52h1.52v1.52h-1.52Zm-6.09 6.1h1.52v1.52h-1.52Zm-1.53 1.52h1.53v1.52h-1.53Zm-1.52 1.52h1.52v1.53H9.14Zm-1.53 1.53h1.53v1.52H7.61Zm-1.52 1.52h1.52v1.52H6.09ZM4.57 25.9h1.52v1.53H4.57Zm-1.53 1.53h1.53v1.52H3.04ZM9.14 30.48h-6.1v-1.53H1.52v-6.09H0V32h9.14z"/></svg>

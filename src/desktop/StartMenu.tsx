@@ -10,7 +10,7 @@ import { useWindowManager } from "./WindowManager";
 import { WIDGETS, type StartMenuGroup } from "./widgets";
 import type { WidgetId } from "./windowsReducer";
 
-/** app icons are drawn on a 32px grid: shown at 32px so the pixels stay sharp */
+/** app icons are detailed line art: they need 32px to read */
 const APP_ICON = "size-8";
 const PANEL = "start-panel absolute flex min-w-40 flex-col border-3 border-border bg-surface py-1 text-sm text-ink";
 const SUBMENUS: { group: Exclude<StartMenuGroup, "top">; label: string; icon: string }[] = [

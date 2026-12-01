@@ -6,7 +6,7 @@ import type { Point, ResizeEdge, Size } from "@/desktop/windowsReducer";
 
 export const BAR = "flex h-8 shrink-0 items-center justify-between bg-bar px-[0.8125rem] text-sm text-on-bar";
 const HEADER_BTN =
-  "win-btn ml-[2px] inline-flex size-[22px] items-center justify-center rounded-[3px] border-2 border-border bg-surface p-0.5";
+  "win-btn ml-[2px] inline-flex size-6 items-center justify-center rounded-[3px] border-2 border-border bg-surface p-0.5";
 const HEADER_ICON = "var(--color-border)";
 const HANDLES: Record<ResizeEdge, string> = {
   e: "top-0 right-0 h-full w-2 cursor-ew-resize",

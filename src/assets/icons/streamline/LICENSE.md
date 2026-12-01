@@ -2,7 +2,7 @@ Icons in this folder are from Streamline's "Pixel" free icon set (https://www.st
 taken from @iconify-json/streamline-pixel 1.2.0. Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/): credit is required
 and is shown in about.txt. Files were renamed; the artwork is unchanged.
 
-They are drawn on a 32px grid: show them at 32px (or a whole multiple) so the pixels stay sharp.
+They are drawn on a 21x21 pixel grid inside a 32x32 box.
 
 | file | Streamline icon |
 | --- | --- |

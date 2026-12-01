@@ -565,6 +565,12 @@
   background: #000;
 }
 
+/* the icons are 16px; classic's close boxes are smaller */
+[data-theme="classic"] .win-btn svg {
+  width: 12px;
+  height: 12px;
+}
+
 [data-theme="classic"] .win-footer {
   border-top: 1px solid #000;
   background: #fff;

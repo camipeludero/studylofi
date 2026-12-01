@@ -11,7 +11,7 @@ export default function About() {
           <a className="underline underline-offset-2" href="https://www.streamlinehq.com" target="_blank" rel="noreferrer">
             Streamline
           </a>{" "}
-          (Pixel, CC BY 4.0) and pixelarticons (MIT).
+          (Pixel, CC BY 4.0), some adapted.
         </p>
       </div>
       <WindowFooter>

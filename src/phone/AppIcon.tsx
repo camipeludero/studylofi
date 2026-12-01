@@ -1,6 +1,6 @@
 import MaskIcon from "@/components/Basic/MaskIcon";
 
-/** A home-screen app icon: pixel icon (at its 32px grid) in a bordered square, name below. */
+/** A home-screen app icon: pixel icon in a bordered square, name below. */
 export default function AppIcon({ label, icon, onOpen }: { label: string; icon: string; onOpen: () => void }) {
   return (
     <button type="button" aria-label={`Open ${label}`} onClick={onOpen} className="flex flex-col items-center gap-1 text-ink">
